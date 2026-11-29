@@ -10,76 +10,81 @@ export const getJavascriptSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'basics',
-          title: 'La Matriz Principal: Conceptos Básicos',
-          description: 'Establece tu enlace neuronal y aprende las primitivas de datos fundamentales.',
+          title: 'Primeros pasos con JavaScript',
+          description: 'Muestra información, guarda valores y usa datos básicos para resolver pequeños problemas.',
           orderIndex: 1,
         },
         lessons: [
           {
-            title: 'Protocolo de Inicialización',
+            title: 'Mostrar un mensaje',
+            previousTitle: 'Protocolo de Inicialización',
             type: LessonType.INTRO,
             xpReward: 50,
             content: {
-              theory: 'En la vasta extensión del entorno de ejecución de JavaScript, los datos deben almacenarse y referenciarse para tener alguna utilidad. Las palabras clave `let` y `const` sirven como directivas de asignación de memoria, permitiéndonos vincular valores a identificadores en el ámbito léxico actual.',
-              instructions: 'Agente, necesitamos establecer una conexión segura. Sigue los TODOs para inicializar una variable constante llamada `connectionStatus` y establécela con la cadena "SECURE". Imprímela.',
-              initialCode: '// TODO: Inicializa connectionStatus con "SECURE"\n\n// TODO: Imprime connectionStatus',
-              expectedOutput: 'SECURE'
+              theory: 'JavaScript puede mostrar texto en la consola con `console.log()`. El código se ejecuta de arriba hacia abajo, empezando por la primera instrucción.',
+              instructions: 'Añade una llamada a `console.log()` que muestre `Hola, mundo` en la consola.',
+              initialCode: '// TODO: Muestra Hola, mundo en la consola\n',
+              expectedOutput: 'Hola, mundo'
             }
           },
           {
-            title: 'Nodos Primitivos',
+            title: 'Reconocer algunos tipos básicos',
+            previousTitle: 'Nodos Primitivos',
             type: LessonType.DEMO,
             xpReward: 50,
             content: {
-              theory: 'Las primitivas son la implementación de datos de más bajo nivel en JS. Son inmutables y no son objetos. Los tipos fundamentales incluyen string, number, boolean, null, undefined, symbol y bigint. Al comprender las primitivas, dominas el tejido de la realidad en este reino digital.',
-              instructions: 'Observa cómo asignamos y verificamos el typeof de diferentes primitivas. Ejecuta la secuencia para verificar los tipos de salida.',
-              initialCode: 'const signal = 10101;\nconst isActive = true;\nconsole.log(typeof signal, typeof isActive);',
-              expectedOutput: 'number boolean'
+              theory: 'Los valores de JavaScript tienen tipos. Una cadena representa texto, un número representa una cantidad y un booleano representa `true` o `false`. `typeof` permite consultar algunos de esos tipos.',
+              instructions: 'Ejecuta el código y compara el tipo de `nombre` con el de `edad`. El último valor ya es un booleano.',
+              initialCode: 'const nombre = "Ada";\nconst edad = 30;\nconst estaAprendiendo = true;\nconsole.log(typeof nombre, typeof edad, estaAprendiendo);',
+              expectedOutput: 'string number true'
             }
           },
           {
-            title: 'Reasignación de Memoria',
+            title: 'Calcular con variables',
+            previousTitle: 'Reasignación de Memoria',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 100,
             content: {
-              theory: 'A diferencia de las constantes, las variables inicializadas con `let` son referencias mutables. Esto es crítico para los estados que evolucionan, como una clave de cifrado cambiante o un nivel de energía fluctuante.',
-              instructions: 'El cortafuegos está cambiando dinámicamente. Completa los TODOs: primero imprime la `firewallKey`, luego reasígnala a "BETA-99" y vuelve a imprimirla.',
-              initialCode: 'let firewallKey = "ALPHA-01";\n// TODO: Imprime firewallKey\n\n// TODO: Reasigna a "BETA-99"\n\n// TODO: Imprime de nuevo',
-              expectedOutput: 'ALPHA-01\nBETA-99'
+              theory: 'Puedes usar variables dentro de operaciones. `const` sirve cuando no vas a reasignar ese nombre; `let` permite asignarle otro valor más adelante.',
+              instructions: 'Hay 2 sesiones por día durante 5 días. Completa el cálculo y guarda el resultado en `total` para que la consola muestre 10.',
+              initialCode: 'const sesionesPorDia = 2;\nconst dias = 5;\nlet total = 0; // TODO: multiplica sesionesPorDia por dias\nconsole.log(total);',
+              expectedOutput: '10'
             }
           },
           {
-            title: 'Interpolación de Cadenas',
+            title: 'Insertar valores en un texto',
+            previousTitle: 'Interpolación de Cadenas',
             type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'Las plantillas literales (template literals), demarcadas por comillas invertidas (`), permiten expresiones incrustadas mediante la sintaxis `${expression}`. Esto evita la concatenación torpe de cadenas y es esencial para ensamblar dinámicamente cargas útiles complejas.',
-              instructions: 'Construye un saludo para la computadora central. Sigue el TODO para combinar `agentName` y `clearance` en un mensaje: "Agent Neo, Clearance Level 5". Imprime el resultado.',
-              initialCode: 'const agentName = "Neo";\nconst clearance = 5;\n// TODO: Crea el mensaje "Agent Neo, Clearance Level 5" e imprímelo usando backticks (`)',
-              expectedOutput: 'Agent Neo, Clearance Level 5'
+              theory: 'Una plantilla literal usa comillas invertidas y permite insertar expresiones con `${...}`. Esto ayuda a combinar texto y valores sin concatenar muchas cadenas.',
+              instructions: 'Completa `saludo` con una plantilla literal para que muestre `Hola, Ada`. Usa el valor de `nombre` dentro del mensaje.',
+              initialCode: 'const nombre = "Ada";\nconst saludo = ""; // TODO: crea una plantilla literal\nconsole.log(saludo);',
+              expectedOutput: 'Hola, Ada'
             }
           },
           {
-            title: 'El Fallo de la Variable',
-            type: LessonType.BOSS,
+            title: 'Comparar valores',
+            previousTitle: 'El Fallo de la Variable',
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 200,
             content: {
-              theory: 'Un sector crítico está arrojando un ReferenceError. La zona muerta temporal (TDZ) dicta que `let` y `const` no pueden ser accedidas antes de su inicialización.',
-              instructions: 'Corrige el script para que inicialice correctamente el sistema antes de intentar acceder a las variables.',
-              initialCode: '// TODO: El orden es incorrecto. Inicializa la variable ANTES de imprimirla.\nconsole.log(systemStatus);\nlet systemStatus = "ONLINE";',
-              expectedOutput: 'ONLINE'
+              theory: 'Los operadores de comparación producen un booleano. Por ejemplo, `edad >= 18` es `true` si la edad es 18 o más y `false` en caso contrario.',
+              instructions: 'Completa la comparación para que `esMayor` indique si `edad` es al menos 18. El resultado esperado es `true`.',
+              initialCode: 'const edad = 20;\nconst esMayor = false; // TODO: compara edad con 18\nconsole.log(esMayor);',
+              expectedOutput: 'true'
             }
           },
           {
-            title: 'Cortafuegos de la Matriz Principal',
-            type: LessonType.BOSS,
+            title: 'Reconocer los tipos primitivos',
+            previousTitle: 'Cortafuegos de la Matriz Principal',
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 200,
             content: {
-              theory: 'El sistema hará una pregunta fundamental con respecto a los límites de las primitivas. Fallar significa desconexión.',
-              instructions: '¿Cuál de los siguientes NO es un tipo primitivo en JavaScript?',
-              initialCode: '',
-              quizOptions: ['string', 'boolean', 'object', 'undefined'],
-              correctOptionIndex: 2
+              theory: 'JavaScript tiene siete tipos primitivos, entre ellos `string`, `number`, `boolean` y `undefined`. Los objetos son un tipo de referencia, no un tipo primitivo.',
+              instructions: 'Usa `typeof` para comprobar el tipo de `perfil` y muestra el resultado esperado: `object`.',
+              initialCode: 'const perfil = { nombre: "Ada" };\n// Usa typeof para mostrar el tipo de perfil\n',
+              expectedOutput: 'object'
             }
           }
         ]
@@ -87,76 +92,81 @@ export const getJavascriptSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'control-flow',
-          title: 'Navegando el Flujo',
-          description: 'Controla la ruta de ejecución de tus scripts para construir algoritmos inteligentes.',
+          title: 'Condiciones y bucles',
+          description: 'Elige qué código ejecutar y repite instrucciones con condicionales, `switch` y bucles.',
           orderIndex: 2,
         },
         lessons: [
           {
-            title: 'Rutas de Ramificación',
+            previousTitle: 'Rutas de Ramificación',
+            title: 'Tomar decisiones con if',
             type: LessonType.INTRO,
             xpReward: 50,
             content: {
-              theory: 'Las sentencias condicionales dictan la ruta de ejecución en función de evaluaciones booleanas. El bloque `if...else` actúa como un guardián lógico, ejecutando bloques de código solo cuando se cumplen las condiciones.',
-              instructions: 'Escribe una sentencia `if` que imprima "ACCESS GRANTED" si `accessCode` es exactamente 42.',
-              initialCode: 'const accessCode = 42;\n// TODO: Escribe un if que compruebe si accessCode es 42 y luego imprima "ACCESS GRANTED"',
-              expectedOutput: 'ACCESS GRANTED'
+              theory: '`if` ejecuta un bloque cuando una condición es verdadera. Una comparación con `===` comprueba el valor y también su tipo.',
+              instructions: 'Completa el `if` para mostrar `Código válido` cuando `codigo` sea exactamente el número 42.',
+              initialCode: 'const codigo = 42;\n// Comprueba codigo con === y muestra el mensaje\n',
+              expectedOutput: 'Código válido'
             }
           },
           {
-            title: 'El Cuadro de Distribución',
+            previousTitle: 'El Cuadro de Distribución',
+            title: 'Elegir entre opciones con switch',
             type: LessonType.DEMO,
             xpReward: 50,
             content: {
-              theory: 'Cuando múltiples valores discretos dictan la ramificación, las sentencias `switch` proporcionan una alternativa más limpia a los bloques encadenados de `if...else`. Utilizan comprobaciones de igualdad estricta (`===`) internamente.',
-              instructions: 'Observa el algoritmo de enrutamiento. Ejecuta el código para ver cómo se enruta la señal.',
-              initialCode: 'const route = "B";\nswitch(route) {\n  case "A": console.log("Sector A"); break;\n  case "B": console.log("Sector B"); break;\n  default: console.log("Unknown");\n}',
-              expectedOutput: 'Sector B'
+              theory: '`switch` compara una expresión con varios casos. `break` evita que la ejecución continúe en los casos siguientes; `default` cubre los valores restantes.',
+              instructions: 'Ejecuta el ejemplo y observa qué caso corresponde al valor `"B"`.',
+              initialCode: 'const opcion = "B";\nswitch (opcion) {\n  case "A": console.log("Opción A"); break;\n  case "B": console.log("Opción B"); break;\n  default: console.log("Otra opción");\n}',
+              expectedOutput: 'Opción B'
             }
           },
           {
-            title: 'Ciclos de Bucle',
+            previousTitle: 'Ciclos de Bucle',
+            title: 'Repetir instrucciones con for',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 100,
             content: {
-              theory: 'El bucle `for` es ideal para iteraciones deterministas donde el número de ciclos se conoce de antemano. Encapsula la inicialización, la condición y el incremento en una sola línea.',
-              instructions: 'Necesitamos hacer ping a 3 servidores secuencialmente. Escribe un bucle `for` que imprima "Ping 1", "Ping 2", "Ping 3".',
-              initialCode: '// TODO: Escribe un bucle for que empiece en 1 y termine en 3, imprimiendo "Ping " + el número en cada iteración\n',
-              expectedOutput: 'Ping 1\nPing 2\nPing 3'
+              theory: 'Un bucle `for` reúne inicialización, condición y actualización. Se usa cuando el recorrido depende de un contador o una secuencia de valores.',
+              instructions: 'Escribe un `for` que recorra del 1 al 3 y muestre `Paso 1`, `Paso 2` y `Paso 3`.',
+              initialCode: '// Recorre del 1 al 3 e imprime "Paso " seguido del número\n',
+              expectedOutput: 'Paso 1\nPaso 2\nPaso 3'
             }
           },
           {
-            title: 'Evitar el Bucle Infinito',
+            previousTitle: 'Evitar el Bucle Infinito',
+            title: 'Repetir mientras una condición sea verdadera',
             type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'El bucle `while` itera mientras su condición siga siendo verdadera. Sin una lógica de terminación adecuada, consumirá todos los recursos del sistema, causando un bucle infinito.',
-              instructions: 'Usa un bucle `while` para agotar la batería de 3 hasta 1. Imprime "Battery at X" para cada paso.',
-              initialCode: 'let battery = 3;\n// TODO: Escribe un bucle while que imprima "Battery at " + battery y reste 1 a la batería en cada iteración hasta 1',
-              expectedOutput: 'Battery at 3\nBattery at 2\nBattery at 1'
+              theory: '`while` repite su bloque mientras la condición sea verdadera. Actualiza la variable de control dentro del bloque para que la condición llegue a ser falsa.',
+              instructions: 'Usa `while` para mostrar los valores de `contador` desde 3 hasta 1 y disminúyelo en cada iteración.',
+              initialCode: 'let contador = 3;\n// Repite mientras contador sea mayor que cero\n',
+              expectedOutput: '3\n2\n1'
             }
           },
           {
-            title: 'Omisión de Seguridad',
-            type: LessonType.BOSS,
+            previousTitle: 'Omisión de Seguridad',
+            title: 'Combinar condiciones y paridad',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 200,
             content: {
-              theory: 'Una bóveda encriptada requiere una combinación específica generada por un algoritmo lógico.',
-              instructions: 'Haz un bucle a través de los números del 1 al 5. Si el número es par, imprime "EVEN". Si es impar, imprime "ODD". Debes coincidir con la secuencia requerida para poder omitirla.',
-              initialCode: '// TODO: Haz un bucle del 1 al 5. Si el número es par imprime "EVEN", si es impar imprime "ODD"\n',
-              expectedOutput: 'ODD\nEVEN\nODD\nEVEN\nODD'
+              theory: 'El operador resto `%` permite saber si un número es par: el resto de dividirlo por 2 es cero. Combina la comprobación con `if/else` dentro de un bucle.',
+              instructions: 'Recorre los números del 1 al 5. Muestra `par` para los divisibles por 2 y `impar` para los demás.',
+              initialCode: '// Recorre del 1 al 5 y clasifica cada número\n',
+              expectedOutput: 'impar\npar\nimpar\npar\nimpar'
             }
           },
           {
-            title: 'Cuestionario de Puerta Lógica',
-            type: LessonType.BOSS,
+            previousTitle: 'Cuestionario de Puerta Lógica',
+            title: 'Salir de un bucle con break',
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 200,
             content: {
-              theory: 'El Guardián del Flujo de Control exige un sacrificio de conocimiento.',
-              instructions: '¿Qué hace la palabra clave `break` dentro de un bucle o switch?',
-              initialCode: '',
-              quizOptions: ['Pausa la ejecución', 'Reinicia el bucle', 'Sale del bucle o bloque switch inmediatamente', 'Arroja un error'],
-              correctOptionIndex: 2
+              theory: '`break` termina inmediatamente el bucle más cercano. `continue`, en cambio, omite el resto de la iteración y sigue con la siguiente.',
+              instructions: 'Agrega `break` para detener el recorrido cuando `numero` llegue a 3. La salida debe mostrar solo 1 y 2.',
+              initialCode: 'for (let numero = 1; numero <= 5; numero++) {\n  // Detén el bucle cuando numero sea 3\n  console.log(numero);\n}\n',
+              expectedOutput: '1\n2'
             }
           }
         ]
@@ -164,75 +174,86 @@ export const getJavascriptSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'functions',
-          title: 'Protocolos Encapsulados',
-          description: 'Modulariza el código en funciones reutilizables con ámbito para construir arquitecturas complejas.',
+          title: 'Funciones y alcance',
+          description: 'Define funciones, recibe parámetros, devuelve resultados y comprende cómo funciona el alcance léxico.',
           orderIndex: 3,
         },
         lessons: [
           {
-            title: 'Subrutinas',
+            previousTitle: 'Subrutinas',
+            title: 'Definir y llamar una función',
             type: LessonType.INTRO,
             xpReward: 50,
             content: {
-              theory: 'Las funciones son objetos de primera clase en JavaScript. La declaración `function` crea un bloque de código izado (hoisted) y reutilizable que mapea entradas (argumentos) a salidas (retornos).',
-              instructions: 'Define una función llamada `decrypt` que devuelva la cadena "DATA". Llámala e imprime el resultado.',
-              initialCode: '// TODO: Define una función decrypt que retorne "DATA"\n\n// TODO: Llama a la función e imprime el resultado',
-              expectedOutput: 'DATA'
+              theory: 'Una función se define una vez y se ejecuta cuando se la llama. Puede devolver un valor con `return` para que el resto del programa lo use.',
+              instructions: 'Define `obtenerSaludo` para devolver `Hola`. Llama a la función y muestra el valor devuelto.',
+              initialCode: '// Define obtenerSaludo y devuelve "Hola"\n\n// Llama a la función e imprime el resultado\n',
+              expectedOutput: 'Hola'
             }
           },
           {
-            title: 'Sintaxis de Flecha',
+            previousTitle: 'Sintaxis de Flecha',
+            title: 'Escribir una función flecha',
             type: LessonType.DEMO,
             xpReward: 50,
             content: {
-              theory: 'Las funciones flecha (`=>`) proporcionan una sintaxis concisa y vinculan léxicamente `this`. Son perfectas para funciones anónimas y callbacks.',
-              instructions: 'Ejecuta la función flecha para ver cómo devuelve un valor implícitamente cuando se omiten las llaves.',
-              initialCode: 'const multiply = (x, y) => x * y;\nconsole.log(multiply(4, 5));',
-              expectedOutput: '20'
+              theory: 'Una función flecha usa `=>`. Si su cuerpo es una expresión sin llaves, devuelve ese resultado de forma implícita.',
+              instructions: 'Ejecuta la función flecha `sumar` con los valores 4 y 5.',
+              initialCode: 'const sumar = (a, b) => a + b;\nconsole.log(sumar(4, 5));',
+              expectedOutput: '9'
             }
           },
           {
-            title: 'Infiltración de Ámbito',
+            previousTitle: 'Infiltración de Ámbito',
+            title: 'Leer una variable del ámbito externo',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 100,
             content: {
-              theory: 'El ámbito léxico dicta que una función tiene acceso a las variables definidas en sus ámbitos externos. Este acceso jerárquico es fundamental para la arquitectura JS.',
-              instructions: 'Crea una función `getSecret` que devuelva la variable global `secretData`. Llámala e imprime el resultado.',
-              initialCode: 'const secretData = "CLASSIFIED";\n// TODO: Crea una función getSecret que retorne la variable secretData\n\n// TODO: Llama a la función e imprime el resultado',
-              expectedOutput: 'CLASSIFIED'
+              theory: 'El alcance léxico permite que una función lea variables definidas en el ámbito donde se creó, incluidas las del ámbito exterior.',
+              instructions: 'Completa `obtenerIdioma` para devolver la constante `idioma`. Llama a la función y muestra el resultado.',
+              initialCode: 'const idioma = "español";\n// Define obtenerIdioma para devolver idioma\n\n// Llama e imprime el resultado\n',
+              expectedOutput: 'español'
             }
           },
           {
-            title: 'Parámetros por Defecto',
+            previousTitle: 'Parámetros por Defecto',
+            title: 'Asignar un valor por defecto a un parámetro',
             type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'Las funciones pueden asignar valores por defecto a los parámetros si se pasa `undefined`. Esto evita errores de NaN o undefined durante la ejecución.',
-              instructions: 'Escribe una función `connect(port = 8080)` que imprima "Connecting to port " + port. Llámala sin argumentos.',
-              initialCode: '// TODO: Escribe una función connect(port = 8080) que imprima "Connecting to port " + port\n\n// TODO: Llama a connect() sin argumentos',
-              expectedOutput: 'Connecting to port 8080'
+              theory: 'Un parámetro puede tener un valor predeterminado. JavaScript lo usa cuando la llamada no proporciona un argumento o proporciona `undefined`.',
+              instructions: 'Define `saludar(nombre = "equipo")` para mostrar el saludo y llámala sin argumentos.',
+              initialCode: '// Define saludar con el valor predeterminado "equipo"\n\n// Llama a saludar sin argumentos\n',
+              expectedOutput: 'Hola, equipo'
             }
           },
           {
-            title: 'Cifrado de Protocolo',
-            type: LessonType.BOSS,
+            previousTitle: 'Cifrado de Protocolo',
+            title: 'Resolver un problema con recursión',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 200,
             content: {
-              theory: 'La recursividad ocurre cuando una función se llama a sí misma. Es un patrón poderoso para navegar por árboles o directorios profundamente anidados.',
-              instructions: 'Escribe una función recursiva `countdown(n)` que imprima los números desde `n` hasta 1. Llámala con 3.',
-              initialCode: '// TODO: Escribe una función recursiva countdown(n) que imprima de n hasta 1\n\n// TODO: Llama a countdown(3)',
+              theory: 'Una función recursiva se llama a sí misma. Debe tener un caso base que detenga las llamadas y un paso que acerque el problema a ese caso.',
+              instructions: 'Implementa `cuentaAtras(n)` con un caso base y muestra los números desde 3 hasta 1.',
+              initialCode: '// Define cuentaAtras(n) con caso base y llamada recursiva\n\n// Llama a cuentaAtras(3)\n',
               expectedOutput: '3\n2\n1'
             }
           },
           {
-            title: 'Anulación de Subrutina',
-            type: LessonType.BOSS,
+            previousTitle: 'Anulación de Subrutina',
+            title: 'Devolver un valor desde una función flecha',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 200,
             content: {
-              theory: 'Una subrutina infectada está devolviendo undefined en lugar de la carga útil esperada.',
-              instructions: 'Corrige la función flecha `calculateTotal` para que devuelva correctamente la suma. Actualmente le falta una sentencia return o la sintaxis de retorno implícito.',
-              initialCode: '// TODO: Esta función flecha no retorna el valor correctamente. Corrige la sintaxis.\nconst calculateTotal = (a, b) => { a + b };\nconsole.log(calculateTotal(10, 20));',
-              expectedOutput: '30'
+              theory: 'Cuando una función flecha usa llaves, necesita `return` para devolver un valor. Sin llaves puede usar retorno implícito.',
+              instructions: 'Corrige `sumar` para que devuelva la suma de sus parámetros y muestra el resultado.',
+              initialCode: 'const sumar = (a, b) => { return a + b; };',
+              expectedOutput: '30',
+              hiddenValidation: {
+                sampleHarness: '\nconsole.log(sumar(10, 20));',
+                hiddenHarness: '\nif (sumar(0, 0) !== 0 || sumar(-4, 9) !== 5 || sumar(100, 250) !== 350) throw new Error("hidden check failed");\nconsole.log("OK");',
+                hiddenExpectedOutput: 'OK'
+              }
             }
           }
         ]
@@ -240,74 +261,80 @@ export const getJavascriptSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'arrays',
-          title: 'Arreglos de Datos',
-          description: 'Procesa y manipula flujos de datos secuenciales usando métodos avanzados de arreglos.',
+          title: 'Arreglos y colecciones',
+          description: 'Recorre, transforma, filtra y resume colecciones con métodos de arreglos.',
           orderIndex: 4,
         },
         lessons: [
           {
-            title: 'Bloques de Memoria',
+            previousTitle: 'Bloques de Memoria',
+            title: 'Crear y consultar un arreglo',
             type: LessonType.INTRO,
             xpReward: 50,
             content: {
-              theory: 'Los arreglos (arrays) son objetos tipo lista cuyo prototipo tiene métodos para realizar operaciones de recorrido y mutación. Tienen índice cero y un tamaño dinámico.',
-              instructions: 'Crea un arreglo llamado `nodes` que contenga "Alpha", "Beta", "Gamma". Imprime el segundo elemento (Beta).',
-              initialCode: '// TODO: Crea un arreglo llamado nodes que contenga "Alpha", "Beta", "Gamma"\n\n// TODO: Imprime el segundo elemento (Beta)',
-              expectedOutput: 'Beta'
+              theory: 'Un arreglo guarda valores en orden. Sus índices empiezan en cero, así que el segundo elemento está en la posición `1`.',
+              instructions: 'Crea `frutas` con manzana, pera y uva, y muestra el segundo elemento.',
+              initialCode: '// Crea el arreglo frutas\n\n// Muestra el segundo elemento\n',
+              expectedOutput: 'pera'
             }
           },
           {
-            title: 'Iteración de Arreglos',
+            previousTitle: 'Iteración de Arreglos',
+            title: 'Recorrer un arreglo con forEach',
             type: LessonType.DEMO,
             xpReward: 50,
             content: {
-              theory: 'El método `.forEach()` ejecuta una función proporcionada una vez por cada elemento del arreglo. Es la contraparte declarativa del bucle `for` para arreglos.',
-              instructions: 'Ejecuta este escáner para ver cómo itera a través de todos los dispositivos conectados.',
-              initialCode: 'const devices = ["Router", "Switch", "Hub"];\ndevices.forEach(d => console.log(d));',
-              expectedOutput: 'Router\nSwitch\nHub'
+              theory: '`.forEach()` ejecuta una función para cada elemento de un arreglo. El parámetro de esa función recibe el elemento actual.',
+              instructions: 'Ejecuta el ejemplo y observa cómo `fruta` toma cada valor del arreglo.',
+              initialCode: 'const frutas = ["manzana", "pera", "uva"];\nfrutas.forEach(fruta => console.log(fruta));',
+              expectedOutput: 'manzana\npera\nuva'
             }
           },
           {
-            title: 'Mapear la Red',
+            previousTitle: 'Mapear la Red',
+            title: 'Transformar elementos con map',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 100,
             content: {
-              theory: 'El método `.map()` crea un NUEVO arreglo con los resultados de la llamada a la función indicada aplicados a cada uno de sus elementos. No es mutante.',
-              instructions: 'Necesitamos cifrar estos IDs. Usa `.map()` para multiplicar cada número en `ids` por 2. Imprime los elementos del nuevo arreglo separados por un espacio usando .join(" ").',
-              initialCode: 'const ids = [1, 2, 3];\n// TODO: Usa ids.map() para multiplicar cada elemento por 2 y guárdalo en mapped\nconst mapped = [];\n// TODO: Imprime mapped.join(" ")',
+              theory: '`.map()` produce un arreglo nuevo con el resultado de aplicar una transformación a cada elemento del original.',
+              instructions: 'Duplica cada número de `valores` con `.map()` y muestra el arreglo resultante separado por espacios.',
+              initialCode: 'const valores = [1, 2, 3];\n// Transforma cada valor y guarda el resultado\nconst duplicados = [];\nconsole.log(duplicados.join(" "));',
               expectedOutput: '2 4 6'
             }
           },
           {
-            title: 'Filtrar el Ruido',
+            previousTitle: 'Filtrar el Ruido',
+            title: 'Seleccionar elementos con filter',
             type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'El método `.filter()` crea una copia superficial de una parte de un arreglo dado, filtrada a solo los elementos que pasan la prueba implementada por la función proporcionada.',
-              instructions: 'Filtra los servidores desconectados (offline). Imprime solo los servidores con estado "online" extrayendo sus nombres y uniéndolos con un espacio.',
-              initialCode: 'const servers = [\n {name: "A", status: "online"},\n {name: "B", status: "offline"},\n {name: "C", status: "online"}\n];\n// TODO: Usa .filter() para obtener los servidores online, luego .map() para obtener sus nombres, y luego join(" ") e imprímelo',
-              expectedOutput: 'A C'
+              theory: '`.filter()` crea un arreglo con los elementos que cumplen una condición. No modifica el arreglo original.',
+              instructions: 'Selecciona con `.filter()` las tareas completadas (`hecha: true`) y muestra sus nombres separados por espacios.',
+              initialCode: 'const tareas = [\n  { nombre: "leer", hecha: true },\n  { nombre: "practicar", hecha: false },\n  { nombre: "repasar", hecha: true }\n];\n// Filtra las tareas hechas, extrae sus nombres y muestra el resultado\n',
+              expectedOutput: 'leer repasar'
             }
           },
           {
-            title: 'Reducir la Carga Útil',
+            previousTitle: 'Reducir la Carga Útil',
+            title: 'Acumular valores con reduce',
             type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'El método `.reduce()` ejecuta una función reductora sobre cada elemento, pasando el valor de retorno del cálculo del elemento anterior, culminando en un único valor de salida.',
-              instructions: 'Calcula el tamaño total del archivo. Usa `.reduce()` para sumar el arreglo `sizes` e imprime el total.',
-              initialCode: 'const sizes = [10, 20, 30, 40];\n// TODO: Usa .reduce() para sumar todos los números en sizes e imprime el total',
+              theory: '`.reduce()` recorre un arreglo y actualiza un acumulador hasta producir un solo resultado. Un valor inicial hace explícito el estado del acumulador.',
+              instructions: 'Suma los precios del arreglo usando `.reduce()` y muestra el total.',
+              initialCode: 'const precios = [10, 20, 30, 40];\n// Suma los precios con reduce y muestra el total\n',
               expectedOutput: '100'
             }
           },
           {
-            title: 'Anomalía de Ordenamiento de Arreglos',
-            type: LessonType.BOSS,
+            previousTitle: 'Anomalía de Ordenamiento de Arreglos',
+            title: 'Ordenar números con sort',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 200,
             content: {
-              theory: 'Por defecto, `.sort()` convierte los elementos en cadenas y compara sus valores UTF-16. Para ordenar números numéricamente, debes proporcionar una función de comparación (comparator function).',
-              instructions: 'Ordena el arreglo `threatLevels` en orden numérico ascendente e imprímelo como una cadena separada por espacios.',
-              initialCode: 'const threatLevels = [100, 2, 45, 9];\n// TODO: Usa .sort() con una función de comparación para ordenar los números numéricamente y luego imprímelos separados por un espacio',
+              theory: '`.sort()` modifica el arreglo. Para números, proporciona una comparación como `(a, b) => a - b` para obtener un orden numérico ascendente.',
+              instructions: 'Ordena `numeros` de menor a mayor con `.sort()` y muestra los valores separados por espacios.',
+              initialCode: 'const numeros = [100, 2, 45, 9];\n// Ordena numéricamente y muestra los valores\n',
               expectedOutput: '2 9 45 100'
             }
           }
@@ -316,65 +343,69 @@ export const getJavascriptSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'objects',
-          title: 'Constructos Orientados a Objetos',
-          description: 'Modela entidades conceptuales y del mundo real usando Objetos de JavaScript.',
+          title: 'Objetos y propiedades',
+          description: 'Agrupa datos y comportamientos relacionados con objetos, métodos, desestructuración y propagación.',
           orderIndex: 5,
         },
         lessons: [
           {
-            title: 'Estructuras de Datos',
+            previousTitle: 'Estructuras de Datos',
+            title: 'Crear un objeto con propiedades',
             type: LessonType.INTRO,
             xpReward: 50,
             content: {
-              theory: 'Los objetos en JavaScript son colecciones de pares clave-valor. Las claves son cadenas (o Symbols), y los valores pueden ser de cualquier tipo de dato, permitiendo estructuras anidadas complejas.',
-              instructions: 'Construye un objeto `user` con las propiedades `handle` ("Neo") y `rank` (99). Imprime `user.handle`.',
-              initialCode: '// TODO: Construye un objeto user con handle ("Neo") y rank (99)\n\n// TODO: Imprime user.handle',
-              expectedOutput: 'Neo'
+              theory: 'Un objeto agrupa propiedades bajo nombres. Se puede leer cada valor con la notación de punto, como `persona.nombre`.',
+              instructions: 'Crea `persona` con las propiedades `nombre` (Ada) y `ciudad` (Londres), y muestra su nombre.',
+              initialCode: '// Crea el objeto persona y muestra su nombre\n',
+              expectedOutput: 'Ada'
             }
           },
           {
-            title: 'Invocaciones de Métodos',
+            previousTitle: 'Invocaciones de Métodos',
+            title: 'Definir métodos que usan this',
             type: LessonType.DEMO,
             xpReward: 50,
             content: {
-              theory: 'Cuando una función se almacena como una propiedad de un objeto, se le llama método. Los métodos pueden acceder a los datos de su objeto padre usando la palabra clave `this`.',
-              instructions: 'Ejecuta este protocolo para ver el método del objeto en acción.',
-              initialCode: 'const drone = {\n id: 7,\n ping() { console.log("Drone " + this.id + " active"); }\n};\ndrone.ping();',
-              expectedOutput: 'Drone 7 active'
+              theory: 'Un método es una función guardada como propiedad de un objeto. Dentro de un método llamado desde el objeto, `this` permite acceder a sus otras propiedades.',
+              instructions: 'Ejecuta `presentar()` y observa cómo usa `this.nombre` para formar el mensaje.',
+              initialCode: 'const persona = {\n  nombre: "Ada",\n  presentar() { console.log(`Hola, soy ${this.nombre}`); }\n};\npersona.presentar();',
+              expectedOutput: 'Hola, soy Ada'
             }
           },
           {
-            title: 'Acceso por Desestructuración',
+            previousTitle: 'Acceso por Desestructuración',
+            title: 'Extraer propiedades con desestructuración',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 100,
             content: {
-              theory: 'La asignación por desestructuración (destructuring) nos permite desempacar valores de arreglos, o propiedades de objetos, en variables distintas de forma elegante.',
-              instructions: 'Extrae `cpu` y `ram` del objeto `system` usando la desestructuración. Imprímelos separados por un espacio.',
-              initialCode: 'const system = { cpu: "Quantum", ram: "1TB", disk: "2PB" };\n// TODO: Desestructura cpu y ram de system\n\n// TODO: Imprime cpu y ram separados por un espacio',
-              expectedOutput: 'Quantum 1TB'
+              theory: 'La desestructuración permite asignar propiedades de un objeto a variables con el mismo nombre en una sola declaración.',
+              instructions: 'Extrae `nombre` y `rol` de `usuario` con desestructuración y muéstralos separados por un espacio.',
+              initialCode: 'const usuario = { nombre: "Ada", rol: "estudiante", activo: true };\n// Extrae nombre y rol\n// Muestra ambos valores\n',
+              expectedOutput: 'Ada estudiante'
             }
           },
           {
-            title: 'Operador de Propagación',
+            previousTitle: 'Operador de Propagación',
+            title: 'Combinar objetos con spread',
             type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'La sintaxis de propagación (spread operator) `...` permite que un iterable o una expresión de objeto se expanda en lugares donde se esperan cero o más argumentos o pares clave-valor. Es excelente para actualizaciones inmutables.',
-              instructions: 'Combina `baseConfig` y `userConfig` en un nuevo objeto `finalConfig` usando el operador de propagación. Imprime `finalConfig.theme`.',
-              initialCode: 'const baseConfig = { theme: "light", port: 80 };\nconst userConfig = { theme: "dark" };\n// TODO: Usa el operador de propagación (...) para combinar baseConfig y userConfig en finalConfig\nconst finalConfig = {};\n// TODO: Imprime finalConfig.theme',
+              theory: 'En un objeto, `...otroObjeto` copia sus propiedades. Si dos objetos tienen la misma clave, prevalece el valor que aparece al final.',
+              instructions: 'Combina las preferencias predeterminadas con las del usuario. Muestra el tema final, que debe ser `oscuro`.',
+              initialCode: 'const predeterminadas = { tema: "claro", idioma: "es" };\nconst usuario = { tema: "oscuro" };\n// Combina ambos objetos en preferencias\n\n// Muestra preferencias.tema\n',
               expectedOutput: 'dark'
             }
           },
           {
-            title: 'Cuestionario de Mutación de Objetos',
-            type: LessonType.BOSS,
+            previousTitle: 'Cuestionario de Mutación de Objetos',
+            title: 'Actualizar una propiedad de un objeto',
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 200,
             content: {
-              theory: 'Los objetos declarados con `const` todavía pueden tener sus propiedades mutadas. El `const` solo evita la reasignación del identificador de la variable misma.',
-              instructions: '¿Es posible cambiar una propiedad de un objeto declarado con `const`?',
-              initialCode: '',
-              quizOptions: ['Sí, siempre', 'No, nunca', 'Solo si se usa el modo estricto (strict mode)', 'Solo para propiedades primitivas'],
-              correctOptionIndex: 0
+              theory: '`const` impide reasignar la variable, pero no vuelve inmutables las propiedades del objeto al que apunta.',
+              instructions: 'Cambia el estado de `tarea` a `completa` y muestra la propiedad actualizada.',
+              initialCode: 'const tarea = { estado: "pendiente" };\n// Actualiza estado y muestra su valor\n',
+              expectedOutput: 'completa'
             }
           }
         ]
@@ -382,74 +413,80 @@ export const getJavascriptSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'advanced',
-          title: 'Ejecución Avanzada',
-          description: 'Profundiza en los aspectos internos del motor: Closures (Clausuras), Hoisting (Izamiento) y Contextos de Ejecución.',
+          title: 'Alcance, this y prototipos',
+          description: 'Comprende contextos de ejecución, clausuras, declaraciones de función y la cadena de prototipos.',
           orderIndex: 6,
         },
         lessons: [
           {
-            title: 'Contexto de Ejecución',
+            previousTitle: 'Contexto de Ejecución',
+            title: 'Seguir el orden de ejecución',
             type: LessonType.INTRO,
             xpReward: 50,
             content: {
-              theory: 'El Contexto de Ejecución es el entorno abstracto donde se evalúa y ejecuta el código JS. La Pila de Llamadas (Call Stack) gestiona estos contextos, apilándolos y desapilándolos conforme las funciones son invocadas y retornan.',
-              instructions: 'Observa el orden de ejecución. Escribe código que imprima "1", luego llame a una función que imprima "2", luego imprima "3".',
-              initialCode: '// TODO: Imprime "1"\n// TODO: Crea una función que imprima "2" y llámala aquí\n// TODO: Imprime "3"',
-              expectedOutput: '1\n2\n3'
+              theory: 'JavaScript ejecuta instrucciones en orden. Al llamar una función, ejecuta su cuerpo antes de continuar con la instrucción que sigue a la llamada.',
+              instructions: 'Completa el ejemplo para mostrar inicio, ejecutar `mostrarPaso()` y después mostrar fin.',
+              initialCode: '// Muestra "Inicio"\nfunction mostrarPaso() {\n  // Muestra "Dentro de la función"\n}\n// Llama a mostrarPaso\n// Muestra "Fin"\n',
+              expectedOutput: 'Inicio\nDentro de la función\nFin'
             }
           },
           {
-            title: 'Clausuras (Closures)',
+            previousTitle: 'Clausuras (Closures)',
+            title: 'Conservar estado con una clausura',
             type: LessonType.DEMO,
             xpReward: 50,
             content: {
-              theory: 'Una clausura (closure) es la combinación de una función empaquetada (encerrada) junto con referencias a su estado circundante (entorno léxico). Da a una función acceso a su ámbito externo incluso después de que la función externa haya retornado.',
-              instructions: 'Ejecuta el closure para ver cómo se preserva el estado a través de las llamadas a funciones.',
+              theory: 'Una clausura se forma cuando una función conserva acceso a las variables del ámbito en el que fue creada, incluso después de que termine la función exterior.',
+              instructions: 'Ejecuta el contador dos veces y observa cómo la función interna conserva el valor de `cuenta`.',
               initialCode: 'function createCounter() {\n let count = 0;\n return () => { count++; console.log(count); };\n}\nconst counter = createCounter();\ncounter();\ncounter();',
               expectedOutput: '1\n2'
             }
           },
           {
-            title: 'Mecánicas de Hoisting',
+            previousTitle: 'Mecánicas de Hoisting',
+            title: 'Llamar una declaración de función antes',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 100,
             content: {
-              theory: 'El izamiento (hoisting) es el comportamiento de JS de mover las declaraciones a la parte superior del ámbito actual antes de la ejecución. Las declaraciones de funciones son izadas por completo, mientras que `var` es izada pero indefinida, y `let`/`const` permanecen en la Zona Muerta Temporal.',
-              instructions: 'Llama a `activateSystem()` ANTES de que esté definida en el código. Imprime "System Active" dentro de la función.',
-              initialCode: '// TODO: Llama a activateSystem() aquí (antes de su definición)\n\nfunction activateSystem() {\n  // TODO: Imprime "System Active"\n}',
-              expectedOutput: 'System Active'
+              theory: 'Las declaraciones de función pueden llamarse antes de su posición en el archivo porque JavaScript las registra antes de ejecutar el código del ámbito.',
+              instructions: 'Llama a `mostrarMensaje()` antes de su definición y haz que muestre `Función disponible`.',
+              initialCode: '// Llama a mostrarMensaje aquí\n\nfunction mostrarMensaje() {\n  // Muestra "Función disponible"\n}\n',
+              expectedOutput: 'Función disponible'
             }
           },
           {
-            title: 'La Palabra Clave \'this\'',
+            previousTitle: 'La Palabra Clave \'this\'',
+            title: 'Vincular el valor de this',
             type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'El valor de `this` se determina por cómo se llama a una función, no dónde se define. Actúa como un vínculo dinámico para el contexto de ejecución.',
-              instructions: 'Corrige el código para que `this` apunte al objeto usando `.bind()` o una función flecha, imprimiendo "Secure".',
-              initialCode: 'const module = {\n status: "Secure",\n getStatus() { return this.status; }\n};\n// TODO: unboundGetStatus pierde el contexto de "this". Usa .bind(module) al asignarlo.\nconst unboundGetStatus = module.getStatus;\nconsole.log(unboundGetStatus());',
-              expectedOutput: 'Secure'
+              theory: 'En una función de objeto, el valor de `this` depende de cómo se invoca. `.bind(objeto)` crea una función que conserva el objeto como `this`.',
+              instructions: 'Vincula `obtenerNombre` con `persona` usando `.bind()` y muestra el nombre devuelto.',
+              initialCode: 'const persona = {\n  nombre: "Ada",\n  obtenerNombre() { return this.nombre; }\n};\nconst obtenerNombre = persona.obtenerNombre;\n// Vincula obtenerNombre con persona\nconsole.log(obtenerNombre());',
+              expectedOutput: 'Ada'
             }
           },
           {
-            title: 'Prototipos',
+            previousTitle: 'Prototipos',
+            title: 'Consultar propiedades en la cadena de prototipos',
             type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'Los objetos JS heredan características de otros objetos a través de la cadena de prototipos. Si una propiedad no se encuentra en el objeto, el motor recorre hacia arriba en la cadena de prototipos.',
-              instructions: 'Añade un método `greet` a `String.prototype` que devuelva "Hello " + this. Imprime `"Agent".greet()`. (¡Úsalo con cuidado en código real!)',
-              initialCode: '// TODO: Añade el método greet a String.prototype para que retorne "Hello " + this\n\nconsole.log("Agent".greet());',
-              expectedOutput: 'Hello Agent'
+              theory: 'Cuando un objeto no tiene una propiedad, JavaScript la busca en su prototipo y continúa por la cadena. Así funcionan métodos compartidos como `toUpperCase()` en cadenas.',
+              instructions: 'Ejecuta el ejemplo y observa cómo una cadena usa el método heredado `toUpperCase()`.',
+              initialCode: 'const palabra = "javascript";\nconsole.log(palabra.toUpperCase());',
+              expectedOutput: 'JAVASCRIPT'
             }
           },
           {
-            title: 'Trampa del Closure',
-            type: LessonType.BOSS,
+            previousTitle: 'Trampa del Closure',
+            title: 'Usar alcance de bloque en un bucle',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 200,
             content: {
-              theory: 'Clásico error de closure en un bucle: usar `var` dentro de un bucle con callbacks asíncronos hace que todos los callbacks referencien al valor final de la variable del bucle.',
-              instructions: 'Corrige el bucle para usar alcance de bloque (`let`) para que imprima 0, 1, 2 secuencialmente. (Elimina la IIFE y usa un bucle let simple).',
-              initialCode: '// TODO: El bucle usa var, lo que causa problemas con closures. Cambia el bucle a let y simplifica a console.log(i).\nfor (var i = 0; i < 3; i++) {\n  ((i) => console.log(i))(i);\n}',
+              theory: '`let` crea una variable limitada al bloque del bucle. Cada iteración puede conservar su propio valor cuando se usa dentro de una función.',
+              instructions: 'Cambia el contador a `let` y registra cada valor dentro del bucle.',
+              initialCode: 'for (var i = 0; i < 3; i++) {\n  console.log(i);\n}',
               expectedOutput: '0\n1\n2'
             }
           }
@@ -458,64 +495,69 @@ export const getJavascriptSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'async',
-          title: 'Sistemas Asíncronos',
-          description: 'Domina el bucle de eventos, las Promesas (Promises) y las arquitecturas de I/O no bloqueantes.',
+          title: 'JavaScript asíncrono',
+          description: 'Usa el event loop, promesas y `async/await` para coordinar tareas que terminan más tarde.',
           orderIndex: 7,
         },
         lessons: [
           {
-            title: 'El Bucle de Eventos (Event Loop)',
+            previousTitle: 'El Bucle de Eventos (Event Loop)',
+            title: 'Observar el orden del event loop',
             type: LessonType.INTRO,
             xpReward: 50,
             content: {
-              theory: 'JavaScript es de un solo hilo. El Bucle de Eventos gestiona operaciones asíncronas descargándolas a Web APIs (o APIs de C++ en Node.js) y colocando sus callbacks en una cola de tareas para ser ejecutadas cuando la pila de llamadas esté vacía.',
-              instructions: 'Imprime "A", luego usa `setTimeout` con 0ms para imprimir "C", luego imprime "B". Observa el orden.',
-              initialCode: '// TODO: Imprime "A"\n// TODO: Usa setTimeout para imprimir "C" con 0ms de retraso\n// TODO: Imprime "B"',
+              theory: 'Las tareas síncronas se ejecutan antes que los callbacks de `setTimeout`, incluso cuando el retraso es cero. El event loop coordina cuándo se procesa cada callback.',
+              instructions: 'Completa el ejemplo para programar `C` con `setTimeout` entre las impresiones de `A` y `B`.',
+              initialCode: '// Muestra "A"\n// Programa una impresión de "C" con setTimeout(..., 0)\n// Muestra "B"\n',
               expectedOutput: 'A\nB\nC'
             }
           },
           {
-            title: 'Cadenas de Promesas',
+            previousTitle: 'Cadenas de Promesas',
+            title: 'Encadenar transformaciones con then',
             type: LessonType.DEMO,
             xpReward: 50,
             content: {
-              theory: 'Una Promesa representa la finalización eventual (o el fracaso) de una operación asíncrona. Previenen el "callback hell" a través del encadenamiento `.then()` y `.catch()`.',
-              instructions: 'Ejecuta la cadena de promesas para ver la resolución y mutación de datos asíncronos.',
-              initialCode: 'Promise.resolve(10)\n .then(val => val * 2)\n .then(val => console.log(val));',
+              theory: 'Una promesa representa un resultado que estará disponible más adelante. `.then()` recibe el valor resuelto y puede devolver otro valor para el siguiente paso.',
+              instructions: 'Ejecuta la cadena y sigue cómo el valor inicial 10 se transforma en 20 y luego en el mensaje final.',
+              initialCode: 'Promise.resolve(10)\n  .then(valor => valor * 2)\n  .then(valor => console.log(valor));',
               expectedOutput: '20'
             }
           },
           {
-            title: 'Sintaxis Async/Await',
+            previousTitle: 'Sintaxis Async/Await',
+            title: 'Esperar una promesa con async y await',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 100,
             content: {
-              theory: 'Introducido en ES2017, `async/await` es azúcar sintáctico sobre las Promesas, permitiendo que el código asíncrono se escriba y se razone de una manera síncrona y descendente.',
-              instructions: 'Crea una función `async` `fetchData` que haga `await` de un `Promise.resolve("Data Loaded")`. Imprime el resultado.',
-              initialCode: '// TODO: Crea una función asíncrona fetchData\n// TODO: Dentro de fetchData, haz await de Promise.resolve("Data Loaded") e imprime el resultado\n// TODO: Llama a fetchData()',
-              expectedOutput: 'Data Loaded'
+              theory: '`async` permite usar `await` dentro de una función. `await` pausa esa función hasta que la promesa se resuelve y entrega su resultado.',
+              instructions: 'Completa `obtenerDato` para esperar la promesa y mostrar el texto resuelto.',
+              initialCode: '// Define obtenerDato como función async\n// Espera Promise.resolve("Dato listo") y muestra el resultado\n// Llama a obtenerDato()\n',
+              expectedOutput: 'Dato listo'
             }
           },
           {
-            title: 'Manejo de Errores',
+            previousTitle: 'Manejo de Errores',
+            title: 'Capturar errores con try y catch',
             type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'Al usar `async/await`, envolvemos las operaciones en bloques `try...catch` para manejar con gracia las Promesas rechazadas, evitando que la aplicación se bloquee.',
-              instructions: 'Escribe un bloque `try...catch`. Lanza (throw) un error con el mensaje "Network Failure", captúralo (catch), e imprime el mensaje de error.',
-              initialCode: '// TODO: Usa un bloque try...catch. Lanza (throw) un new Error("Network Failure"), captúralo, e imprime err.message\ntry {\n\n} catch(err) {\n\n}',
-              expectedOutput: 'Network Failure'
+              theory: '`try...catch` permite ejecutar código que puede fallar y responder al error. El objeto capturado expone su mensaje mediante `.message`.',
+              instructions: 'Lanza un error con el mensaje `No se pudo cargar` y captura el error para mostrar su mensaje.',
+              initialCode: 'try {\n  // Lanza un error\n} catch (error) {\n  // Muestra el mensaje del error\n}',
+              expectedOutput: 'No se pudo cargar'
             }
           },
           {
-            title: 'La Brecha Asíncrona',
-            type: LessonType.BOSS,
+            previousTitle: 'La Brecha Asíncrona',
+            title: 'Esperar varias promesas con Promise.all',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 200,
             content: {
-              theory: 'Para penetrar en el último cortafuegos, debes sincronizar múltiples operaciones asíncronas.',
-              instructions: 'Usa `Promise.all()` para esperar a ambos, `p1` (resuelve con "Access") y `p2` (resuelve con "Granted"). Imprime el arreglo resultante separado por un espacio usando .join(" ").',
-              initialCode: 'const p1 = Promise.resolve("Access");\nconst p2 = Promise.resolve("Granted");\n// TODO: Usa Promise.all([p1, p2]) y luego imprime el resultado unido por un espacio\n',
-              expectedOutput: 'Access Granted'
+              theory: '`Promise.all()` recibe varias promesas y devuelve una promesa que se resuelve cuando todas terminan. El resultado conserva el orden de entrada.',
+              instructions: 'Espera `primera` y `segunda` con `Promise.all()` y muestra los valores unidos por un espacio.',
+              initialCode: 'const primera = Promise.resolve("Hola");\nconst segunda = Promise.resolve("mundo");\n// Espera ambas promesas y muestra los resultados unidos\n',
+              expectedOutput: 'Hola mundo'
             }
           }
         ]

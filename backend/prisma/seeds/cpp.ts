@@ -8,90 +8,90 @@ export const getCppSeed: SeederFunction = async (prisma) => {
     version: '17',
     sections: [
       {
-      concept: { slug: "phase-1-boot-sequence-core-mechanics", title: "Fase 1: Secuencia de Inicio y Mecánicas Principales", description: "Infiltra y domina este sector.", orderIndex: 1 },
+      concept: { slug: "phase-1-boot-sequence-core-mechanics", title: "Fundamentos de C++", description: "Muestra texto, declara valores, trabaja con cadenas y realiza operaciones básicas.", orderIndex: 1 },
       lessons: [
           {
-            title: "Protocolo de Inicialización",
+            title: "Tu primer programa en C++",
+            previousTitle: "Protocolo de Inicialización",
             
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: "C++ es un lenguaje compilado de alto rendimiento y tipado estático. El punto de entrada de todo programa en C++ es la función `int main()`. Para imprimir texto, usamos `std::cout` de la biblioteca `<iostream>`.",
-              instructions: "Operativo, necesitamos verificar la integridad estructural de la terminal. Imprime 'System Online' para confirmar.",
-              initialCode: "#include <iostream>\n\nint main() {\n  // Imprime 'System Online'\n  \n  return 0;\n}",
-              expectedOutput: "System Online"
+              theory: "Un programa C++ comienza en `main`. Para mostrar texto en la consola se usa `std::cout` junto con la biblioteca `<iostream>`.",
+              instructions: "Completa el programa para que muestre `Hola, mundo`.",
+              initialCode: "#include <iostream>\n\nint main() {\n  // TODO: muestra Hola, mundo con std::cout\n  \n  return 0;\n}",
+              expectedOutput: "Hola, mundo"
             }
           },
           {
-            title: "Directivas y Espacios de Nombres",
+            title: "Usar std::cout",
+            previousTitle: "Directivas y Espacios de Nombres",
             
             type: LessonType.DEMO,
             xpReward: 10,
             content: {
-              theory: "`using namespace std;` trae el espacio de nombres de la biblioteca estándar al ámbito global. Aunque es útil para scripts pequeños, puede causar colisiones de nombres en arquitecturas grandes. Las directivas como `#include` son manejadas por el preprocesador antes de la compilación.",
-              instructions: "Analiza el script de transmisión proporcionado. Ejecuta el código para observar cómo se puede omitir `std::` cuando se declara el espacio de nombres.",
-              initialCode: "#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << \"Bypassing security protocols...\";\n  return 0;\n}",
-              expectedOutput: "Bypassing security protocols..."
+              theory: "`#include <iostream>` permite usar herramientas de entrada y salida. `std::` indica que `cout` pertenece al espacio de nombres estándar.",
+              instructions: "Ejecuta el ejemplo y observa el uso de `std::cout` para mostrar un mensaje.",
+              initialCode: "#include <iostream>\n\nint main() {\n  std::cout << \"Hola desde C++\";\n  return 0;\n}",
+              expectedOutput: "Hola desde C++"
             }
           },
           {
-            title: "Variables Primitivas",
+            title: "Declarar una variable entera",
+            previousTitle: "Variables Primitivas",
             
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 10,
             content: {
-              theory: "Las variables son asignaciones de memoria tipadas. C++ requiere una declaración de tipo explícita: `int` para enteros, `double` para punto flotante, `char` para caracteres individuales, y `bool` para booleanos.",
-              instructions: "Tu tarea es completar la inicialización. Declara un `int` llamado `accessCode` y asígnale el valor `404` donde se indica.",
-              initialCode: "#include <iostream>\n\nint main() {\n  // TODO: Declara e inicializa accessCode aquí\n  \n  std::cout << accessCode;\n  return 0;\n}",
-              expectedOutput: "404"
+              theory: "Una variable tiene un tipo y un nombre. En C++, `int` guarda números enteros; la declaración también puede darle un valor inicial.",
+              instructions: "Cambia el valor inicial de `cantidad` a 3. Conserva su tipo `int` y la línea que muestra su valor con `std::cout`.",
+              initialCode: "#include <iostream>\n\nint main() {\n  int cantidad = 0;  // TODO: cambia su valor a 3\n  std::cout << cantidad;\n  return 0;\n}",
+              expectedOutput: "3"
             }
           },
           {
-            title: "El Estándar String",
+            title: "Guardar texto con std::string",
+            previousTitle: "El Estándar String",
             
             type: LessonType.EXERCISE_FREE,
             xpReward: 10,
             content: {
-              theory: "A diferencia de los arreglos básicos de `char` (C-strings), el C++ moderno utiliza la clase `std::string` de la biblioteca `<string>` para una manipulación de texto robusta, proporcionando métodos incorporados para concatenar, comparar y medir el tamaño.",
-              instructions: "Tu tarea es construir el payload. Crea una variable `std::string` llamada `payload` que contenga \'Trojan_v1\' y luego imprímela.",
-              initialCode: "#include <iostream>\n#include <string>\n\nint main() {\n  // TODO: Declara string payload y asigna \'Trojan_v1\'\n  // TODO: Imprime payload en la terminal\n  return 0;\n}",
-              expectedOutput: "Trojan_v1"
+              theory: "`std::string`, disponible al incluir `<string>`, permite guardar y trabajar con texto en C++. Se puede mostrar con `std::cout`.",
+              instructions: "Crea `std::string mensaje` con el texto `Estoy aprendiendo C++` y muéstralo.",
+              initialCode: "#include <iostream>\n#include <string>\n\nint main() {\n  // TODO: crea mensaje con el texto indicado\n  // TODO: muestra mensaje con std::cout\n  return 0;\n}",
+              expectedOutput: "Estoy aprendiendo C++"
             }
           },
           {
-            title: "Operadores Matemáticos",
+            title: "Calcular con operadores",
+            previousTitle: "Operadores Matemáticos",
             
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 10,
             content: {
-              theory: "C++ soporta operaciones aritméticas estándar: `+`, `-`, `*`, `/`, y `%`. Ten en cuenta que la división de enteros trunca los decimales. Para obtener un resultado de punto flotante, al menos un operando debe ser float o double.",
-              instructions: "Tu tarea es calcular la clave de encriptación. Multiplica 7 por 8, guarda el resultado en una variable `int` llamada `key`, y luego imprímela.",
-              initialCode: "#include <iostream>\n\nint main() {\n  // TODO: Calcula 7 * 8 en int key e imprímelo\n  \n  return 0;\n}",
-              expectedOutput: "56"
+              theory: "Los operadores `+`, `-`, `*` y `/` permiten realizar operaciones matemáticas. Cuando ambos valores son enteros, la división descarta los decimales.",
+              instructions: "Calcula el total de 2 sesiones por día durante 5 días. Guarda el resultado en `total` y muéstralo.",
+              initialCode: "#include <iostream>\n\nint main() {\n  int sesionesPorDia = 2;\n  int dias = 5;\n  int total = 0; // TODO: calcula sesionesPorDia * dias\n  std::cout << total;\n  return 0;\n}",
+              expectedOutput: "10"
             }
           },
           {
-            title: "Jefe: Prueba de Conocimiento - Conceptos Básicos",
+            title: "Mostrar un mensaje en la consola",
+            previousTitle: "Jefe: Prueba de Conocimiento - Conceptos Básicos",
             
-            type: LessonType.BOSS,
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 10,
             content: {
-              theory: "Evaluación de la sintaxis fundamental de C++, declaración de variables y operaciones básicas de E/S.",
-              instructions: "¿Cuál de las siguientes es la forma correcta de imprimir 'Hacked' en la consola en C++ usando la biblioteca estándar?",
-              initialCode: "",
-              quizOptions: [
-                "console.log('Hacked');",
-                "System.out.println('Hacked');",
-                "std::cout << \"Hacked\";",
-                "print(\"Hacked\")"
-              ],
-              correctOptionIndex: 2
+              theory: "`std::cout` envía valores a la salida estándar. El operador `<<` inserta el texto o valor que quieres mostrar.",
+              instructions: "Completa el programa para que `std::cout` muestre `Hola, C++`.",
+              initialCode: "#include <iostream>\n\nint main() {\n  // Muestra Hola, C++ con std::cout\n  return 0;\n}",
+              expectedOutput: "Hola, C++"
             }
           }
         ]
       },
       {
-      concept: { slug: "phase-2-conditional-branches-data-flow", title: "Fase 2: Ramificaciones Condicionales y Flujo de Datos", description: "Infiltra y domina este sector.", orderIndex: 2 },
+      concept: { slug: "phase-2-conditional-branches-data-flow", title: "Condiciones y bucles", description: "Toma decisiones y repite instrucciones con condicionales y bucles.", orderIndex: 2 },
       lessons: [
           {
             title: "Sentencias If/Else",
@@ -99,10 +99,10 @@ export const getCppSeed: SeederFunction = async (prisma) => {
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: "La ramificación condicional permite que un programa ejecute diferentes bloques de código basándose en evaluaciones booleanas. La sintaxis es `if (condición) { ... } else { ... }`.",
-              instructions: "Un cortafuegos está bloqueando nuestro camino. Si `bypass` es verdadero, imprime 'Access Granted'. De lo contrario, imprime 'Access Denied'.",
-              initialCode: "#include <iostream>\n\nint main() {\n  bool bypass = true;\n  // Escribe tu sentencia if/else aquí\n  \n  return 0;\n}",
-              expectedOutput: "Access Granted"
+              theory: "Una sentencia `if` evalúa una condición booleana y ejecuta su bloque cuando es verdadera. `else` define la alternativa.",
+              instructions: "Si `aprobado` es verdadero, muestra `Aprobado`; en caso contrario, muestra `Pendiente`.",
+              initialCode: "#include <iostream>\n\nint main() {\n  bool aprobado = true;\n  // Escribe tu sentencia if/else aquí\n  return 0;\n}",
+              expectedOutput: "Aprobado"
             }
           },
           {
@@ -111,34 +111,35 @@ export const getCppSeed: SeederFunction = async (prisma) => {
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 10,
             content: {
-              theory: "Múltiples condiciones se pueden combinar usando operadores lógicos: `&&` (Y), `||` (O), y `!` (NO). Aplica la evaluación de cortocircuito.",
-              instructions: "Tu tarea es comprobar las condiciones para inyectar. Crea una sentencia `if` que verifique si `isAdmin` y `firewallDown` son verdaderos. Si es así, imprime \'Injecting...\'.",
-              initialCode: "#include <iostream>\n\nint main() {\n  bool isAdmin = true;\n  bool firewallDown = true;\n  // TODO: Escribe la sentencia if verificando ambas condiciones y pinta \'Injecting...\'\n  \n  return 0;\n}",
-              expectedOutput: "Injecting..."
+              theory: "Los operadores `&&`, `||` y `!` combinan o invierten condiciones booleanas.",
+              instructions: "Comprueba que `esAdministrador` y `tienePermiso` sean verdaderos para mostrar `Puede continuar`.",
+              initialCode: "#include <iostream>\n\nint main() {\n  bool esAdministrador = true;\n  bool tienePermiso = true;\n  // Comprueba ambas condiciones y muestra el mensaje\n  return 0;\n}",
+              expectedOutput: "Puede continuar"
             }
           },
           {
-            title: "La Sentencia Switch",
+            title: "Seleccionar una opción con switch",
+            previousTitle: "La Sentencia Switch",
             
             type: LessonType.DEMO,
             xpReward: 10,
             content: {
-              theory: "Una sentencia `switch` evalúa una única expresión integral contra múltiples etiquetas `case`. Sin una sentencia `break;`, la ejecución 'cae' hacia los casos subsiguientes.",
-              instructions: "Ejecuta esta simulación para ver cómo el sistema enruta las solicitudes basándose en la variable `port`.",
+              theory: "`switch` compara una expresión entera con varios `case`. `break` termina un caso; `default` cubre los valores restantes.",
+              instructions: "Ejecuta el ejemplo y observa qué mensaje corresponde al puerto 80.",
               initialCode: "#include <iostream>\n\nint main() {\n  int port = 80;\n  switch (port) {\n    case 80:\n      std::cout << \"HTTP Traffic\";\n      break;\n    case 443:\n      std::cout << \"HTTPS Traffic\";\n      break;\n    default:\n      std::cout << \"Unknown Port\";\n  }\n  return 0;\n}",
               expectedOutput: "HTTP Traffic"
             }
           },
           {
-            title: "Bucles While y Do-While",
-            
+            title: "Repetir instrucciones con while",
+            previousTitle: "Bucles While y Do-While",
             type: LessonType.EXERCISE_FREE,
             xpReward: 10,
             content: {
               theory: "Un bucle `while` ejecuta continuamente su bloque siempre que la condición se evalúe como verdadera. Un bucle `do-while` se ejecuta al menos una vez antes de verificar su condición.",
-              instructions: "Tu tarea es iniciar la cuenta regresiva. Crea un bucle `while` que cuente hacia atrás desde `count` (3) hasta 1, imprimiendo cada número. Finalmente imprime \'Ignition\'.",
-              initialCode: "#include <iostream>\n\nint main() {\n  int count = 3;\n  // TODO: Escribe un bucle while que imprima 3, 2, 1\n  \n  // TODO: Imprime \'Ignition\'\n  return 0;\n}",
-              expectedOutput: "321Ignition"
+              instructions: "Completa el `while` para mostrar 3, 2, 1 y después `Listo`.",
+              initialCode: "#include <iostream>\n\nint main() {\n  int count = 3;\n  // Muestra count y disminúyelo mientras sea mayor que cero\n  std::cout << \"Listo\";\n  return 0;\n}",
+              expectedOutput: "321Listo"
             }
           },
           {
@@ -148,19 +149,20 @@ export const getCppSeed: SeederFunction = async (prisma) => {
             xpReward: 10,
             content: {
               theory: "El bucle `for` condensa la inicialización, la verificación de condición y la iteración en una sola sentencia: `for (inicio; condición; incremento)`.",
-              instructions: "Tu tarea es iterar exactamente 5 veces. Usa un bucle `for` para imprimir \'Ping\' en cada iteración.",
-              initialCode: "#include <iostream>\n\nint main() {\n  // TODO: Escribe un bucle for que itere 5 veces e imprima \'Ping\'\n  \n  return 0;\n}",
-              expectedOutput: "PingPingPingPingPing"
+              instructions: "Usa un bucle `for` para mostrar los valores del 1 al 5, cada uno en una línea.",
+              initialCode: "#include <iostream>\n\nint main() {\n  // Recorre del 1 al 5 e imprime cada valor seguido de un salto de línea\n  return 0;\n}",
+              expectedOutput: "1\n2\n3\n4\n5"
             }
           },
           {
-            title: "Jefe: Descifrado de Algoritmos",
+            title: "Filtrar valores pares en un bucle",
+            previousTitle: "Jefe: Descifrado de Algoritmos",
             
-            type: LessonType.BOSS,
+            type: LessonType.EXERCISE_FREE,
             xpReward: 10,
             content: {
-              theory: "Sintetizando condicionales y bucles para recorrer y manipular conjuntos de datos.",
-              instructions: "Tu tarea final del sector es usar un bucle para iterar del 1 al 10, pero solo imprimir los números pares (2, 4, 6, 8, 10) secuencialmente sin espacios.",
+              theory: "Combina un bucle y una condición para seleccionar los elementos que cumplen una regla.",
+              instructions: "Recorre del 1 al 10 y muestra solo los números pares, sin espacios.",
               initialCode: "#include <iostream>\n\nint main() {\n  // TODO: Escribe la lógica para imprimir los números pares del 1 al 10\n  \n  return 0;\n}",
               expectedOutput: "246810"
             }
@@ -168,327 +170,332 @@ export const getCppSeed: SeederFunction = async (prisma) => {
         ]
       },
       {
-      concept: { slug: "phase-3-data-structures-iteration", title: "Fase 3: Estructuras de Datos e Iteración", description: "Infiltra y domina este sector.", orderIndex: 3 },
+      concept: { slug: "phase-3-data-structures-iteration", title: "Arreglos y colecciones", description: "Recorre secuencias y elige entre arreglos de tamaño fijo y vectores dinámicos.", orderIndex: 3 },
       lessons: [
           {
-            title: "Arreglos Estilo C",
+            title: "Consultar elementos de un arreglo",
+            previousTitle: "Arreglos Estilo C",
             
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: "Un arreglo es un bloque de memoria contiguo de tamaño fijo que almacena elementos del mismo tipo. Los índices de los arreglos comienzan en 0. Acceder a índices fuera de los límites provoca un comportamiento indefinido.",
-              instructions: "Accede al tercer elemento del arreglo `serverNodes` e imprímelo.",
+              theory: "Un arreglo de estilo C almacena una cantidad fija de elementos del mismo tipo. Sus índices empiezan en cero y deben mantenerse entre `0` y `tamaño - 1`.",
+              instructions: "Muestra el tercer valor de `serverNodes`, que está en el índice 2.",
               initialCode: "#include <iostream>\n\nint main() {\n  int serverNodes[5] = {10, 20, 30, 40, 50};\n  // Imprime el 3er nodo (valor 30)\n  \n  return 0;\n}",
               expectedOutput: "30"
             }
           },
           {
-            title: "Iterando Arreglos",
+            title: "Recorrer un arreglo con for",
+            previousTitle: "Iterando Arreglos",
             
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 10,
             content: {
-              theory: "Los bucles se usan comúnmente para recorrer arreglos. La longitud de un arreglo estándar de C no es inherentemente conocida por el propio arreglo, por lo que a menudo se calcula con `sizeof(arreglo) / sizeof(arreglo[0])`.",
-              instructions: "Tu tarea es usar un bucle `for` para iterar sobre el arreglo `ports` e imprimir cada uno de sus elementos.",
-              initialCode: "#include <iostream>\n\nint main() {\n  int ports[] = {21, 22, 80, 443};\n  int size = sizeof(ports) / sizeof(ports[0]);\n  // TODO: Escribe un bucle for que use \'size\' para iterar e imprimir cada puerto\n  \n  return 0;\n}",
-              expectedOutput: "212280443"
+              theory: "Un arreglo de C++ no guarda su longitud como parte del tipo. Para arreglos locales, `sizeof(arreglo) / sizeof(arreglo[0])` calcula la cantidad de elementos.",
+              instructions: "Recorre `ports` hasta `size` e imprime cada puerto en una línea.",
+              initialCode: "#include <iostream>\n\nint main() {\n  int ports[] = {21, 22, 80, 443};\n  int size = sizeof(ports) / sizeof(ports[0]);\n  // Recorre el arreglo e imprime cada puerto seguido de un salto de línea\n  return 0;\n}",
+              expectedOutput: "21\n22\n80\n443"
             }
           },
           {
-            title: "std::array",
+            previousTitle: "std::array",
+            title: "Usar arreglos de tamaño fijo con std::array",
             
             type: LessonType.DEMO,
             xpReward: 10,
             content: {
-              theory: "El C++ moderno introdujo `std::array` en `<array>`, proporcionando una alternativa más segura y orientada a objetos a los arreglos estilo C sin sobrecarga de rendimiento. Conoce su propio tamaño mediante `.size()`.",
-              instructions: "Ejecuta este script para observar la seguridad y sintaxis de `std::array`.",
+              theory: "`std::array<T, N>` envuelve un arreglo de tamaño fijo y ofrece métodos como `.size()` y `.front()`.",
+              instructions: "Ejecuta el ejemplo y observa el tamaño del arreglo y su primer elemento.",
               initialCode: "#include <iostream>\n#include <array>\n\nint main() {\n  std::array<int, 3> keys = {101, 202, 303};\n  std::cout << keys.size() << \"-\" << keys.front();\n  return 0;\n}",
               expectedOutput: "3-101"
             }
           },
           {
-            title: "std::vector",
+            previousTitle: "std::vector",
+            title: "Agregar elementos a un std::vector",
             
             type: LessonType.EXERCISE_FREE,
             xpReward: 10,
             content: {
               theory: "`std::vector` en `<vector>` es un arreglo dinámico. Se redimensiona automáticamente cuando se agregan elementos mediante `.push_back()`. Es el contenedor de secuencias por defecto en C++.",
-              instructions: "Tu tarea es inicializar un arreglo dinámico. Incluye `<vector>`, crea un `std::vector<int>` llamado `logs`, agrégale los valores `404` y `500` con `push_back`, e imprime el primer elemento.",
+              instructions: "Incluye `<vector>`, crea `logs`, agrega 404 y 500 con `push_back` y muestra el primer elemento.",
               initialCode: "#include <iostream>\n// TODO: Incluye vector\n\nint main() {\n  // TODO: Crea el vector logs y agrega 404 y 500\n  // TODO: Imprime el primer elemento\n  return 0;\n}",
               expectedOutput: "404"
             }
           },
           {
-            title: "Bucles For Basados en Rangos",
+            previousTitle: "Bucles For Basados en Rangos",
+            title: "Recorrer un vector con for basado en rangos",
             
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 10,
             content: {
-              theory: "C++11 introdujo los bucles for basados en rangos, que proporcionan una sintaxis más limpia para iterar sobre contenedores como arreglos y vectores: `for (tipo var : contenedor) { ... }`.",
-              instructions: "Tu tarea es usar un bucle for basado en rangos (range-based for loop) para recorrer el vector `signatures` e imprimir cada firma.",
-              initialCode: "#include <iostream>\n#include <vector>\n#include <string>\n\nint main() {\n  std::vector<std::string> signatures = {\"Worm\", \"Trojan\"};\n  // TODO: Escribe un bucle for basado en rangos e imprime cada firma\n  \n  return 0;\n}",
-              expectedOutput: "WormTrojan"
+              theory: "El `for` basado en rangos visita cada elemento de un contenedor sin tener que gestionar índices.",
+              instructions: "Recorre `palabras` con un `for` basado en rangos e imprime cada valor en una línea.",
+              initialCode: "#include <iostream>\n#include <vector>\n#include <string>\n\nint main() {\n  std::vector<std::string> palabras = {\"casa\", \"libro\"};\n  // Recorre palabras e imprime cada una en una línea\n  return 0;\n}",
+              expectedOutput: "casa\nlibro"
             }
           },
           {
-            title: "Jefe: Prueba de Manipulación de Datos",
+            title: "Crear un arreglo de tamaño dinámico",
+            previousTitle: "Jefe: Prueba de Manipulación de Datos",
             
-            type: LessonType.BOSS,
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 10,
             content: {
-              theory: "Comprendiendo la diferencia entre estructuras de datos de tamaño fijo y dinámicas en la gestión de memoria de C++.",
-              instructions: "¿Qué contenedor de la STL deberías elegir si necesitas un arreglo que pueda cambiar de tamaño en tiempo de ejecución?",
-              initialCode: "",
-              quizOptions: [
-                "std::list",
-                "std::array",
-                "Arreglo estilo C",
-                "std::vector"
-              ],
-              correctOptionIndex: 3
+              theory: "`std::vector` es un contenedor secuencial que puede cambiar de tamaño. `push_back` agrega elementos al final y `size()` devuelve cuántos contiene.",
+              instructions: "Crea un vector con los valores 4 y 8, agrega 12 y muestra cuántos elementos contiene.",
+              initialCode: "#include <iostream>\n#include <vector>\n\nint main() {\n  std::vector<int> valores;\n  // Agrega 4, 8 y 12; muestra el tamaño\n  return 0;\n}",
+              expectedOutput: "3"
             }
           }
         ]
       },
       {
-      concept: { slug: "phase-4-modular-subroutines-functions", title: "Fase 4: Subrutinas Modulares (Funciones)", description: "Infiltra y domina este sector.", orderIndex: 4 },
+      concept: { slug: "phase-4-modular-subroutines-functions", title: "Funciones", description: "Define funciones reutilizables, pasa argumentos, devuelve resultados y practica sobrecarga.", orderIndex: 4 },
       lessons: [
           {
-            title: "Declaración y Definición de Funciones",
+            title: "Definir y llamar una función",
+            previousTitle: "Declaración y Definición de Funciones",
             
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: "Las funciones dividen el código en módulos reutilizables. Una función debe ser declarada antes de ser llamada. La firma incluye el tipo de retorno, el nombre y los parámetros.",
-              instructions: "Necesitamos una subrutina para iniciar una anulación. Define una función void `overrideProtocol()` que imprima 'Override'. Llámala desde `main`.",
-              initialCode: "#include <iostream>\n\n// Define overrideProtocol aquí\n\nint main() {\n  // Llámala aquí\n  return 0;\n}",
-              expectedOutput: "Override"
+              theory: "Una función agrupa instrucciones reutilizables. Su firma incluye un tipo de retorno, nombre y parámetros; `void` indica que no devuelve un valor.",
+              instructions: "Define `mostrarMensaje` como función `void`, haz que muestre `Listo` y llámala desde `main`.",
+              initialCode: "#include <iostream>\n\n// Define mostrarMensaje para imprimir Listo\n\nint main() {\n  // Llama a mostrarMensaje\n  return 0;\n}",
+              expectedOutput: "Listo"
             }
           },
           {
-            title: "Parámetros y Argumentos",
+            previousTitle: "Parámetros y Argumentos",
+            title: "Recibir un argumento y devolver un valor",
             
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 10,
             content: {
               theory: "Las funciones aceptan entradas a través de parámetros. Cuando llamas a la función, pasas argumentos. Por defecto, los argumentos se pasan por valor (se hace una copia).",
-              instructions: "Tu tarea es completar la función `decrypt`. Haz que sume 10 al parámetro `cipher` y devuelva el resultado.",
-              initialCode: "#include <iostream>\n\nint decrypt(int cipher) {\n  // TODO: Devuelve cipher + 10\n}\n\nint main() {\n  std::cout << decrypt(5);\n  return 0;\n}",
-              expectedOutput: "15"
+              instructions: "Completa `sumarDiez` para que devuelva su argumento más 10.",
+              initialCode: "int sumarDiez(int valor) {\n  // Devuelve valor más 10\n  return 0;\n}",
+              expectedOutput: "15",
+              hiddenValidation: {
+                prefixCode: "#include <iostream>\n",
+                sampleHarness: "\nint main() { std::cout << sumarDiez(5); return 0; }\n",
+                hiddenHarness: "\nint main() { if (sumarDiez(0) != 10 || sumarDiez(-5) != 5 || sumarDiez(92) != 102) return 1; std::cout << \"OK\"; return 0; }\n",
+                hiddenExpectedOutput: "OK"
+              }
             }
           },
           {
-            title: "Tipos de Retorno",
+            previousTitle: "Tipos de Retorno",
+            title: "Devolver distintos tipos de valores",
             
             type: LessonType.DEMO,
             xpReward: 10,
             content: {
-              theory: "El tipo de retorno especifica qué datos devuelve la función a quien la llama. Si una función no devuelve nada, su tipo es `void`. Cualquier función que no sea void debe tener una sentencia `return` en todas las rutas de código.",
-              instructions: "Analiza esta función que comprueba si un puerto es seguro, devolviendo un booleano.",
+              theory: "El tipo de retorno especifica el valor que entrega una función. Por ejemplo, `bool` representa una condición y `void` indica que no se devuelve un valor.",
+              instructions: "Ejecuta el ejemplo y observa que `isSecurePort` devuelve `false` para el puerto 80, por lo que se muestra `Vulnerable`.",
               initialCode: "#include <iostream>\n\nbool isSecurePort(int port) {\n  return (port == 443 || port == 22);\n}\n\nint main() {\n  if (isSecurePort(80)) std::cout << \"Secure\";\n  else std::cout << \"Vulnerable\";\n  return 0;\n}",
               expectedOutput: "Vulnerable"
             }
           },
           {
-            title: "Sobrecarga de Funciones",
+            previousTitle: "Sobrecarga de Funciones",
+            title: "Sobrecargar una función según el tipo",
             
             type: LessonType.EXERCISE_FREE,
             xpReward: 10,
             content: {
-              theory: "C++ permite la sobrecarga de funciones: definir múltiples funciones con el mismo nombre pero diferentes listas de parámetros (firmas). El compilador determina cuál llamar basándose en los argumentos.",
-              instructions: "Tu tarea es crear dos funciones `printData` sobrecargadas. Una debe recibir un `int` e imprimir \'Int\', y la otra un `std::string` e imprimir \'Str\'. Luego llámalas desde main.",
-              initialCode: "#include <iostream>\n#include <string>\n\n// TODO: Define printData(int)\n\n// TODO: Define printData(std::string)\n\nint main() {\n  // TODO: Llama a ambas funciones para que la salida sea \'IntStr\'\n  return 0;\n}",
+              theory: "C++ permite definir funciones con el mismo nombre si sus parámetros tienen tipos o cantidades diferentes. El compilador selecciona la versión compatible con la llamada.",
+              instructions: "Define dos versiones de `mostrar`: una recibe un entero y otra una cadena. Llámalas en ese orden para mostrar `IntStr`.",
+              initialCode: "#include <iostream>\n#include <string>\n\n// Define las dos sobrecargas de mostrar\n\nint main() {\n  // Llama a mostrar con un entero y una cadena\n  return 0;\n}",
               expectedOutput: "IntStr"
             }
           },
           {
-            title: "Jefe: Lógica de Argumentos por Defecto",
+            title: "Usar argumentos predeterminados",
+            previousTitle: "Jefe: Lógica de Argumentos por Defecto",
             
-            type: LessonType.BOSS,
+            type: LessonType.EXERCISE_FREE,
             xpReward: 10,
             content: {
               theory: "Los parámetros pueden tener valores por defecto. Si el llamador omite el argumento, se usa el valor por defecto. Los argumentos por defecto deben ser los parámetros más a la derecha en la lista.",
-              instructions: "Tu tarea es agregar un valor por defecto al parámetro `port` de la función `connect` para que sea `80`. Luego llama a `connect(\"192\")` sin el segundo argumento.",
+              instructions: "Completa la función `connect` para que el puerto sea 80 cuando no se indique. Llama a la función solo con la dirección y muestra `192:80`.",
               initialCode: "#include <iostream>\n#include <string>\n\n// TODO: Agrega un argumento por defecto a port (= 80)\nvoid connect(std::string ip, int port) {\n  std::cout << ip << \":\" << port;\n}\n\nint main() {\n  // TODO: Llama a connect(\"192\")\n  return 0;\n}",
               expectedOutput: "192:80"
             }
           },
           {
-            title: "Jefe: Arquitectura de Modularidad",
-            
-            type: LessonType.BOSS,
-            xpReward: 10,
-            content: {
-              theory: "Evaluando firmas de funciones y tipos de retorno.",
-              instructions: "¿Cuál es la salida del siguiente fragmento de código?",
-              initialCode: "int compute(int x=5) { return x * 2; }\nint main() { cout << compute() << \" \" << compute(3); }",
-              quizOptions: [
-                "10 6",
-                "5 3",
-                "10 3",
-                "Error: los argumentos por defecto no están permitidos"
-              ],
-              correctOptionIndex: 0
-            }
-          }
-        ]
-      },
-      {
-      concept: { slug: "phase-5-memory-access-pointers-references", title: "Fase 5: Acceso a Memoria (Punteros y Referencias)", description: "Infiltra y domina este sector.", orderIndex: 5 },
-      lessons: [
-          {
-            title: "Direcciones de Memoria",
-            
-            type: LessonType.INTRO,
-            xpReward: 10,
-            content: {
-              theory: "Cada variable reside en una dirección de memoria específica en la RAM. Puedes recuperar esta dirección usando el operador de dirección `&`. Típicamente se usan formatos hexadecimales para mostrar direcciones.",
-              instructions: "Recupera la dirección de memoria de la variable `core`. (Nota: Como las direcciones cambian en cada ejecución, imprime una dirección ficticia como '0x7ffd' para este ejercicio).",
-              initialCode: "#include <iostream>\n\nint main() {\n  int core = 1;\n  // Normalmente imprimirías &core, pero para las pruebas, imprime \"0x7ffd\"\n  std::cout << \"0x7ffd\";\n  return 0;\n}",
-              expectedOutput: "0x7ffd"
-            }
-          },
-          {
-            title: "Introducción a los Punteros",
+            title: "Predecir y ejecutar llamadas con argumentos predeterminados",
+            previousTitle: "Jefe: Arquitectura de Modularidad",
             
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 10,
             content: {
-              theory: "Un puntero es una variable que almacena una dirección de memoria. Se declara con `*`, como `int* ptr`. Los punteros son el corazón de C++, permitiendo la manipulación directa del hardware y la memoria.",
-              instructions: "Tu tarea es declarar un puntero `int* ptr` y asignarle la dirección de `secretKey`. Luego imprime \'0xabcd\' para simular la dirección.",
-              initialCode: "#include <iostream>\n\nint main() {\n  int secretKey = 9934;\n  // TODO: Declara el puntero int* ptr e inicialízalo con la dirección de secretKey\n  \n  std::cout << \"0xabcd\";\n  return 0;\n}",
-              expectedOutput: "0xabcd"
-            }
-          },
-          {
-            title: "Desreferenciando Punteros",
-            
-            type: LessonType.EXERCISE_FREE,
-            xpReward: 10,
-            content: {
-              theory: "Para acceder o modificar el valor en la dirección de memoria que contiene un puntero, usas el operador de desreferencia `*`. Ej., `*ptr = 10;` cambia la variable original.",
-              instructions: "Tu tarea es desreferenciar el puntero `ptr` y asignarle el valor `0` para desactivar el cortafuegos, luego imprimir `fireStatus`.",
-              initialCode: "#include <iostream>\n\nint main() {\n  int fireStatus = 1;\n  int* ptr = &fireStatus;\n  \n  // TODO: Desreferencia ptr y asigna 0\n  \n  std::cout << fireStatus;\n  return 0;\n}",
-              expectedOutput: "0"
-            }
-          },
-          {
-            title: "Paso por Referencia",
-            
-            type: LessonType.DEMO,
-            xpReward: 10,
-            content: {
-              theory: "C++ introduce las referencias (`&`). Una referencia es un alias de una variable existente. Pasar por referencia a una función permite a la función modificar la variable original sin lidiar con la sintaxis de punteros.",
-              instructions: "Observa cómo `hackTerminal` modifica la variable original `attempts` porque la acepta por referencia.",
-              initialCode: "#include <iostream>\n\nvoid hackTerminal(int& attemptsRef) {\n  attemptsRef -= 1;\n}\n\nint main() {\n  int attempts = 3;\n  hackTerminal(attempts);\n  std::cout << attempts;\n  return 0;\n}",
-              expectedOutput: "2"
-            }
-          },
-          {
-            title: "Jefe: Aritmética de Punteros",
-            
-            type: LessonType.BOSS,
-            xpReward: 10,
-            content: {
-              theory: "Los punteros y los arreglos están profundamente conectados. Los arreglos decaen en punteros a su primer elemento. Puedes sumar a un puntero para recorrer un arreglo.",
-              instructions: "Tu tarea es usar aritmética de punteros en `ptr` para desreferenciar e imprimir el segundo elemento de `data`.",
-              initialCode: "#include <iostream>\n\nint main() {\n  int data[] = {10, 20, 30};\n  int* ptr = data;\n  // TODO: Imprime el segundo elemento usando *(ptr + 1)\n  \n  return 0;\n}",
-              expectedOutput: "20"
-            }
-          },
-          {
-            title: "Jefe: Prueba de Fuga de Memoria",
-            
-            type: LessonType.BOSS,
-            xpReward: 10,
-            content: {
-              theory: "Comprendiendo la asignación dinámica de memoria con `new` y `delete`.",
-              instructions: "Cuando asignas memoria en el heap (montículo) usando la palabra clave `new`, ¿qué debes hacer eventualmente para prevenir una fuga de memoria?",
-              initialCode: "",
-              quizOptions: [
-                "Llamar a free()",
-                "Esperar al Recolector de Basura (Garbage Collector)",
-                "Llamar a delete sobre el puntero",
-                "Establecer el puntero a NULL"
-              ],
-              correctOptionIndex: 2
+              theory: "Si una llamada omite un argumento, C++ usa el valor predeterminado del parámetro. Un argumento explícito reemplaza ese valor para esa llamada.",
+              instructions: "Completa el programa para que muestre los resultados de `duplicar()` y `duplicar(3)`: `10 6`.",
+              initialCode: "#include <iostream>\n\nint duplicar(int valor = 5) { return valor * 2; }\n\nint main() {\n  std::cout << duplicar() << \" \" << duplicar(3);\n  return 0;\n}",
+              expectedOutput: "10 6"
             }
           }
         ]
       },
       {
-      concept: { slug: "phase-6-object-oriented-schematics", title: "Fase 6: Esquemas Orientados a Objetos", description: "Infiltra y domina este sector.", orderIndex: 6 },
+      concept: { slug: "phase-5-memory-access-pointers-references", title: "Punteros y referencias", description: "Obtén direcciones, accede a valores y modifica datos mediante referencias y punteros.", orderIndex: 5 },
       lessons: [
           {
-            title: "Clases y Objetos",
+            previousTitle: "Direcciones de Memoria",
+            title: "Obtener la dirección de una variable",
             
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: "C++ es un lenguaje orientado a objetos. Una clase (`class`) es un plano para objetos, que encapsula datos (atributos) y funciones (métodos). Los objetos son instancias de las clases.",
-              instructions: "Define una clase `Drone` con un entero público `battery`. En `main`, crea un objeto `Drone`, establece su batería en 100 e imprímelo.",
+              theory: "El operador `&` obtiene la dirección de una variable. Un puntero almacena esa dirección y debe tener un tipo compatible con la variable apuntada.",
+              instructions: "Guarda la dirección de `valor` en `ptr` y muestra `1` si ambos representan la misma dirección.",
+              initialCode: "#include <iostream>\n\nint main() {\n  int valor = 1;\n  // Guarda &valor en un puntero y compara las direcciones\n  return 0;\n}",
+              expectedOutput: "1"
+            }
+          },
+          {
+            previousTitle: "Introducción a los Punteros",
+            title: "Declarar e inicializar un puntero",
+            
+            type: LessonType.EXERCISE_GUIDED,
+            xpReward: 10,
+            content: {
+              theory: "Un puntero se declara con `*` y guarda una dirección. Se puede desreferenciar con `*ptr` para acceder al valor guardado en esa dirección.",
+              instructions: "Declara `ptr` para que apunte a `valor` y muestra el valor usando `*ptr`.",
+              initialCode: "#include <iostream>\n\nint main() {\n  int valor = 42;\n  // Declara ptr, asígnale &valor y muestra el valor apuntado\n  return 0;\n}",
+              expectedOutput: "42"
+            }
+          },
+          {
+            previousTitle: "Desreferenciando Punteros",
+            title: "Modificar un valor mediante un puntero",
+            
+            type: LessonType.EXERCISE_FREE,
+            xpReward: 10,
+            content: {
+              theory: "El operador `*` aplicado a un puntero accede al valor al que apunta. Asignar a `*ptr` cambia la variable original.",
+              instructions: "Usa `*ptr` para cambiar `estado` a 0 y muestra el valor actualizado.",
+              initialCode: "#include <iostream>\n\nint main() {\n  int estado = 1;\n  int* ptr = &estado;\n  // Cambia el valor mediante ptr\n  std::cout << estado;\n  return 0;\n}",
+              expectedOutput: "0"
+            }
+          },
+          {
+            previousTitle: "Paso por Referencia",
+            title: "Modificar un argumento mediante una referencia",
+            
+            type: LessonType.DEMO,
+            xpReward: 10,
+            content: {
+              theory: "Una referencia es un alias de una variable. Si una función recibe un parámetro por referencia, los cambios afectan la variable original.",
+              instructions: "Ejecuta el ejemplo y observa cómo `reducirIntentos` modifica `intentos` al recibirlo por referencia.",
+              initialCode: "#include <iostream>\n\nvoid reducirIntentos(int& intentos) {\n  intentos -= 1;\n}\n\nint main() {\n  int intentos = 3;\n  reducirIntentos(intentos);\n  std::cout << intentos;\n  return 0;\n}",
+              expectedOutput: "2"
+            }
+          },
+          {
+            title: "Avanzar por un arreglo con un puntero",
+            previousTitle: "Jefe: Aritmética de Punteros",
+            
+            type: LessonType.EXERCISE_FREE,
+            xpReward: 10,
+            content: {
+              theory: "En muchas expresiones, un arreglo se convierte en un puntero a su primer elemento. La aritmética de punteros avanza según el tamaño del tipo apuntado.",
+              instructions: "Usa `*(ptr + 1)` para mostrar el segundo elemento de `datos`.",
+              initialCode: "#include <iostream>\n\nint main() {\n  int datos[] = {10, 20, 30};\n  int* ptr = datos;\n  // Muestra el segundo elemento usando aritmética de punteros\n  return 0;\n}",
+              expectedOutput: "20"
+            }
+          },
+          {
+            title: "Liberar memoria dinámica con delete",
+            previousTitle: "Jefe: Prueba de Fuga de Memoria",
+            
+            type: LessonType.EXERCISE_GUIDED,
+            xpReward: 10,
+            content: {
+              theory: "La memoria obtenida con `new` debe liberarse con `delete`. Para arreglos reservados con `new[]`, corresponde usar `delete[]`.",
+              instructions: "Completa el ejemplo para mostrar el valor 7 y liberar el entero reservado con `new`.",
+              initialCode: "#include <iostream>\n\nint main() {\n  int* valor = new int(7);\n  std::cout << *valor;\n  // Libera valor con delete\n  return 0;\n}",
+              expectedOutput: "7"
+            }
+          }
+        ]
+      },
+      {
+      concept: { slug: "phase-6-object-oriented-schematics", title: "Clases y polimorfismo", description: "Modela tipos con clases, constructores, encapsulamiento, herencia y métodos virtuales.", orderIndex: 6 },
+      lessons: [
+          {
+            previousTitle: "Clases y Objetos",
+            title: "Crear una clase e instancia",
+            
+            type: LessonType.INTRO,
+            xpReward: 10,
+            content: {
+              theory: "Una clase define miembros y comportamientos. Un objeto es una instancia de esa clase con sus propios valores.",
+              instructions: "Crea un objeto `Drone`, asigna 100 a su atributo `battery` y muestra el valor.",
               initialCode: "#include <iostream>\n\nclass Drone {\npublic:\n  int battery;\n};\n\nint main() {\n  // Crea el objeto y establece la batería\n  \n  return 0;\n}",
               expectedOutput: "100"
             }
           },
           {
-            title: "Constructores",
+            previousTitle: "Constructores",
+            title: "Inicializar objetos con un constructor",
             
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 10,
             content: {
-              theory: "Un constructor es un método especial de la clase que se invoca automáticamente cuando se instancia un objeto. Comparte el mismo nombre que la clase y no tiene tipo de retorno.",
-              instructions: "Tu tarea es añadir un constructor a la clase `Server` que acepte un `int` y lo asigne a `uptime`. Luego en main, crea una instancia `s1` pasando 99 e imprime `s1.uptime`.",
+              theory: "Un constructor se ejecuta al crear el objeto. Puede recibir parámetros y asignar valores iniciales a los atributos.",
+              instructions: "Agrega un constructor a `Server` que inicialice `uptime`. Crea una instancia con valor 99 y muestra ese atributo.",
               initialCode: "#include <iostream>\n\nclass Server {\npublic:\n  int uptime;\n  // TODO: Escribe el constructor que tome un int y lo asigne a uptime\n};\n\nint main() {\n  // TODO: Crea s1 con 99 e imprime s1.uptime\n  return 0;\n}",
               expectedOutput: "99"
             }
           },
           {
-            title: "Encapsulamiento (Privado y Público)",
+            previousTitle: "Encapsulamiento (Privado y Público)",
+            title: "Controlar el acceso a atributos",
             
             type: LessonType.DEMO,
             xpReward: 10,
             content: {
-              theory: "Por defecto, los miembros de la clase son privados (`private`). No se puede acceder a ellos desde fuera de la clase. Usamos métodos getter y setter públicos (`public`) para controlar el acceso a datos privados.",
-              instructions: "Observa cómo `encryptionKey` privado está protegido, y solo es accesible a través de `setKey()` y `getKey()`.",
-              initialCode: "#include <iostream>\n\nclass Vault {\nprivate:\n  int encryptionKey;\npublic:\n  void setKey(int key) { encryptionKey = key; }\n  int getKey() { return encryptionKey; }\n};\n\nint main() {\n  Vault v;\n  v.setKey(1234);\n  std::cout << v.getKey();\n  return 0;\n}",
-              expectedOutput: "1234"
+              theory: "Los miembros `private` solo se pueden usar desde la clase. Los métodos públicos pueden ofrecer operaciones controladas para leer o actualizar esos datos.",
+              instructions: "Ejecuta el ejemplo y observa que `setPuntaje` y `obtenerPuntaje` permiten modificar y leer el atributo privado.",
+              initialCode: "#include <iostream>\n\nclass Perfil {\nprivate:\n  int puntaje;\npublic:\n  void setPuntaje(int valor) { puntaje = valor; }\n  int obtenerPuntaje() { return puntaje; }\n};\n\nint main() {\n  Perfil perfil;\n  perfil.setPuntaje(95);\n  std::cout << perfil.obtenerPuntaje();\n  return 0;\n}",
+              expectedOutput: "95"
             }
           },
           {
-            title: "Herencia",
+            previousTitle: "Herencia",
+            title: "Reutilizar métodos con herencia",
             
             type: LessonType.EXERCISE_FREE,
             xpReward: 10,
             content: {
-              theory: "La herencia permite a una nueva clase (derivada) heredar atributos y métodos de una clase existente (base). Sintaxis: `class Derived : public Base {}`.",
-              instructions: "Tu tarea es completar las clases y la herencia. Define `Entity` con el método `scan()`. Luego define `Virus` que herede públicamente de `Entity`. Finalmente, llama a `scan()` desde una instancia de `Virus` en main.",
-              initialCode: "#include <iostream>\n\n// TODO: Define la clase base Entity con void scan() { std::cout << \"Scan\"; }\n\n// TODO: Define la clase Virus que herede de Entity\n\nint main() {\n  // TODO: Instancia Virus y llama a scan()\n  \n  return 0;\n}",
-              expectedOutput: "Scan"
+              theory: "La herencia permite que una clase derivada reutilice miembros públicos o protegidos de una clase base.",
+              instructions: "Define `Animal` con `sonido()`, deriva `Gato` de `Animal` y llama al método desde un objeto `Gato`.",
+              initialCode: "#include <iostream>\n\n// Define Animal con un método sonido que muestre \"Miau\"\n\n// Define Gato como clase derivada de Animal\n\nint main() {\n  // Crea un Gato y llama a sonido\n  return 0;\n}",
+              expectedOutput: "Miau"
             }
           },
           {
-            title: "Jefe: Prueba de Polimorfismo",
+            title: "Habilitar polimorfismo con virtual",
+            previousTitle: "Jefe: Prueba de Polimorfismo",
             
-            type: LessonType.BOSS,
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 10,
             content: {
-              theory: "El polimorfismo permite que los métodos hagan cosas diferentes basándose en el objeto sobre el que actúan, típicamente utilizando funciones virtuales.",
-              instructions: "Para permitir que una clase derivada anule (override) un método de la clase base, ¿qué palabra clave debe preceder a la declaración del método en la clase base?",
-              initialCode: "",
-              quizOptions: [
-                "override",
-                "virtual",
-                "static",
-                "abstract"
-              ],
-              correctOptionIndex: 1
+              theory: "Una función virtual permite que una llamada a través de un puntero o referencia a la clase base invoque la implementación de la clase derivada.",
+              instructions: "Declara `hablar` como virtual en la clase base para que la llamada a través de `Animal*` muestre `Miau`.",
+              initialCode: "#include <iostream>\n\nclass Animal {\npublic:\n  void hablar() { std::cout << \"Sonido\"; }\n};\nclass Gato : public Animal {\npublic:\n  void hablar() { std::cout << \"Miau\"; }\n};\nint main() {\n  Gato gato;\n  Animal* animal = &gato;\n  animal->hablar();\n  return 0;\n}",
+              expectedOutput: "Miau"
             }
           }
         ]
       },
       {
-      concept: { slug: "phase-7-advanced-systems-stl", title: "Fase 7: Sistemas Avanzados y STL", description: "Infiltra y domina este sector.", orderIndex: 7 },
+      concept: { slug: "phase-7-advanced-systems-stl", title: "Plantillas y biblioteca estándar", description: "Organiza datos con estructuras y contenedores, y reutiliza algoritmos con plantillas.", orderIndex: 7 },
       lessons: [
           {
             title: "Plantillas (Templates)",
@@ -496,8 +503,8 @@ export const getCppSeed: SeederFunction = async (prisma) => {
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: "Las plantillas (templates) permiten que las funciones y clases operen con tipos genéricos, evitando la duplicación de código. La sintaxis comienza con `template <typename T>`.",
-              instructions: "Tu tarea es crear una función de plantilla (template) `getMax` que tome dos parámetros del mismo tipo genérico y devuelva el mayor. Luego pruébala en main imprimiendo `getMax(5, 10)`.",
+              theory: "Una plantilla permite escribir una función que trabaja con distintos tipos, siempre que las operaciones usadas sean válidas para esos tipos.",
+              instructions: "Completa la plantilla `getMax` para devolver el mayor de sus dos argumentos y pruébala con 5 y 10.",
               initialCode: "#include <iostream>\n\n// TODO: Define template <typename T> T getMax(T a, T b)\n\nint main() {\n  // TODO: Imprime el resultado de getMax(5, 10)\n  return 0;\n}",
               expectedOutput: "10"
             }
@@ -508,52 +515,49 @@ export const getCppSeed: SeederFunction = async (prisma) => {
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 10,
             content: {
-              theory: "`std::map` (en `<map>`) almacena pares clave-valor, ordenándolos por clave automáticamente. `std::unordered_map` hace lo mismo pero con un acceso más rápido O(1) a través de hash.",
-              instructions: "Tu tarea es usar un mapa. Incluye `<map>`, crea un `std::map<std::string, int>` llamado `credentials`, inserta la clave `\"admin\"` con valor `1234`, e imprime ese valor.",
-              initialCode: "#include <iostream>\n// TODO: Incluye map\n#include <string>\n\nint main() {\n  // TODO: Crea el mapa credentials e inserta \"admin\" -> 1234\n  // TODO: Imprime credentials[\"admin\"]\n  return 0;\n}",
-              expectedOutput: "1234"
+              theory: "`std::map` asocia claves con valores y mantiene sus claves ordenadas. Incluye `<map>` para usarlo.",
+              instructions: "Incluye `<map>`, guarda el puntaje 95 bajo la clave `Ada` y muestra el valor asociado a esa clave.",
+              initialCode: "#include <iostream>\n#include <string>\n// Incluye <map>\n\nint main() {\n  // Crea un mapa de puntajes, agrega a Ada y muestra su valor\n  return 0;\n}",
+              expectedOutput: "95"
             }
           },
           {
-            title: "Structs",
+            title: "Agrupar datos con struct",
+            previousTitle: "Structs",
             
             type: LessonType.DEMO,
             xpReward: 10,
             content: {
-              theory: "Un `struct` en C++ es casi idéntico a una clase (`class`), pero sus miembros son públicos (`public`) por defecto. Típicamente se usan para agrupar variables de datos simples.",
-              instructions: "Ejecuta el código para ver cómo un `struct` agrupa la IP y el estado de un objetivo.",
-              initialCode: "#include <iostream>\n#include <string>\n\nstruct Target {\n  std::string ip;\n  bool online;\n};\n\nint main() {\n  Target t1 = {\"192.168.0.1\", true};\n  std::cout << t1.ip << (t1.online ? \"Up\" : \"Down\");\n  return 0;\n}",
-              expectedOutput: "192.168.0.1Up"
+              theory: "Un `struct` agrupa campos relacionados en un tipo. A diferencia de `class`, sus miembros son públicos de forma predeterminada.",
+              instructions: "Ejecuta el ejemplo y observa cómo `Punto` agrupa las coordenadas `x` e `y`.",
+              initialCode: "#include <iostream>\n\nstruct Punto {\n  int x;\n  int y;\n};\n\nint main() {\n  Punto punto{3, 4};\n  std::cout << punto.x << \" \" << punto.y;\n  return 0;\n}",
+              expectedOutput: "3 4"
             }
           },
           {
-            title: "Jefe: Examen Final de Algoritmos",
+            title: "Filtrar valores pares en un vector",
+            previousTitle: "Jefe: Examen Final de Algoritmos",
             
-            type: LessonType.BOSS,
+            type: LessonType.EXERCISE_FREE,
             xpReward: 10,
             content: {
-              theory: "Síntesis exhaustiva de variables, bucles, arreglos y bibliotecas estándar.",
-              instructions: "Tu tarea es completar la lógica final: itera del 1 al 5 y, si el número es par, agrégalo a `evens`. Finalmente, imprime el tamaño del vector.",
-              initialCode: "#include <iostream>\n#include <vector>\n\nint main() {\n  std::vector<int> evens;\n  // TODO: Itera del 1 al 5 y usa push_back si es par\n  \n  // TODO: Imprime evens.size()\n  return 0;\n}",
+              theory: "Combina un bucle, una condición y `std::vector` para guardar únicamente los valores que cumplen una regla.",
+              instructions: "Recorre los valores del 1 al 5, agrega los pares a `pares` y muestra cuántos quedaron.",
+              initialCode: "#include <iostream>\n#include <vector>\n\nint main() {\n  std::vector<int> pares;\n  // Recorre del 1 al 5 y agrega los pares\n  // Muestra el tamaño del vector\n  return 0;\n}",
               expectedOutput: "2"
             }
           },
           {
-            title: "Jefe: La Anulación Definitiva",
+            title: "Reservar un arreglo con unique_ptr",
+            previousTitle: "Jefe: La Anulación Definitiva",
             
-            type: LessonType.BOSS,
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 10,
             content: {
-              theory: "Evaluación final de compilación, ejecución y memoria en C++.",
-              instructions: "¿Qué función de la biblioteca estándar se usa comúnmente para asignar dinámicamente un arreglo en el C++ moderno para evitar punteros crudos?",
-              initialCode: "",
-              quizOptions: [
-                "malloc()",
-                "std::make_unique<T[]>()",
-                "new T[]",
-                "calloc()"
-              ],
-              correctOptionIndex: 1
+              theory: "`std::unique_ptr` administra automáticamente el recurso al que apunta. `std::make_unique<T[]>(n)` crea un arreglo dinámico cuyos elementos se liberan al salir de alcance.",
+              instructions: "Crea con `std::make_unique` un arreglo de dos enteros, guarda 7 en la primera posición y muestra ese valor.",
+              initialCode: "#include <iostream>\n#include <memory>\n\nint main() {\n  // Crea el arreglo dinámico y muestra su primer valor\n  return 0;\n}",
+              expectedOutput: "7"
             }
           }
         ]

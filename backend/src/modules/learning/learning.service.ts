@@ -10,7 +10,7 @@ export class LearningService {
       orderBy: { orderIndex: 'asc' },
       include: {
         lessons: {
-          orderBy: { xpReward: 'asc' }, // Hack simple para el orden por ahora
+          orderBy: [{ orderIndex: 'asc' }, { id: 'asc' }],
           include: { language: true }
         },
       },

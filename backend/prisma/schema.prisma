@@ -213,6 +213,7 @@ model Lesson {
   type        LessonType // INTRO, DEMO, EXERCISE, BOSS
   content     Json       // Instrucciones, código inicial, aserciones
   xpReward    Int        @default(10)
+  orderIndex  Int        @default(0)
   
   concept     Concept    @relation(fields: [conceptId], references: [id], onDelete: Cascade)
   language    Language   @relation(fields: [languageId], references: [id], onDelete: Cascade)

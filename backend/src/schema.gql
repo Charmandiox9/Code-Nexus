@@ -116,6 +116,7 @@ type Lesson {
   content: LessonContent
   id: ID!
   language: Language
+  orderIndex: Int!
   title: String!
   type: String!
   xpReward: Int!
