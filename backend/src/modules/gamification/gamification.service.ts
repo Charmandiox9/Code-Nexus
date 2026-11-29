@@ -118,8 +118,6 @@ export class GamificationService {
   }
 
   async addXpForLesson(userId: string, lessonId: string, xpToAdd: number): Promise<boolean> {
-    await this.recordActivity(userId);
-    await this.incrementDailyQuestProgress(userId, 'LESSON_COMPLETED');
     const profile = await this.getProfile(userId);
     
     if (profile.completedLessons && profile.completedLessons.includes(lessonId)) {
@@ -134,15 +132,22 @@ export class GamificationService {
       crystalsToAdd *= 2;
     }
 
-    const newXp = profile.xp + actualXpToAdd;
-    const newLevel = Math.floor(Math.sqrt(newXp / 100)) + 1;
-    const newCrystals = profile.crystals + crystalsToAdd;
-
     // Obtener información de la lección para el progreso de habilidades
     const lesson = await this.prisma.lesson.findUnique({
       where: { id: lessonId },
       include: { language: true }
     });
+
+    const completion = await this.prisma.gamificationProfile.updateMany({
+      where: { userId, NOT: { completedLessons: { has: lessonId } } },
+      data: {
+        xp: { increment: actualXpToAdd },
+        crystals: { increment: crystalsToAdd },
+        completedLessons: { push: lessonId },
+      },
+    });
+    if (completion.count === 0) return false;
+    await this.prisma.$executeRaw`UPDATE "gamification_profiles" SET "level" = FLOOR(SQRT("xp"::numeric / 100))::int + 1 WHERE "userId" = ${userId}`;
 
     let skills: Record<string, any> = (profile.skills as Record<string, any>) || {};
     if (typeof skills !== 'object' || Array.isArray(skills)) skills = {};
@@ -224,17 +229,10 @@ export class GamificationService {
 
     await this.prisma.gamificationProfile.update({
       where: { userId },
-      data: {
-        xp: newXp,
-        level: newLevel,
-        crystals: newCrystals,
-        completedLessons: {
-          push: lessonId
-        },
-        skills: skills,
-        inventory: inventory
-      },
+      data: { skills, inventory },
     });
+    await this.recordActivity(userId);
+    await this.incrementDailyQuestProgress(userId, 'LESSON_COMPLETED');
 
     return true;
   }

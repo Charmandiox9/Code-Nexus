@@ -16,4 +16,10 @@ export class ExecutionResult {
 
   @Field(() => String, { nullable: true })
   memoryDump?: string; // Serialized memory state for the visual debugger
+
+  @Field(() => Boolean, { nullable: true })
+  correct?: boolean | null;
+
+  @Field(() => String, { nullable: true })
+  feedback?: string;
 }
