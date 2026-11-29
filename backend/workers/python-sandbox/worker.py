@@ -5,15 +5,107 @@ import os
 import sys
 import traceback
 import tempfile
+import signal
+import resource
+from functools import wraps
 
-RABBITMQ_URL = os.environ.get("RABBITMQ_URL", "amqp://nexus:nexus_password@localhost:5672/")
-QUEUE_NAME = "execution_jobs_queue"
+RABBITMQ_URL = os.environ.pop("RABBITMQ_URL", None)
+if not RABBITMQ_URL:
+    raise RuntimeError("RABBITMQ_URL is required")
+QUEUE_NAME = "execution_jobs_queue_v2"
+SANDBOX_UID = 10001
+MAX_OUTPUT_BYTES = 1_000_000
+MAX_ARTIFACT_BYTES = 16 * 1024 * 1024
+MAX_TRACE_POINTS = 1000
+DEFAULT_ADDRESS_SPACE = 1024 * 1024 * 1024
+JAVA_ADDRESS_SPACE = 1536 * 1024 * 1024
 
-def execute_code(code_str, timeout_seconds=5):
+def _drop_privileges_and_limit(timeout_seconds, address_space):
+    os.setgroups([])
+    os.setgid(SANDBOX_UID)
+    os.setuid(SANDBOX_UID)
+    cpu_seconds = max(1, int(timeout_seconds))
+    resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds + 1))
+    resource.setrlimit(resource.RLIMIT_FSIZE, (MAX_ARTIFACT_BYTES, MAX_ARTIFACT_BYTES))
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    resource.setrlimit(resource.RLIMIT_NPROC, (24, 24))
+    resource.setrlimit(resource.RLIMIT_AS, (address_space, address_space))
+
+def run_limited(args, timeout, *, address_space=DEFAULT_ADDRESS_SPACE, **kwargs):
+    """Run untrusted compiler/runtime code with bounded files, time, memory and output."""
+    safe_env = {
+        "PATH": os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"),
+        "HOME": "/tmp",
+        "TMPDIR": "/tmp",
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "RUSTUP_HOME": "/usr/local/rustup",
+        "CARGO_HOME": "/usr/local/cargo",
+    }
+    with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
+        process = subprocess.Popen(
+            args,
+            stdout=stdout_file,
+            stderr=stderr_file,
+            env=safe_env,
+            start_new_session=True,
+            preexec_fn=lambda: _drop_privileges_and_limit(timeout, address_space),
+            **kwargs,
+        )
+        try:
+            process.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+            raise
+        finally:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        stdout_file.seek(0)
+        stderr_file.seek(0)
+        stdout = stdout_file.read(MAX_OUTPUT_BYTES + 1)
+        stderr = stderr_file.read(MAX_OUTPUT_BYTES + 1)
+        suffix = b"\n[output truncated]"
+        if len(stdout) > MAX_OUTPUT_BYTES:
+            stdout = stdout[:MAX_OUTPUT_BYTES] + suffix
+        if len(stderr) > MAX_OUTPUT_BYTES:
+            stderr = stderr[:MAX_OUTPUT_BYTES] + suffix
+        return subprocess.CompletedProcess(
+            args,
+            process.returncode,
+            stdout.decode("utf-8", errors="replace"),
+            stderr.decode("utf-8", errors="replace"),
+        )
+
+def in_workspace(execute):
+    @wraps(execute)
+    def run(code_str, timeout_seconds=None):
+        with tempfile.TemporaryDirectory(prefix="codenexus-") as workspace:
+            os.chown(workspace, -1, SANDBOX_UID)
+            os.chmod(workspace, 0o770)
+            options = {} if timeout_seconds is None else {"timeout_seconds": timeout_seconds}
+            return execute(code_str, workspace, **options)
+    return run
+
+
+def write_source(workspace, filename, code):
+    path = os.path.join(workspace, filename)
+    with open(path, "w", encoding="utf-8") as source:
+        source.write(code)
+    os.chmod(path, 0o640)
+    os.chown(path, -1, SANDBOX_UID)
+    return path
+
+
+@in_workspace
+def execute_code(code_str, workspace, timeout_seconds=5):
     # Crear un archivo temporal para ejecutar el código
-    with tempfile.NamedTemporaryFile(mode='w', suffix='.py', delete=False) as temp_script:
-        temp_script.write(code_str)
-        script_path = temp_script.name
+    script_path = write_source(workspace, "main.py", code_str)
 
     result = {
         "stdout": "",
@@ -44,17 +136,19 @@ def trace_calls(frame, event, arg):
                 except:
                     locals_copy[k] = repr(v)
                     
-        trace_data.append({{
+        if len(trace_data) < {MAX_TRACE_POINTS}:
+          trace_data.append({{
             'line': frame.f_lineno,
-            'locals': locals_copy
-        }})
+            'locals': {{k: (v[:500] if isinstance(v, str) else v) for k, v in locals_copy.items()}}
+          }})
     return trace_calls
 
 try:
     sys.settrace(trace_calls)
     with open({repr(script_path)}, 'r') as f:
         code = f.read()
-    exec(compile(code, {repr(script_path)}, 'exec'), {{}}, {{}})
+    namespace = {{}}
+    exec(compile(code, {repr(script_path)}, 'exec'), namespace, namespace)
 except Exception as e:
     sys.stderr.write(traceback.format_exc())
     has_error = True
@@ -67,17 +161,13 @@ finally:
         sys.exit(1)
 """
     
-    wrapper_path = script_path + '_wrapper.py'
-    with open(wrapper_path, 'w') as f:
-        f.write(wrapper_code)
+    wrapper_path = write_source(workspace, "wrapper.py", wrapper_code)
 
     try:
         # Ejecutar en el subproceso usando el wrapper
-        process = subprocess.run(
+        process = run_limited(
             [sys.executable, wrapper_path],
-            capture_output=True,
-            text=True,
-            timeout=timeout_seconds
+            timeout=timeout_seconds, cwd=workspace
         )
         
         result["stdout"] = process.stdout
@@ -100,20 +190,20 @@ finally:
         result["status"] = "ERROR"
         result["stderr"] = traceback.format_exc()
     finally:
-        os.remove(script_path)
+        if os.path.exists(script_path):
+            os.remove(script_path)
         if os.path.exists(wrapper_path):
             os.remove(wrapper_path)
 
     return result
 
-def execute_javascript(code_str, timeout_seconds=5):
-    with tempfile.NamedTemporaryFile(mode='w', suffix='.js', delete=False) as temp_script:
-        temp_script.write(code_str)
-        script_path = temp_script.name
+@in_workspace
+def execute_javascript(code_str, workspace, timeout_seconds=5):
+    script_path = write_source(workspace, "main.js", code_str)
 
     result = {"stdout": "", "stderr": "", "status": "SUCCESS", "executionTimeMs": 0, "memory_trace": []}
     try:
-        process = subprocess.run(['node', script_path], capture_output=True, text=True, timeout=timeout_seconds)
+        process = run_limited(['node', script_path], timeout=timeout_seconds, cwd=workspace)
         result["stdout"] = process.stdout
         result["stderr"] = process.stderr
         if process.returncode != 0: result["status"] = "ERROR"
@@ -125,44 +215,78 @@ def execute_javascript(code_str, timeout_seconds=5):
         os.remove(script_path)
     return result
 
-def execute_typescript(code_str, timeout_seconds=10):
-    with tempfile.NamedTemporaryFile(mode='w', suffix='.ts', delete=False) as temp_script:
-        temp_script.write(code_str)
-        script_path = temp_script.name
+@in_workspace
+def execute_typescript(code_str, workspace, timeout_seconds=10):
+    write_source(workspace, "main.ts", code_str)
 
     result = {"stdout": "", "stderr": "", "status": "SUCCESS", "executionTimeMs": 0, "memory_trace": []}
     try:
-        # tsx es el sucesor de ts-node y soporta TypeScript 7+ sin necesitar tsconfig
-        process = subprocess.run(
-            ['tsx', script_path],
-            capture_output=True, text=True, timeout=timeout_seconds
+        write_source(workspace, "tsconfig.json", json.dumps({
+            "compilerOptions": {
+                "strict": True, "skipLibCheck": True, "target": "ES2022",
+                "module": "commonjs", "moduleDetection": "force", "noEmitOnError": True,
+            },
+            "files": ["main.ts"],
+        }))
+        compile_result = run_limited(
+            ["tsc", "--project", workspace],
+            timeout=timeout_seconds, cwd=workspace,
         )
+        if compile_result.returncode != 0:
+            result["status"] = "ERROR"
+            result["stderr"] = compile_result.stdout or compile_result.stderr
+            return result
+        process = run_limited(["node", "main.js"], timeout=5, cwd=workspace)
         result["stdout"] = process.stdout
         result["stderr"] = process.stderr
         if process.returncode != 0: result["status"] = "ERROR"
     except FileNotFoundError:
-        result["status"], result["stderr"] = "ERROR", "Error: 'tsx' no encontrado en el contenedor. Contacta al soporte."
+        result["status"], result["stderr"] = "ERROR", "Error: TypeScript o Node.js no están disponibles en el worker."
     except subprocess.TimeoutExpired:
         result["status"], result["stderr"] = "TIMEOUT", "Execution timed out."
     except Exception as e:
         result["status"], result["stderr"] = "ERROR", traceback.format_exc()
-    finally:
-        if os.path.exists(script_path): os.remove(script_path)
     return result
 
-def execute_cpp(code_str, timeout_seconds=15):
-    with tempfile.NamedTemporaryFile(mode='w', suffix='.cpp', delete=False) as temp_script:
-        temp_script.write(code_str)
-        script_path = temp_script.name
+@in_workspace
+def execute_c(code_str, workspace, timeout_seconds=5):
+    script_path = write_source(workspace, "main.c", code_str)
+    out_path = script_path + '.out'
+
+    result = {"stdout": "", "stderr": "", "status": "SUCCESS", "executionTimeMs": 0, "memory_trace": []}
+    try:
+        comp = run_limited(['gcc', '-std=c11', script_path, '-o', out_path], timeout=15, cwd=workspace)
+        if comp.returncode != 0:
+            result["status"], result["stderr"] = "ERROR", comp.stderr or comp.stdout
+            return result
+        process = run_limited([out_path], timeout=timeout_seconds, cwd=workspace)
+        result["stdout"] = process.stdout
+        result["stderr"] = process.stderr
+        if process.returncode != 0:
+            result["status"] = "ERROR"
+    except FileNotFoundError:
+        result["status"], result["stderr"] = "ERROR", "Error: Compilador 'gcc' no encontrado en el contenedor."
+    except subprocess.TimeoutExpired:
+        result["status"], result["stderr"] = "TIMEOUT", "Compilation/execution timed out."
+    except Exception:
+        result["status"], result["stderr"] = "ERROR", traceback.format_exc()
+    finally:
+        if os.path.exists(script_path): os.remove(script_path)
+        if os.path.exists(out_path): os.remove(out_path)
+    return result
+
+@in_workspace
+def execute_cpp(code_str, workspace, timeout_seconds=15):
+    script_path = write_source(workspace, "main.cpp", code_str)
     out_path = script_path + ".out"
 
     result = {"stdout": "", "stderr": "", "status": "SUCCESS", "executionTimeMs": 0, "memory_trace": []}
     try:
-        comp = subprocess.run(['g++', '-std=c++17', script_path, '-o', out_path], capture_output=True, text=True, timeout=30)
+        comp = run_limited(['g++', '-std=c++17', script_path, '-o', out_path], timeout=30, cwd=workspace)
         if comp.returncode != 0:
             result["status"], result["stderr"] = "ERROR", comp.stderr
             return result
-        process = subprocess.run([out_path], capture_output=True, text=True, timeout=timeout_seconds)
+        process = run_limited([out_path], timeout=timeout_seconds, cwd=workspace)
         result["stdout"] = process.stdout
         result["stderr"] = process.stderr
         if process.returncode != 0: result["status"] = "ERROR"
@@ -177,20 +301,28 @@ def execute_cpp(code_str, timeout_seconds=15):
         if os.path.exists(out_path): os.remove(out_path)
     return result
 
-def execute_java(code_str, timeout_seconds=5):
-    # Java requiere que el archivo se llame como la clase pública, usaremos Main
-    dir_path = tempfile.mkdtemp()
-    script_path = os.path.join(dir_path, "Main.java")
-    with open(script_path, 'w') as f:
-        f.write(code_str)
+@in_workspace
+def execute_java(code_str, workspace, timeout_seconds=5):
+    script_path = write_source(workspace, "Main.java", code_str)
+    jvm_options = [
+        "-XX:ActiveProcessorCount=1", "-XX:+UseSerialGC", "-Xms16m", "-Xmx128m",
+        "-XX:ReservedCodeCacheSize=32m", "-XX:CompressedClassSpaceSize=32m",
+        "-XX:MaxMetaspaceSize=128m",
+    ]
 
     result = {"stdout": "", "stderr": "", "status": "SUCCESS", "executionTimeMs": 0, "memory_trace": []}
     try:
-        comp = subprocess.run(['javac', script_path], capture_output=True, text=True, timeout=timeout_seconds)
+        comp = run_limited(
+            ["javac", *("-J" + option for option in jvm_options), script_path],
+            timeout=timeout_seconds, cwd=workspace, address_space=JAVA_ADDRESS_SPACE,
+        )
         if comp.returncode != 0:
-            result["status"], result["stderr"] = "ERROR", comp.stderr
+            result["status"], result["stderr"] = "ERROR", comp.stderr or comp.stdout
             return result
-        process = subprocess.run(['java', '-cp', dir_path, 'Main'], capture_output=True, text=True, timeout=timeout_seconds)
+        process = run_limited(
+            ["java", *jvm_options, "-cp", workspace, "Main"],
+            timeout=timeout_seconds, cwd=workspace, address_space=JAVA_ADDRESS_SPACE,
+        )
         result["stdout"] = process.stdout
         result["stderr"] = process.stderr
         if process.returncode != 0: result["status"] = "ERROR"
@@ -198,24 +330,24 @@ def execute_java(code_str, timeout_seconds=5):
         result["status"], result["stderr"] = "TIMEOUT", "Execution timed out."
     except Exception as e:
         result["status"], result["stderr"] = "ERROR", traceback.format_exc()
-    finally:
-        for f in os.listdir(dir_path): os.remove(os.path.join(dir_path, f))
-        os.rmdir(dir_path)
     return result
 
-def execute_rust(code_str, timeout_seconds=15):
-    with tempfile.NamedTemporaryFile(mode='w', suffix='.rs', delete=False) as temp_script:
-        temp_script.write(code_str)
-        script_path = temp_script.name
+@in_workspace
+def execute_rust(code_str, workspace, timeout_seconds=15):
+    script_path = write_source(workspace, "main.rs", code_str)
     out_path = script_path[:-3]  # Remover .rs
 
     result = {"stdout": "", "stderr": "", "status": "SUCCESS", "executionTimeMs": 0, "memory_trace": []}
     try:
-        comp = subprocess.run(['rustc', script_path, '-o', out_path], capture_output=True, text=True, timeout=60)
+        # Use the system linker to avoid LLD creating more threads than the runner allows.
+        comp = run_limited(
+            ["rustc", "-C", "codegen-units=1", "-C", "link-arg=-fuse-ld=bfd", script_path, "-o", out_path],
+            timeout=60, cwd=workspace,
+        )
         if comp.returncode != 0:
             result["status"], result["stderr"] = "ERROR", comp.stderr
             return result
-        process = subprocess.run([out_path], capture_output=True, text=True, timeout=timeout_seconds)
+        process = run_limited([out_path], timeout=timeout_seconds, cwd=workspace)
         result["stdout"] = process.stdout
         result["stderr"] = process.stderr
         if process.returncode != 0: result["status"] = "ERROR"
@@ -235,10 +367,10 @@ def execute_sql(code_str, timeout_seconds=10):
     try:
         # Usamos --csv para que la salida sea CSV fácil de comparar
         # -A: unaligned, -F '|': separador |, -t: sin encabezados de conteo
-        process = subprocess.run(
-            ['psql', 'postgresql://sandbox:sandbox_password@sandbox-db:5432/pagila',
+        process = run_limited(
+            ['psql', 'postgresql://codenexus_reader:codenexus_reader@sandbox-db:5432/pagila',
              '--csv', '-c', code_str],
-            capture_output=True, text=True, timeout=timeout_seconds
+            timeout=timeout_seconds
         )
         result["stdout"] = process.stdout
         result["stderr"] = process.stderr
@@ -254,36 +386,57 @@ def execute_sql(code_str, timeout_seconds=10):
 
 
 def on_request(ch, method, props, body):
-    payload = json.loads(body.decode("utf-8"))
-    lang = payload.get("data", {}).get("language", "python")
+    try:
+        payload = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        payload = {}
+    request_data = payload.get("data", {}) if isinstance(payload, dict) else {}
+    if not isinstance(request_data, dict):
+        request_data = {}
+    lang = request_data.get("language")
     print(f"[*] Received execution request in {lang}")
 
     # TODO: Integrar el Visual Debugger hook aquí
-    code = payload.get("data", {}).get("code", "")
-    
-    if lang == "javascript":
-        execution_result = execute_javascript(code)
-    elif lang == "typescript":
-        execution_result = execute_typescript(code)
-    elif lang == "java":
-        execution_result = execute_java(code)
-    elif lang == "cpp":
-        execution_result = execute_cpp(code)
-    elif lang == "rust":
-        execution_result = execute_rust(code)
-    elif lang == "sql":
-        execution_result = execute_sql(code)
+    code = request_data.get("code")
+    executors = {
+        "python": execute_code,
+        "javascript": execute_javascript,
+        "typescript": execute_typescript,
+        "java": execute_java,
+        "c": execute_c,
+        "cpp": execute_cpp,
+        "rust": execute_rust,
+        "sql": execute_sql,
+    }
+    if not isinstance(lang, str) or lang not in executors or not isinstance(code, str) or len(code) > 20_000:
+        execution_result = {
+            "stdout": "",
+            "stderr": "El lenguaje o el tamaño del código no está permitido.",
+            "status": "ERROR",
+            "executionTimeMs": 0,
+            "memory_trace": [],
+        }
     else:
-        execution_result = execute_code(code)
+        try:
+            execution_result = executors[lang](code)
+        except Exception:
+            execution_result = {
+                "stdout": "",
+                "stderr": "El worker no pudo completar la ejecución.",
+                "status": "ERROR",
+                "executionTimeMs": 0,
+                "memory_trace": [],
+            }
 
     response_payload = json.dumps(execution_result)
     
-    ch.basic_publish(
-        exchange="",
-        routing_key=props.reply_to,
-        properties=pika.BasicProperties(correlation_id=props.correlation_id),
-        body=response_payload
-    )
+    if props.reply_to:
+        ch.basic_publish(
+            exchange="",
+            routing_key=props.reply_to,
+            properties=pika.BasicProperties(correlation_id=props.correlation_id),
+            body=response_payload
+        )
     ch.basic_ack(delivery_tag=method.delivery_tag)
     print(f"[*] Sent response: {execution_result['status']}")
 
@@ -291,7 +444,11 @@ def main():
     connection = pika.BlockingConnection(pika.URLParameters(RABBITMQ_URL))
     channel = connection.channel()
     
-    channel.queue_declare(queue=QUEUE_NAME, durable=True)
+    channel.queue_declare(
+        queue=QUEUE_NAME,
+        durable=True,
+        arguments={"x-max-length": 200, "x-message-ttl": 120000},
+    )
     channel.basic_qos(prefetch_count=1)
     channel.basic_consume(queue=QUEUE_NAME, on_message_callback=on_request)
 
