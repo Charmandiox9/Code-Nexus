@@ -35,6 +35,13 @@ backend/.nestjs/
 backend/npm-debug.log
 backend/yarn-error.log
 
+# Next.js web app
+web/node_modules/
+web/.next/
+web/out/
+web/tsconfig.tsbuildinfo
+web/next-env.d.ts
+
 # Prisma
 backend/prisma/*.db
 backend/prisma/*.db-journal
@@ -44,3 +51,11 @@ backend/prisma/*.db-journal
 .vscode/
 *.swp
 *.swo
+
+# Rust desktop
+desktop/target/
+
+# Local Graphify session data
+graphify-out/.graphify_learning.json
+graphify-out/memory/
+graphify-out/reflections/
