@@ -658,11 +658,11 @@ Widget _buildDailyQuests(BuildContext context) {
                   style: GoogleFonts.inter(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ),
-                              Expanded(
-                    child: ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(24.0, 24.0, 24.0, 100.0),
-                      itemCount: quests.length,
-                      itemBuilder: (context, index) {
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(24.0, 24.0, 24.0, 100.0),
+                  itemCount: quests.length,
+                  itemBuilder: (context, index) {
                         final q = quests[index];
                         final questDetails = q['quest'];
                         final bool isCompleted = q['completed'] == true;
