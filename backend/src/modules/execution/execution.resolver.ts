@@ -1,7 +1,9 @@
-import { Resolver, Mutation, Args } from '@nestjs/graphql';
+import { Resolver, Mutation, Args, Context } from '@nestjs/graphql';
+import { UseGuards } from '@nestjs/common';
 import { ExecutionService } from './execution.service';
 import { ExecutionResult } from './models/execution-result.model';
 import { SubmitCodeInput } from './dto/submit-code.input';
+import { JwtAuthGuard, type AuthenticatedUser } from '../iam/jwt-auth.guard';
 
 @Resolver(() => ExecutionResult)
 export class ExecutionResolver {
@@ -11,7 +13,11 @@ export class ExecutionResolver {
     name: 'submitCode',
     description: 'Envía un fragmento de código al motor de ejecución aislado',
   })
-  async submitCode(@Args('input') input: SubmitCodeInput): Promise<ExecutionResult> {
-    return this.executionService.executeCode(input);
+  @UseGuards(JwtAuthGuard)
+  async submitCode(
+    @Args('input') input: SubmitCodeInput,
+    @Context() context: { req?: { user?: AuthenticatedUser } },
+  ): Promise<ExecutionResult> {
+    return this.executionService.executeCode({ ...input, userId: context.req!.user!.sub });
   }
 }

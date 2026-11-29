@@ -4,8 +4,10 @@ import { GamificationResolver } from './gamification.resolver';
 import { NotificationsService } from './notifications.service';
 import { NotificationsResolver } from './notifications.resolver';
 import { NotificationsCron } from './notifications.cron';
+import { IamModule } from '../iam/iam.module';
 
 @Module({
+  imports: [IamModule],
   providers: [
     GamificationService, 
     GamificationResolver, 

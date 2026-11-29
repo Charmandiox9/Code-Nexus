@@ -1,11 +1,14 @@
 import { Resolver, Query, Mutation, Args, Int } from '@nestjs/graphql';
+import { UseGuards } from '@nestjs/common';
 import { GamificationService } from './gamification.service';
 import { GamificationProfile, CodePet } from './models/gamification-profile.model';
 import { StoreItem } from './models/store-item.model';
 import { DailyQuest, UserDailyQuest } from './models/daily-quest.model';
 import { GraphQLJSONObject } from 'graphql-type-json';
+import { AdminGraphqlGuard, JwtAuthGuard } from '../iam/jwt-auth.guard';
 
 @Resolver(() => GamificationProfile)
+@UseGuards(JwtAuthGuard)
 export class GamificationResolver {
   constructor(private readonly gamificationService: GamificationService) {}
 
@@ -21,6 +24,7 @@ export class GamificationResolver {
     name: 'addXp',
     description: 'Añade XP a un usuario (solo para uso interno/backend en el futuro)',
   })
+  @UseGuards(AdminGraphqlGuard)
   async addXp(
     @Args('userId') userId: string,
     @Args('xp', { type: () => Int }) xp: number,
@@ -29,21 +33,10 @@ export class GamificationResolver {
   }
 
   @Mutation(() => GamificationProfile, {
-    name: 'spendCrystals',
-    description: 'Gasta cristales para comprar en la tienda',
-  })
-  async spendCrystals(
-    @Args('userId') userId: string,
-    @Args('amount', { type: () => Int }) amount: number,
-    @Args('itemName') itemName: string,
-  ): Promise<GamificationProfile> {
-    return this.gamificationService.spendCrystals(userId, amount, itemName);
-  }
-
-  @Mutation(() => GamificationProfile, {
     name: 'addCrystals',
     description: 'Dev only: Añade cristales',
   })
+  @UseGuards(AdminGraphqlGuard)
   async addCrystals(
     @Args('userId') userId: string,
     @Args('amount', { type: () => Int }) amount: number,
@@ -66,6 +59,7 @@ export class GamificationResolver {
     name: 'addCrystalsToUsername',
     description: 'Dev only: Añade cristales por nombre de usuario',
   })
+  @UseGuards(AdminGraphqlGuard)
   async addCrystalsToUsername(
     @Args('username') username: string,
     @Args('amount', { type: () => Int }) amount: number,

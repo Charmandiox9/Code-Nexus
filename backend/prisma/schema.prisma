@@ -16,6 +16,7 @@ model User {
   username     String   @unique
   avatarUrl    String?
   googleId     String?  @unique
+  githubId     String?  @unique
   passwordHash String?  // Opcional por si entra por OAuth (Google/Github)
   plan         PlanType @default(FREE) // Monetización
   createdAt    DateTime @default(now())

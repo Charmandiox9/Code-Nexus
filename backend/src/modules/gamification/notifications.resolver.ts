@@ -1,8 +1,11 @@
 import { Resolver, Query, Mutation, Args, Int } from '@nestjs/graphql';
+import { UseGuards } from '@nestjs/common';
 import { NotificationsService } from './notifications.service';
 import { Notification } from './models/notification.model';
+import { JwtAuthGuard } from '../iam/jwt-auth.guard';
 
 @Resolver(() => Notification)
+@UseGuards(JwtAuthGuard)
 export class NotificationsResolver {
   constructor(private readonly notificationsService: NotificationsService) {}
 

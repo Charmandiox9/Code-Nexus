@@ -4,10 +4,12 @@ import { ExecutionService } from './execution.service';
 import { ExecutionResolver } from './execution.resolver';
 import { ExecutionGateway } from './execution.gateway';
 import { GamificationModule } from '../gamification/gamification.module';
+import { IamModule } from '../iam/iam.module';
 
 @Module({
   imports: [
     GamificationModule,
+    IamModule,
     ClientsModule.register([
       {
         name: 'EXECUTION_QUEUE',

@@ -137,6 +137,11 @@ input LoginWithGoogleInput {
   idToken: String!
 }
 
+input LoginWithGitHubInput {
+  code: String!
+  redirectUri: String!
+}
+
 type Mutation {
   acceptFriendRequest(friendId: String!, userId: String!): Boolean!
 
@@ -169,12 +174,13 @@ type Mutation {
 
   """Inicia sesión o registra usuario con Google"""
   loginWithGoogle(input: LoginWithGoogleInput!): AuthResponse!
+  """Inicia sesión o registra usuario con GitHub"""
+  loginWithGitHub(input: LoginWithGitHubInput!): AuthResponse!
   markAllNotificationsAsRead(userId: String!): Boolean!
   markNotificationAsRead(id: String!, userId: String!): Notification!
   sendFriendRequest(targetUsername: String!, userId: String!): Boolean!
 
   """Gasta cristales para comprar en la tienda"""
-  spendCrystals(amount: Int!, itemName: String!, userId: String!): GamificationProfile!
 
   """Envía un fragmento de código al motor de ejecución aislado"""
   submitCode(input: SubmitCodeInput!): ExecutionResult!
@@ -232,6 +238,7 @@ type Query {
 
   """Obtiene la lista de todos los usuarios"""
   users: [User!]!
+  validateWebSession(userId: String!): Boolean!
 }
 
 type StoreItem {
@@ -269,6 +276,7 @@ type User {
   avatarUrl: String
   createdAt: DateTime!
   email: String!
+  githubId: String
   googleId: String
   id: ID!
   plan: PlanType!

@@ -239,25 +239,6 @@ export class GamificationService {
     return true;
   }
 
-  async spendCrystals(userId: string, amount: number, itemName: string): Promise<GamificationProfile> {
-    const profile = await this.getProfile(userId);
-    
-    if (profile.crystals < amount) {
-      throw new Error('Not enough crystals');
-    }
-
-    let inventory = Array.isArray(profile.inventory) ? [...profile.inventory] : [];
-    inventory.push(itemName);
-
-    return this.prisma.gamificationProfile.update({
-      where: { userId },
-      data: {
-        crystals: profile.crystals - amount,
-        inventory: inventory,
-      },
-    });
-  }
-
   async equipTitle(userId: string, titleId: string): Promise<boolean> {
     const profile = await this.getProfile(userId);
     
