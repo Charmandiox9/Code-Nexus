@@ -19,10 +19,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/splash',
         builder: (context, state) => const SplashScreen(),
       ),
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
-      ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(
         path: '/',
         builder: (context, state) => const LearningMapScreen(),
@@ -43,7 +40,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             theory: extra['theory'],
             rewardXp: extra['rewardXp'],
             rewardCrystals: extra['rewardCrystals'],
-            quizOptions: extra['quizOptions'] != null ? List<String>.from(extra['quizOptions']) : null,
+            quizOptions: extra['quizOptions'] != null
+                ? List<String>.from(extra['quizOptions'])
+                : null,
             correctOptionIndex: extra['correctOptionIndex'],
           );
         },
@@ -52,14 +51,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/profile',
         builder: (context, state) => const ProfileScreen(),
       ),
-      GoRoute(
-        path: '/store',
-        builder: (context, state) => const StoreScreen(),
-      ),
-      GoRoute(
-        path: '/lab',
-        builder: (context, state) => const LabScreen(),
-      ),
+      GoRoute(path: '/store', builder: (context, state) => const StoreScreen()),
+      GoRoute(path: '/lab', builder: (context, state) => const LabScreen()),
       GoRoute(
         path: '/social',
         builder: (context, state) => const SocialScreen(),

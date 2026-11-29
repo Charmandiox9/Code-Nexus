@@ -35,13 +35,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final GoogleSignIn _googleSignIn = GoogleSignIn(
     // Este serverClientId es el Web Client ID que creaste en Google Cloud.
     // Permite que Flutter le pida a Google un token válido para el backend.
-    serverClientId: '526020637940-khm62cha05g7hj94vod18qoohmcrigc9.apps.googleusercontent.com',
+    serverClientId:
+        '526020637940-khm62cha05g7hj94vod18qoohmcrigc9.apps.googleusercontent.com',
     scopes: ['email', 'profile'],
   );
 
   Future<void> _performRealLogin() async {
     setState(() => _isLoading = true);
-    
+
     try {
       // 1. Iniciar sesión en Google nativamente
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
@@ -52,7 +53,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       }
 
       // 2. Obtener el token de autenticación
-      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+      final GoogleSignInAuthentication googleAuth =
+          await googleUser.authentication;
       final String? idToken = googleAuth.idToken;
 
       if (idToken == null) {
@@ -64,16 +66,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final options = MutationOptions(
         document: gql(loginMutation),
         variables: {
-          'input': {
-            'idToken': idToken,
-          }
+          'input': {'idToken': idToken},
         },
       );
 
       final result = await client.mutate(options);
 
       if (result.hasException) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error del servidor: ${result.exception?.graphqlErrors.firstOrNull?.message ?? result.exception.toString()}')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Error del servidor: ${result.exception?.graphqlErrors.firstOrNull?.message ?? result.exception.toString()}',
+            ),
+          ),
+        );
         await _googleSignIn.signOut();
         setState(() => _isLoading = false);
         return;
@@ -97,7 +103,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         }
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error de Autenticación: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error de Autenticación: $e')));
       setState(() => _isLoading = false);
     }
   }
