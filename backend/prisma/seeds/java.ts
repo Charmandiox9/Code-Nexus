@@ -10,81 +10,81 @@ export const getJavaSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'java-cyber-core',
-          title: 'El Cyber-Núcleo (Conceptos básicos)',
-          description: 'Inicializa el mainframe y domina los constructos fundamentales de los entornos de ejecución de Java 21.',
+          title: 'Fundamentos de Java',
+          description: 'Comprende la clase principal, el método main y distintas formas de mostrar información.',
           orderIndex: 1,
         },
         lessons: [
           {
-            title: 'Secuencia de Arranque',
+          title: 'Tu primer programa en Java',
+          previousTitle: 'Secuencia de Arranque',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Bienvenido a la Consola Nexus. Java es un lenguaje de programación orientado a objetos y fuertemente tipado. Toda ejecución comienza dentro del método `main` de una clase principal. El Cyber-Núcleo requiere una sintaxis estricta: cada declaración debe terminar con un punto y coma, y los bloques de código están encapsulados en llaves `{}`.',
-              instructions: 'Inicializa la secuencia de ejecución principal. Muestra la frase exacta "System Booting..." en la terminal usando `System.out.println`.',
-              initialCode: 'public class Main {\n    public static void main(String[] args) {\n        // TODO: Iniciar secuencia de arranque e imprimir "System Booting..."\n    }\n}',
-              expectedOutput: 'System Booting...\n'
+              theory: 'Un programa Java sencillo se escribe dentro de una clase. El método `main` es el punto desde donde comienza la ejecución y `System.out.println()` muestra texto seguido de una nueva línea.',
+              instructions: 'Completa el método `main` para mostrar `Hola, mundo` en la consola.',
+              initialCode: 'public class Main {\n    public static void main(String[] args) {\n        // TODO: muestra Hola, mundo\n    }\n}',
+              expectedOutput: 'Hola, mundo'
             }
           },
           {
-            title: 'Resumen de Sintaxis',
+            title: 'Ubicar el punto de entrada',
+            previousTitle: 'Resumen de Sintaxis',
             type: LessonType.DEMO,
             xpReward: 10,
             content: {
-              theory: 'La arquitectura subyacente de nuestro entorno cibernético se basa en definiciones de objetos. Normalmente, un archivo contiene una clase pública que coincide con el nombre del archivo. El punto de entrada, `public static void main(String[] args)`, es el nodo singular donde comienza nuestro hilo de ejecución.',
-              instructions: 'Observa la estructura de la clase Main. Ejecuta el script proporcionado para verificar la salida de la consola.',
-              initialCode: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Node Connected");\n    }\n}',
-              expectedOutput: 'Node Connected\n'
+              theory: 'La ejecución empieza en `main`, dentro de la clase. Las llaves delimitan el cuerpo de la clase y del método; las instrucciones terminan con punto y coma.',
+              instructions: 'Ejecuta el ejemplo. Identifica la declaración de la clase, el método `main` y la instrucción que muestra el mensaje.',
+              initialCode: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("El programa comienza aquí");\n    }\n}',
+              expectedOutput: 'El programa comienza aquí'
             }
           },
           {
-            title: 'Eco de Terminal',
+            title: 'Diferencia entre print y println',
+            previousTitle: 'Eco de Terminal',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 15,
             content: {
-              theory: 'Los protocolos de transmisión ofrecen dos métodos principales para el eco de terminal: `print()` y `println()`. Mientras que `println()` añade un carácter de nueva línea tras la transmisión, `print()` deja el cursor en la línea actual, permitiendo la inyección continua en el flujo.',
-              instructions: 'Imprime "Access" y "Granted" en la misma línea usando dos declaraciones `System.out.print`, separadas por un espacio.',
-              initialCode: 'public class Main {\n    public static void main(String[] args) {\n        System.out.print("Access");\n        // TODO: Completar la transmisión imprimiendo " Granted"\n    }\n}',
-              expectedOutput: 'Access Granted'
+              theory: '`System.out.print()` muestra texto sin saltar de línea. `System.out.println()` añade un salto de línea después del texto.',
+              instructions: 'Completa la segunda instrucción para que las dos palabras aparezcan en la misma línea con un espacio entre ellas.',
+              initialCode: 'public class Main {\n    public static void main(String[] args) {\n        System.out.print("Hola");\n        // TODO: muestra " Java" sin saltar de línea\n    }\n}',
+              expectedOutput: 'Hola Java'
             }
           },
           {
-            title: 'Transmisiones Multilínea',
+            title: 'Mostrar varias líneas',
+            previousTitle: 'Transmisiones Multilínea',
             type: LessonType.EXERCISE_FREE,
             xpReward: 20,
             content: {
-              theory: 'Las cargas complejas a menudo requieren formato multilínea para estructurar adecuadamente la interfaz de comandos. Utilizar múltiples llamadas a `println()` asegura una separación clara de los paquetes de datos.',
-              instructions: 'Muestra exactamente tres líneas:\nLínea 1: "Uplink Established"\nLínea 2: "Decrypting..."\nLínea 3: "Payload Delivered"',
+              theory: 'Cada llamada a `println()` muestra un valor y luego comienza una nueva línea. Varias llamadas permiten organizar la salida en varias líneas.',
+              instructions: 'Usa tres llamadas a `System.out.println()` para mostrar, en este orden: `Primera línea`, `Segunda línea` y `Tercera línea`.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        \n    }\n}',
-              expectedOutput: 'Uplink Established\nDecrypting...\nPayload Delivered\n'
+              expectedOutput: 'Primera línea\nSegunda línea\nTercera línea'
             }
           },
           {
-            title: 'Comentarios Sigilosos',
-            type: LessonType.INTRO,
+            title: 'Escribir comentarios',
+            previousTitle: 'Comentarios Sigilosos',
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 10,
             content: {
-              theory: 'Al inyectar código en sistemas hostiles, dejar notas para los operativos aliados es crucial. Java proporciona comentarios de una sola línea usando `//` y comentarios multilínea encapsulados entre `/*` y `*/`. El compilador JVM ignora completamente estos bloques.',
-              instructions: '¡El código actual ejecuta una secuencia de autodestrucción! Comenta la línea que imprime "Initiating self-destruct" e imprime "System Safe" en su lugar.',
-              initialCode: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Initiating self-destruct");\n        // TODO: Comenta la línea superior e imprime "System Safe" abajo\n    }\n}',
-              expectedOutput: 'System Safe\n'
+              theory: 'Los comentarios explican el código a otras personas y el compilador no los ejecuta. Un comentario de una línea comienza con `//`.',
+              instructions: 'Quita el marcador `//` de la llamada a `println` para que se ejecute. Conserva el comentario que explica la instrucción.',
+              initialCode: 'public class Main {\n    public static void main(String[] args) {\n        // Esta llamada escribe un mensaje en la consola.\n        // System.out.println("Los comentarios ayudan a leer el código");\n    }\n}',
+              expectedOutput: 'Los comentarios ayudan a leer el código'
             }
           },
           {
-            title: 'Quiz de Inicialización del Mainframe',
-            type: LessonType.BOSS,
+            previousTitle: 'Quiz de Inicialización del Mainframe',
+            title: 'Identificar el punto de entrada de Java',
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 50,
             content: {
-              theory: 'La IA de seguridad está evaluando tus conocimientos fundamentales del Cyber-Núcleo de Java. Responde correctamente para eludir el cortafuegos.',
-              instructions: 'Selecciona la afirmación correcta respecto a la ejecución de Java.',
-              initialCode: '',
-              quizOptions: [
-                'La ejecución comienza en la primera línea del archivo',
-                'La ejecución requiere un método public static void main',
-                'Los comentarios se compilan en bytecode por seguridad',
-                'System.out.print siempre añade una nueva línea'
-              ],
-              correctOptionIndex: 1
+              theory: 'Una aplicación de consola comienza a ejecutar el método `public static void main(String[] args)`. La clase puede contener otros métodos, pero la JVM usa esa firma como punto de entrada.',
+              instructions: 'Completa la clase para mostrar `Inicio` desde el método `main`.',
+              initialCode: 'public class Main {\n    public static void main(String[] args) {\n        // Muestra Inicio\n    }\n}',
+              expectedOutput: 'Inicio\n'
             }
           }
         ]
@@ -92,81 +92,81 @@ export const getJavaSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'java-data-matrices',
-          title: 'Matrices de Datos (Variables y Tipos de Datos)',
-          description: 'Asigna sectores de memoria y define constructos de datos para almacenar información crítica.',
+          title: 'Variables y tipos de datos',
+          description: 'Guarda números, texto y valores booleanos; combina variables con constantes y operaciones.',
           orderIndex: 2,
         },
         lessons: [
           {
-            title: 'Asignaciones de Memoria',
+            previousTitle: 'Asignaciones de Memoria',
+            title: 'Declarar y asignar variables',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Las variables actúan como celdas de memoria volátil que contienen cargas de datos. Los tipos primitivos son las unidades más rápidas: `int` para enteros, `double` para decimales de alta precisión y `boolean` para puertas lógicas de verdadero/falso.',
-              instructions: 'Declara un `int` llamado `securityLevel` y asígnale el valor `5`. Imprime su valor.',
+              theory: 'Las variables guardan valores con un tipo definido. `int` representa enteros, `double` números decimales y `boolean` valores `true` o `false`.',
+              instructions: 'Declara un `int` llamado `nivel` con valor 5 y muestra su valor.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        \n    }\n}',
               expectedOutput: '5\n'
             }
           },
           {
-            title: 'Codificación de Caracteres',
+            previousTitle: 'Codificación de Caracteres',
+            title: 'Diferenciar char y String',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 15,
             content: {
-              theory: 'Los flujos de texto se codifican utilizando `char` (un solo carácter Unicode de 16 bits, comillas simples) y `String` (una secuencia de caracteres, comillas dobles). Los Strings son objetos de pleno derecho, vitales para el fraseo de comandos.',
-              instructions: 'Crea una variable String `agentName` con el valor "Neo" y una variable char `rank` con el valor \'A\'. Imprímelos en líneas separadas.',
+              theory: '`char` guarda un solo carácter y se escribe entre comillas simples. `String` representa una secuencia de caracteres y se escribe entre comillas dobles.',
+              instructions: 'Crea una variable `String` llamada `agentName` con valor `Neo` y una variable `char` `rank` con valor `A`. Muestra ambas en líneas separadas.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        \n    }\n}',
               expectedOutput: 'Neo\nA\n'
             }
           },
           {
-            title: 'Constantes Inmutables',
+            previousTitle: 'Constantes Inmutables',
+            title: 'Definir una constante con final',
             type: LessonType.DEMO,
             xpReward: 10,
             content: {
-              theory: 'Para evitar la corrupción de datos por parte de entidades hostiles, las variables pueden bloquearse mediante la palabra clave `final`. Una vez que se inicializa una variable final, su carga de datos se vuelve inmutable.',
-              instructions: 'Ejecuta el programa para ver cómo se accede a la constante inmutable.',
+              theory: 'La palabra clave `final` declara una variable que solo puede asignarse una vez. Se usa para representar valores que no deben cambiar durante el programa.',
+              instructions: 'Ejecuta el ejemplo y observa cómo se muestra la constante `PI`.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        final double PI = 3.14159;\n        System.out.println("Constant PI: " + PI);\n    }\n}',
               expectedOutput: 'Constant PI: 3.14159\n'
             }
           },
           {
-            title: 'Manipulación de Señales',
+            previousTitle: 'Manipulación de Señales',
+            title: 'Combinar texto y operaciones',
             type: LessonType.EXERCISE_FREE,
             xpReward: 20,
             content: {
-              theory: 'Los operadores matemáticos (+, -, *, /, %) permiten manipular cargas numéricas. La concatenación de Strings utiliza el operador + para fusionar nodos de texto con datos.',
-              instructions: 'Declara dos enteros, `x` inicializado en 10 e `y` en 20. Imprime su suma concatenándola al String "Sum: ".',
+              theory: 'Los operadores `+`, `-`, `*`, `/` y `%` realizan operaciones aritméticas. El operador `+` también puede concatenar cadenas con otros valores.',
+              instructions: 'Declara los enteros `x = 10` e `y = 20`. Muestra su suma precedida por el texto `Sum: `.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        \n    }\n}',
               expectedOutput: 'Sum: 30\n'
             }
           },
           {
-            title: 'Cálculo de Recursos',
-            type: LessonType.BOSS,
+            title: 'Calcular una diferencia',
+            previousTitle: 'Cálculo de Recursos',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 50,
             content: {
-              theory: 'El mainframe requiere un cálculo preciso del ancho de banda disponible para continuar las operaciones.',
-              instructions: 'Escribe un programa que declare `int bandwidth = 500` e `int consumption = 120`. Calcula el ancho de banda restante e imprime "Remaining: " seguido del valor calculado.',
+              theory: 'Las variables permiten reutilizar valores en una expresión. La resta de dos enteros produce otro entero.',
+              instructions: 'Declara 500 como capacidad y 120 como consumo. Calcula el valor restante e imprime `Remaining: 380`.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        \n    }\n}',
               expectedOutput: 'Remaining: 380\n'
             }
           },
           {
-            title: 'Quiz de Anomalías de Tipos de Datos',
-            type: LessonType.BOSS,
+            previousTitle: 'Quiz de Anomalías de Tipos de Datos',
+            title: 'Imprimir un carácter y una cadena',
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 50,
             content: {
-              theory: '¡Un escaneo del sector ha revelado anomalías en los tipos de datos! Asegura la matriz respondiendo correctamente.',
-              instructions: 'Identifica el comportamiento correcto de asignación de memoria en el ecosistema Java.',
-              initialCode: '',
-              quizOptions: [
-                'String es un tipo primitivo',
-                'boolean puede contener 0 o 1',
-                'char usa comillas simples y contiene un solo carácter',
-                'double es menos preciso que float'
-              ],
-              correctOptionIndex: 2
+              theory: '`char` representa un carácter y usa comillas simples. `String` representa una secuencia de caracteres y usa comillas dobles.',
+              instructions: 'Declara una variable `char` con `A` y una variable `String` con `Ada`; imprime cada una en una línea.',
+              initialCode: 'public class Main {\n    public static void main(String[] args) {\n        // Declara el carácter y la cadena, luego imprime ambos\n    }\n}',
+              expectedOutput: 'A\nAda\n'
             }
           }
         ]
@@ -174,73 +174,79 @@ export const getJavaSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'java-logic-gates',
-          title: 'Puertas Lógicas (Control de Flujo)',
-          description: 'Implementa protocolos de toma de decisiones para enrutar rutas de ejecución según los niveles de amenaza.',
+          title: 'Condiciones y decisiones',
+          description: 'Elige qué instrucciones ejecutar con `if`, `else`, `switch` y operadores booleanos.',
           orderIndex: 3,
         },
         lessons: [
           {
-            title: 'Enrutamiento Condicional',
+            previousTitle: 'Enrutamiento Condicional',
+            title: 'Elegir una rama con if y else',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'A menudo, las rutas de ejecución deben divergir en función de evaluaciones de amenazas en tiempo real. Las declaraciones `if-else` crean rutas lógicas ramificadas, evaluando una expresión booleana para determinar qué bloque de código ejecutar.',
-              instructions: 'Comprueba si `clearance` es mayor que 3. Si es verdadero, imprime "Access Granted". De lo contrario, imprime "Denied". La variable `clearance` está establecida en 5.',
+              theory: '`if` ejecuta un bloque cuando su condición booleana es verdadera. `else` permite indicar qué hacer cuando la condición es falsa.',
+              instructions: 'Comprueba si `clearance` es mayor que 3. Si se cumple, muestra `Access Granted`; si no, muestra `Denied`. El valor inicial es 5.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        int clearance = 5;\n        // TODO: Escribe tu lógica if-else aquí\n    }\n}',
               expectedOutput: 'Access Granted\n'
             }
           },
           {
-            title: 'Anidamiento Profundo',
+            previousTitle: 'Anidamiento Profundo',
+            title: 'Combinar condiciones en una decisión',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 15,
             content: {
-              theory: 'Las subrutinas pueden requerir múltiples capas de validación. Anidar declaraciones `if` dentro de otros bloques `if` permite realizar comprobaciones de seguridad multinivel complejas.',
-              instructions: 'Comprueba si `isActive` es verdadero. Si lo es, comprueba si `level` es 10. Si ambas son verdaderas, imprime "Max Power".',
+              theory: 'Puedes colocar un `if` dentro de otro para comprobar una condición solo cuando se cumple la primera. Para condiciones sencillas, también puedes combinar expresiones booleanas.',
+              instructions: 'Comprueba que `isActive` sea verdadero y que `level` sea 10. Si ambas condiciones se cumplen, muestra `Max Power`.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        boolean isActive = true;\n        int level = 10;\n        // TODO: Agregar condiciones anidadas para comprobar isActive y level\n    }\n}',
               expectedOutput: 'Max Power\n'
             }
           },
           {
-            title: 'Protocolos Switch',
+            previousTitle: 'Protocolos Switch',
+            title: 'Seleccionar una opción con switch',
             type: LessonType.DEMO,
             xpReward: 10,
             content: {
-              theory: 'Java 21 introduce expresiones switch mejoradas con sintaxis de estilo lambda (`->`). Esto proporciona una forma más limpia y segura de enrutar la ejecución basándose en el estado de una sola variable, eliminando errores de caída libre (fall-through).',
-              instructions: 'Ejecuta esta expresión switch moderna para ver cómo enruta los comandos del protocolo.',
-              initialCode: 'public class Main {\n    public static void main(String[] args) {\n        int protocol = 2;\n        switch (protocol) {\n            case 1 -> System.out.println("Alpha");\n            case 2 -> System.out.println("Beta");\n            default -> System.out.println("Unknown");\n        }\n    }\n}',
-              expectedOutput: 'Beta\n'
+              theory: 'La forma de `switch` con flechas (`->`) relaciona cada caso con una instrucción y no continúa automáticamente hacia el siguiente caso.',
+              instructions: 'Ejecuta el ejemplo y observa qué mensaje corresponde a la opción 2.',
+              initialCode: 'public class Main {\n    public static void main(String[] args) {\n        int opcion = 2;\n        switch (opcion) {\n            case 1 -> System.out.println("Opción A");\n            case 2 -> System.out.println("Opción B");\n            default -> System.out.println("Otra opción");\n        }\n    }\n}',
+              expectedOutput: 'Opción B\n'
             }
           },
           {
-            title: 'Anulaciones Ternarias',
+            previousTitle: 'Anulaciones Ternarias',
+            title: 'Elegir un valor con el operador ternario',
             type: LessonType.EXERCISE_FREE,
             xpReward: 20,
             content: {
-              theory: 'El operador ternario `? :` actúa como un microcondicional, condensando bloques if-else simples en una sola expresión para una rápida asignación de variables.',
-              instructions: 'Usa un operador ternario para asignar "High" a `status` si `energy > 50`, si no "Low". La energía (`energy`) es 80. Imprime `status`.',
+              theory: 'El operador ternario `condición ? valor1 : valor2` elige uno de dos valores según el resultado de una condición.',
+              instructions: 'Usa un ternario para asignar `High` a `status` si `energy > 50` o `Low` en caso contrario. Muestra `status`.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        int energy = 80;\n        // TODO: Usa un operador ternario para asignar "High" o "Low" a status\n        // String status = ...\n    }\n}',
               expectedOutput: 'High\n'
             }
           },
           {
-            title: 'Matrices Lógicas Booleanas',
+            previousTitle: 'Matrices Lógicas Booleanas',
+            title: 'Combinar operadores booleanos',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Combina múltiples métricas de amenaza simultáneamente usando AND Lógico (`&&`), OR Lógico (`||`) y NOT Lógico (`!`).',
-              instructions: 'Imprime "Valid" si `x` es mayor que 0 Y `x` es menor que 10. `x` es 5.',
+              theory: 'Los operadores `&&`, `||` y `!` permiten combinar o negar expresiones booleanas.',
+              instructions: 'Muestra `Valid` si `x` es mayor que 0 y menor que 10. El valor de `x` es 5.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        int x = 5;\n        if (/* TODO: lógica para x > 0 Y x < 10 */) {\n            System.out.println("Valid");\n        }\n    }\n}',
               expectedOutput: 'Valid\n'
             }
           },
           {
-            title: 'Derivación del Cortafuegos',
-            type: LessonType.BOSS,
+            previousTitle: 'Derivación del Cortafuegos',
+            title: 'Combinar condiciones booleanas',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 50,
             content: {
-              theory: 'Un cortafuegos seguro está bloqueando el nodo principal. Debes diseñar una anulación lógica precisa.',
-              instructions: 'Estás interceptando una secuencia de inicio de sesión. Si `user` es "admin" o "root", Y `pass` es "1234", imprime "Bypass Successful". De lo contrario, imprime "Lockout".',
+              theory: 'Los paréntesis permiten agrupar condiciones combinadas con `&&` y `||`. La condición completa produce un valor booleano que puede usarse en `if`.',
+              instructions: 'Muestra `Acceso válido` cuando el usuario sea `admin` o `root` y la clave sea `1234`. En cualquier otro caso muestra `Revisar datos`.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        String user = "root";\n        String pass = "1234";\n        // TODO: Escribe la lógica de anulación aquí\n    }\n}',
               expectedOutput: 'Bypass Successful\n'
             }
@@ -250,46 +256,50 @@ export const getJavaSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'java-recursive-constructs',
-          title: 'Constructos Recursivos (Bucles)',
-          description: 'Automatiza el procesamiento de datos a través de conjuntos masivos usando arquitecturas de bucles cíclicos.',
+          title: 'Bucles e iteración',
+          description: 'Repite tareas con `for`, `while` y `do-while`, y controla el recorrido con `break` y `continue`.',
           orderIndex: 4,
         },
         lessons: [
           {
-            title: 'Ciclos de Iterador',
+            previousTitle: 'Ciclos de Iterador',
+            title: 'Repetir instrucciones con for',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Para desplegar flujos de datos repetitivos, los bucles `for` definen expresiones de inicialización, condición e iteración dentro de un solo constructo. Perfecto para conteos de bucle conocidos.',
+              theory: 'Un bucle `for` reúne la inicialización, la condición y la actualización de un contador. Es útil cuando se conoce cuántas veces se repetirá el bloque.',
               instructions: 'Usa un bucle for para imprimir los números 1, 2 y 3 en líneas separadas.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        \n    }\n}',
               expectedOutput: '1\n2\n3\n'
             }
           },
           {
-            title: 'Bucles Condicionales',
+            previousTitle: 'Bucles Condicionales',
+            title: 'Repetir mientras una condición se cumpla',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 15,
             content: {
-              theory: 'Cuando se desconoce el volumen de carga, los bucles `while` se ejecutan continuamente mientras una condición booleana siga siendo verdadera. No alterar la condición causará un bucle infinito.',
+              theory: 'Un bucle `while` repite el bloque mientras su condición sea verdadera. Actualiza dentro del cuerpo las variables de la condición para que el bucle pueda terminar.',
               instructions: 'Usa un bucle while para imprimir "Ping " 3 veces en la misma línea. Recuerda incrementar tu contador.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        int count = 0;\n        // TODO: Escribe un bucle while que imprima "Ping " 3 veces\n    }\n}',
               expectedOutput: 'Ping Ping Ping '
             }
           },
           {
-            title: 'Ciclos de Ejecución Asegurada',
+            previousTitle: 'Ciclos de Ejecución Asegurada',
+            title: 'Ejecutar al menos una vez con do-while',
             type: LessonType.DEMO,
             xpReward: 10,
             content: {
-              theory: 'Un bucle `do-while` garantiza la ejecución del bloque de código al menos una vez antes de evaluar la condición. Útil para conexiones iniciales.',
-              instructions: 'Ejecuta este bucle para ver la ejecución garantizada incluso cuando la condición comienza como falsa.',
+              theory: 'Un bucle `do-while` ejecuta el cuerpo una vez antes de comprobar la condición. Por eso el cuerpo siempre se ejecuta al menos una vez.',
+              instructions: 'Ejecuta el ejemplo y comprueba que el mensaje aparece aunque `active` comience como `false`.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        boolean active = false;\n        do {\n            System.out.println("Initial Ping");\n        } while(active);\n    }\n}',
               expectedOutput: 'Initial Ping\n'
             }
           },
           {
-            title: 'Interrupción de Bucle',
+            previousTitle: 'Interrupción de Bucle',
+            title: 'Controlar un bucle con break y continue',
             type: LessonType.EXERCISE_FREE,
             xpReward: 20,
             content: {
@@ -300,31 +310,27 @@ export const getJavaSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Descifrado por Fuerza Bruta',
-            type: LessonType.BOSS,
+            previousTitle: 'Descifrado por Fuerza Bruta',
+            title: 'Filtrar números con módulo',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 50,
             content: {
-              theory: 'El flujo de datos del enemigo debe descifrarse mediante un escaneo secuencial.',
-              instructions: 'Haz un bucle del 1 al 10 (inclusive). Si un número es par, imprímelo en una nueva línea. Debes usar el operador módulo `%`.',
+              theory: 'El operador módulo `%` devuelve el resto de una división. Un entero es par cuando `numero % 2 == 0`.',
+              instructions: 'Recorre los números del 1 al 10 y muestra solo los pares, uno por línea.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        \n    }\n}',
               expectedOutput: '2\n4\n6\n8\n10\n'
             }
           },
           {
-            title: 'Quiz de Terminación de Ciclos',
-            type: LessonType.BOSS,
+            previousTitle: 'Quiz de Terminación de Ciclos',
+            title: 'Completar una condición de salida',
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 50,
             content: {
-              theory: '¡El sistema ha detectado una amenaza de bucle infinito! Rastrea la vulnerabilidad.',
-              instructions: 'Identifica la causa principal de los bucles `while` infinitos no deseados.',
-              initialCode: '',
-              quizOptions: [
-                'Usar la palabra clave break dentro del bucle',
-                'Las variables de la condición del bucle nunca se actualizan dentro del bloque del bucle',
-                'La variable del bucle comienza en 0 en lugar de 1',
-                'Usar un bucle do-while en lugar de while'
-              ],
-              correctOptionIndex: 1
+              theory: 'Un bucle `while` debe actualizar dentro del cuerpo los valores de su condición; de otro modo puede repetirse para siempre.',
+              instructions: 'Completa el bucle para mostrar 3, 2 y 1. Reduce `contador` en cada vuelta para que el bucle termine.',
+              initialCode: 'public class Main {\n    public static void main(String[] args) {\n        int contador = 3;\n        while (contador > 0) {\n            System.out.println(contador);\n            // Reduce contador\n        }\n    }\n}',
+              expectedOutput: '3\n2\n1'
             }
           }
         ]
@@ -332,46 +338,50 @@ export const getJavaSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'java-synthetic-arrays',
-          title: 'Arrays Sintéticos (Arrays)',
-          description: 'Construye bancos de memoria lineales para administrar colecciones por lotes de variables.',
+          title: 'Arreglos',
+          description: 'Agrupa elementos del mismo tipo, accede por índice y recorre colecciones.',
           orderIndex: 5,
         },
         lessons: [
           {
-            title: 'Bancos de Memoria Lineales',
+            previousTitle: 'Bancos de Memoria Lineales',
+            title: 'Declarar un arreglo y leer un elemento',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Los arrays (arreglos) son estructuras de longitud inmutable que contienen múltiples cargas del mismo tipo de datos. Usan indexación basada en cero, lo que significa que el primer sector está en el índice 0.',
-              instructions: 'Declara un array int `codes` con los valores 10, 20, 30. Imprime el primer elemento (índice 0).',
+              theory: 'Un arreglo guarda varios valores del mismo tipo y tiene una longitud fija. Sus índices empiezan en cero, así que el primer elemento está en el índice `0`.',
+              instructions: 'Declara un arreglo `int[]` llamado `codes` con los valores 10, 20 y 30. Muestra el primer elemento.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        \n    }\n}',
               expectedOutput: '10\n'
             }
           },
           {
-            title: 'Recorrido de Índice',
+            previousTitle: 'Recorrido de Índice',
+            title: 'Actualizar un elemento por índice',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 15,
             content: {
-              theory: 'Los nodos de datos dentro de un array pueden anularse accediendo a su índice específico.',
-              instructions: 'Cambia el valor del segundo elemento (índice 1) a 99. Imprime el valor modificado.',
+              theory: 'Los elementos de un arreglo se pueden actualizar usando su índice entre corchetes.',
+              instructions: 'Cambia a 99 el segundo elemento de `nodes` (índice 1) y muestra el valor actualizado.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        int[] nodes = {5, 10, 15};\n        // TODO: Cambia el valor del índice 1 a 99 e imprime\n    }\n}',
               expectedOutput: '99\n'
             }
           },
           {
-            title: 'Coordenadas de Cuadrícula',
+            previousTitle: 'Coordenadas de Cuadrícula',
+            title: 'Leer un valor de una matriz',
             type: LessonType.DEMO,
             xpReward: 10,
             content: {
-              theory: 'Los arrays de arrays crean matrices multidimensionales, utilizadas para mapear ciberespacios 2D.',
-              instructions: 'Ejecuta para ver cómo se extrae una coordenada de una matriz 2D.',
+              theory: 'Un arreglo bidimensional contiene arreglos como elementos. Se accede a un valor indicando primero el índice de fila y luego el de columna.',
+              instructions: 'Ejecuta el ejemplo y observa cómo `grid[1][0]` selecciona el valor de la segunda fila y primera columna.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        int[][] grid = {{1, 2}, {3, 4}};\n        System.out.println("Target: " + grid[1][0]);\n    }\n}',
               expectedOutput: 'Target: 3\n'
             }
           },
           {
-            title: 'Procesamiento por Lotes',
+            previousTitle: 'Procesamiento por Lotes',
+            title: 'Recorrer un arreglo con for-each',
             type: LessonType.EXERCISE_FREE,
             xpReward: 20,
             content: {
@@ -382,12 +392,13 @@ export const getJavaSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'La Anomalía Más Alta',
-            type: LessonType.BOSS,
+            previousTitle: 'La Anomalía Más Alta',
+            title: 'Encontrar el valor máximo de un arreglo',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 50,
             content: {
-              theory: 'Los escáneres detectaron picos de energía variables en el sector. Debes localizar la amplitud más alta.',
-              instructions: 'Dado el array `int[] data = {12, 45, 7, 89, 23};`, escribe la lógica para encontrar e imprimir el valor máximo en el formato "Max: [valor]".',
+              theory: 'Puedes recorrer un arreglo y guardar el mayor valor encontrado hasta el momento. Comienza con el primer elemento como máximo inicial.',
+              instructions: 'Busca el valor mayor de `data` e imprímelo en el formato `Max: 89`.',
               initialCode: 'public class Main {\n    public static void main(String[] args) {\n        int[] data = {12, 45, 7, 89, 23};\n        // TODO: Encuentra e imprime el valor máximo\n    }\n}',
               expectedOutput: 'Max: 89\n'
             }
@@ -397,24 +408,26 @@ export const getJavaSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'java-object-blueprints',
-          title: 'Planos de Objetos (Clases y Objetos)',
-          description: 'Diseña y despliega objetos modulares usando Clases para encapsular estado y comportamiento.',
+          title: 'Clases y objetos',
+          description: 'Define clases, crea instancias, inicializa atributos y organiza comportamientos en métodos.',
           orderIndex: 6,
         },
         lessons: [
           {
-            title: 'Esquemas de Clases',
+            previousTitle: 'Esquemas de Clases',
+            title: 'Definir una clase y una referencia',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Una Clase es el plano de arquitectura fundamental en Java. Define el estado (campos) y comportamientos (métodos) que poseerán los objetos generados a partir de ella.',
-              instructions: 'Examina la clase `Agent`. Dentro del main, crea una variable de referencia `Agent` llamada `a1` (no la inicialices con new todavía). Déjala vacía. El código compilará silenciosamente.',
-              initialCode: 'class Agent {\n    String name;\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        // TODO: Declarar una variable Agent llamada a1 (sin new)\n    }\n}',
-              expectedOutput: ''
+              theory: 'Una clase define el tipo de los objetos que se pueden crear a partir de ella. Una variable de ese tipo puede declararse sin crear todavía una instancia.',
+              instructions: 'Declara `a1` como variable de tipo `Agent` e inicialízala con `null`, sin usar `new`. Comprueba su valor.',
+              initialCode: 'class Agent {\n    String name;\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        // Declara Agent a1 sin crear una instancia\n        System.out.println(a1 == null);\n    }\n}',
+              expectedOutput: 'true\n'
             }
           },
           {
-            title: 'Instanciación de Objetos',
+            previousTitle: 'Instanciación de Objetos',
+            title: 'Crear una instancia con new',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 15,
             content: {
@@ -425,7 +438,8 @@ export const getJavaSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Protocolos de Constructores',
+            previousTitle: 'Protocolos de Constructores',
+            title: 'Inicializar un objeto con un constructor',
             type: LessonType.DEMO,
             xpReward: 10,
             content: {
@@ -436,7 +450,8 @@ export const getJavaSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Mutación de Estado',
+            previousTitle: 'Mutación de Estado',
+            title: 'Mantener estado independiente en objetos',
             type: LessonType.EXERCISE_FREE,
             xpReward: 20,
             content: {
@@ -447,31 +462,27 @@ export const getJavaSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Ensamblador de Drones',
-            type: LessonType.BOSS,
+            previousTitle: 'Ensamblador de Drones',
+            title: 'Definir una clase y crear una instancia',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 50,
             content: {
-              theory: 'El centro de mando necesita una nueva unidad de reconocimiento desplegada inmediatamente.',
-              instructions: 'Crea una clase `Drone` con un campo `int` llamado `serial`. En main, instancia un `Drone`, establece `serial` en 999, e imprime "Drone Deployed: 999".',
-              initialCode: '// TODO: Escribe la clase Drone aquí con un campo int serial\n\npublic class Main {\n    public static void main(String[] args) {\n        // TODO: Instancia un Drone, establece serial a 999 e imprime el mensaje\n    }\n}',
-              expectedOutput: 'Drone Deployed: 999\n'
+              theory: 'Una clase define campos que comparten sus instancias. Después de crear el objeto con `new`, puedes asignar y leer sus campos.',
+              instructions: 'Crea `Dispositivo` con un campo `int` llamado `numero`. Asígnale 999 y muestra `Dispositivo: 999`.',
+              initialCode: '// Escribe Dispositivo con un campo int numero\n\npublic class Main {\n    public static void main(String[] args) {\n        // Instancia Dispositivo, asigna 999 y muestra el mensaje\n    }\n}',
+              expectedOutput: 'Dispositivo: 999\n'
             }
           },
           {
-            title: 'Quiz de Matriz de Referencia',
-            type: LessonType.BOSS,
+            previousTitle: 'Quiz de Matriz de Referencia',
+            title: 'Crear y consultar una instancia',
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 50,
             content: {
-              theory: 'Verificación de la arquitectura del sistema. Valida tu comprensión sobre la asignación de memoria en Java.',
-              instructions: 'Determina la naturaleza de las referencias de objetos en la JVM.',
-              initialCode: '',
-              quizOptions: [
-                'Los objetos se almacenan directamente en el stack',
-                'La palabra clave new asigna memoria en el heap',
-                'Los tipos primitivos contienen referencias a memoria',
-                'Dos objetos nunca pueden tener el mismo estado'
-              ],
-              correctOptionIndex: 1
+              theory: 'La palabra `new` crea una instancia de una clase. La variable almacena una referencia que permite acceder a sus campos y métodos.',
+              instructions: 'Crea una instancia `Libro`, asigna el título `Java` y muestra ese campo.',
+              initialCode: 'class Libro {\n    String titulo;\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        // Crea un Libro, asigna titulo y muéstralo\n    }\n}',
+              expectedOutput: 'Java'
             }
           }
         ]
@@ -479,46 +490,50 @@ export const getJavaSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'java-encrypted-modules',
-          title: 'Módulos Encriptados (Métodos)',
-          description: 'Construye subrutinas aisladas para asegurar la lógica y habilitar la programación modular.',
+          title: 'Métodos',
+          description: 'Divide tareas en métodos reutilizables que reciben parámetros y devuelven resultados.',
           orderIndex: 7,
         },
         lessons: [
           {
-            title: 'Definición de Subrutina',
+            previousTitle: 'Definición de Subrutina',
+            title: 'Definir y llamar un método void',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Los métodos encapsulan la lógica en bloques reutilizables, reduciendo la duplicación de código y aislando los hilos de ejecución. Los métodos `void` ejecutan acciones pero no devuelven datos.',
-              instructions: 'Crea un método static void `triggerAlert()` dentro de Main que imprima "Alert!". Llámalo desde `main()`.',
+              theory: 'Un método agrupa instrucciones reutilizables. El tipo de retorno `void` indica que el método realiza una acción y no devuelve un valor.',
+              instructions: 'Define `triggerAlert()` como método `static void` dentro de `Main`. Haz que muestre `Alert!` y llámalo desde `main()`.',
               initialCode: 'public class Main {\n    // TODO: Crea el método static void triggerAlert aquí\n\n    public static void main(String[] args) {\n        // TODO: Llama a triggerAlert()\n    }\n}',
               expectedOutput: 'Alert!\n'
             }
           },
           {
-            title: 'Flujos de Retorno de Datos',
+            previousTitle: 'Flujos de Retorno de Datos',
+            title: 'Devolver un valor desde un método',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 15,
             content: {
-              theory: 'Los métodos pueden devolver cargas útiles calculadas al invocador al definir un tipo de retorno (p. ej., `int`) y utilizar la palabra clave `return`.',
+              theory: 'Un método que devuelve un dato declara su tipo de retorno y usa `return` para entregar el resultado a quien lo llamó.',
               instructions: 'Completa el método `getSecretCode` para devolver el entero `42`. Imprime el resultado en `main`.',
               initialCode: 'public class Main {\n    static int getSecretCode() {\n        // TODO: Devolver 42\n    }\n\n    public static void main(String[] args) {\n        System.out.println(getSecretCode());\n    }\n}',
               expectedOutput: '42\n'
             }
           },
           {
-            title: 'Inyección de Argumentos',
+            previousTitle: 'Inyección de Argumentos',
+            title: 'Pasar argumentos a un método',
             type: LessonType.DEMO,
             xpReward: 10,
             content: {
-              theory: 'Los métodos pueden aceptar datos externos a través de parámetros. Estas variables actúan como entradas locales para el bloque de ejecución del método.',
-              instructions: 'Examina cómo los parámetros pasan datos a un método.',
+              theory: 'Los parámetros reciben valores en la llamada al método y se pueden usar dentro de su cuerpo.',
+              instructions: 'Ejecuta el ejemplo y observa que `printDouble` recibe 10 y muestra su doble.',
               initialCode: 'public class Main {\n    static void printDouble(int value) {\n        System.out.println(value * 2);\n    }\n\n    public static void main(String[] args) {\n        printDouble(10);\n    }\n}',
               expectedOutput: '20\n'
             }
           },
           {
-            title: 'Sobrecarga de Firmas',
+            previousTitle: 'Sobrecarga de Firmas',
+            title: 'Sobrecargar un método',
             type: LessonType.EXERCISE_FREE,
             xpReward: 20,
             content: {
@@ -529,14 +544,21 @@ export const getJavaSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Entrega Final de la Carga',
-            type: LessonType.BOSS,
+            previousTitle: 'Entrega Final de la Carga',
+            title: 'Crear un método que calcule y devuelva',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 50,
             content: {
-              theory: 'El último cortafuegos requiere un paquete de carga útil firmado matemáticamente.',
-              instructions: 'Escribe un método estático `calculateHash` que tome dos enteros, los multiplique y devuelva el resultado. En el main, llámalo con 7 y 6, e imprime "Hash: [resultado]".',
-              initialCode: 'public class Main {\n    // TODO: Crea el método calculateHash\n    \n    public static void main(String[] args) {\n        // TODO: Llama a calculateHash con 7 y 6, e imprime el resultado\n    }\n}',
-              expectedOutput: 'Hash: 42\n'
+              theory: 'Un método puede recibir parámetros y devolver un resultado con `return`. Su tipo de retorno debe coincidir con el valor devuelto.',
+              instructions: 'Implementa `multiplicar` para devolver el producto de dos enteros. La llamada de ejemplo debe mostrar `Resultado: 42`.',
+              initialCode: 'static int multiplicar(int a, int b) {\n    // Devuelve el producto de a y b\n    return 0;\n}',
+              expectedOutput: 'Resultado: 42\n',
+              hiddenValidation: {
+                prefixCode: 'public class Main {\n',
+                sampleHarness: '\npublic static void main(String[] args) { System.out.println("Resultado: " + multiplicar(7, 6)); }\n}',
+                hiddenHarness: '\npublic static void main(String[] args) { if (multiplicar(0, 9) != 0 || multiplicar(-3, 4) != -12 || multiplicar(12, 12) != 144) throw new AssertionError(); System.out.print("OK"); }\n}',
+                hiddenExpectedOutput: 'OK'
+              }
             }
           }
         ]

@@ -1,0 +1,55 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { localizeBackendMessage, messages, type Locale } from "@/lib/i18n";
+
+export function RunnableExample({ children, lessonId, exampleId, language, locale, expected }: {
+  children: ReactNode;
+  lessonId: string;
+  exampleId: string;
+  language: string;
+  locale: Locale;
+  expected?: string;
+}) {
+  const t = messages(locale);
+  const es = locale === "es";
+  const [running, setRunning] = useState(false);
+  const [result, setResult] = useState<{ output: string; error: boolean }>();
+
+  async function run() {
+    if (running) return;
+    setRunning(true);
+    setResult(undefined);
+    try {
+      const response = await fetch("/api/execute", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ lessonId, exampleId, language }),
+      });
+      const data = await response.json();
+      const error = !response.ok || data.status !== "SUCCESS";
+      const diagnostic = data.stderr || data.message;
+      const output = [data.stdout, diagnostic && localizeBackendMessage(diagnostic, locale)].filter(Boolean).join("\n").trimEnd();
+      setResult({ output: output || (error ? t.executionError : t.noOutput), error });
+    } catch {
+      setResult({ output: t.connectionError, error: true });
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  return <div className="runnable-example">
+    {children}
+    <div className="example-actions">
+      <span>{es ? "Solo lectura" : "Read only"}</span>
+      <button type="button" onClick={run} disabled={running}>{running ? t.running : es ? "▶ Ejecutar ejemplo" : "▶ Run example"}</button>
+    </div>
+    <div aria-live="polite" aria-busy={running}>
+      {result && <pre className={result.error ? "example-result is-error" : "example-result"}>{result.output}</pre>}
+    </div>
+    {expected && <details className="example-expected">
+      <summary>{es ? "Consultar salida esperada" : "Check expected output"}</summary>
+      <pre>{expected}</pre>
+    </details>}
+  </div>;
+}

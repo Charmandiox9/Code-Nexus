@@ -10,75 +10,81 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'sql-basics',
-          title: 'Conceptos Básicos de SQL',
-          description: 'Aprende los fundamentos para consultar bases de datos con SQL.',
+          title: 'Fundamentos de consultas SQL',
+          description: 'Lee datos, escoge columnas y filtra filas de una base de datos relacional.',
           orderIndex: 1,
         },
         lessons: [
           {
-            title: 'Introducción a las Bases de Datos',
-            type: LessonType.INTRO,
+          title: 'Ejecutar una consulta sencilla',
+          previousTitle: 'Introducción a las Bases de Datos',
+            type: LessonType.DEMO,
             xpReward: 10,
             content: {
-              theory: 'SQL (Structured Query Language) es el lenguaje estándar para consultar bases de datos relacionales. En este curso, usaremos una base de datos de muestra llamada **Pagila**, que representa un videoclub.',
-              instructions: 'Ejecuta la consulta a continuación para probar tu conexión a la base de datos.',
+              theory: 'SQL es un lenguaje para consultar y modificar datos en bases relacionales. Una consulta puede devolver un valor directo, sin leer una tabla.',
+              instructions: 'Ejecuta `SELECT 1 AS result;` y observa el nombre de la columna y el valor que devuelve.',
               initialCode: 'SELECT 1 AS result;',
               expectedOutput: 'result\n1'
             }
           },
           {
-            title: 'Tu Primera Consulta',
+          title: 'Leer datos de una tabla',
+          previousTitle: 'Tu Primera Consulta',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
-              theory: 'La sentencia `SELECT` se usa para obtener datos de una base de datos. La cláusula `FROM` especifica la tabla. Por ejemplo: `SELECT * FROM actor;` obtiene todas las columnas.',
-              instructions: 'Ejecuta la consulta para obtener los nombres y apellidos de los dos primeros actores en la base de datos.',
+              theory: 'La cláusula `SELECT` indica qué columnas quieres ver y `FROM` indica de qué tabla vienen. `ORDER BY` organiza las filas; `LIMIT` limita cuántas devuelve la consulta.',
+              instructions: 'Ejecuta la consulta para mostrar el nombre y apellido de los dos primeros actores, ordenados por `actor_id`.',
               initialCode: 'SELECT first_name, last_name FROM actor ORDER BY actor_id ASC LIMIT 2;',
               expectedOutput: 'first_name,last_name\nPENELOPE,GUINESS\nNICK,WAHLBERG'
             }
           },
           {
-            title: 'Seleccionando Columnas Específicas',
+          title: 'Escoger columnas específicas',
+          previousTitle: 'Seleccionando Columnas Específicas',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
-              theory: 'En lugar de usar `*` para seleccionar todas las columnas, es una buena práctica especificar exactamente qué columnas quieres.',
-              instructions: 'Escribe una consulta para seleccionar el `title` y `release_year` de la tabla `film`. Ordena por `film_id` de forma ascendente y limita a 2 resultados.',
-              initialCode: '-- TODO: Selecciona title y release_year de la tabla film\nSELECT ____, ____ FROM ____ ORDER BY ____ ASC LIMIT 2;\n',
+              theory: 'Especificar columnas hace que la consulta devuelva solo los datos que necesitas. En este ejercicio usarás `SELECT`, `FROM`, `ORDER BY` y `LIMIT`.',
+              instructions: 'Completa la consulta para mostrar `title` y `release_year` de `film`, ordenados por `film_id` ascendente, con un máximo de dos filas.',
+              initialCode: '-- Sustituye la consulta para devolver title y release_year de film, ordenados por title.\nSELECT title FROM film ORDER BY title ASC LIMIT 2;\n',
               expectedOutput: 'title,release_year\nACADEMY DINOSAUR,2006\nACE GOLDFINGER,2006'
             }
           },
           {
-            title: 'Filtrando con WHERE',
+          title: 'Filtrar filas con WHERE',
+          previousTitle: 'Filtrando con WHERE',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
-              theory: 'La cláusula `WHERE` se usa para filtrar registros. Extrae solo aquellos registros que cumplen una condición especificada.',
-              instructions: 'Selecciona el `first_name` del actor con `actor_id = 5`.',
-              initialCode: '-- TODO: Selecciona el first_name de la tabla actor usando WHERE\nSELECT first_name FROM actor WHERE ____;\n',
+              theory: '`WHERE` conserva solo las filas que cumplen una condición. En este caso, la condición compara el identificador del actor con un número.',
+              instructions: 'Completa la condición para mostrar el `first_name` del actor cuyo `actor_id` es 5.',
+              initialCode: '-- Añade un filtro WHERE para seleccionar el actor indicado.\nSELECT first_name FROM actor ORDER BY actor_id ASC LIMIT 2;\n',
               expectedOutput: 'first_name\nJOHNNY'
             }
           },
           {
-            title: 'Misión: Obtener Información de un Actor',
-            type: LessonType.BOSS,
+            title: 'Combinar selección y filtro',
+            previousTitle: 'Misión: Obtener Información de un Actor',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 50,
             content: {
-              theory: '¡Tu primera misión como analista de bases de datos!',
-              instructions: 'Encuentra el `first_name` y `last_name` del actor cuyo `actor_id` es 10.',
-              initialCode: '-- TODO: Encuentra el first_name y last_name del actor cuyo actor_id es 10\nSELECT ____, ____ FROM actor WHERE ____ = ____;\n',
+              theory: 'Puedes seleccionar más de una columna y filtrar las filas en la misma consulta.',
+              instructions: 'Completa la consulta para mostrar `first_name` y `last_name` del actor cuyo `actor_id` es 10.',
+              initialCode: '-- TODO: Encuentra el first_name y last_name del actor cuyo actor_id es 10\nSELECT first_name, last_name FROM actor WHERE actor_id = 1;\n',
               expectedOutput: 'first_name,last_name\nCHRISTIAN,GABLE'
             }
           },
           {
-            title: 'Prueba de Conocimiento: Conceptos Básicos de SQL',
-            type: LessonType.BOSS,
-            xpReward: 10,
+            title: 'Filtrar filas con una condición',
+            previousTitle: 'Prueba de Conocimiento: Conceptos Básicos de SQL',
+            type: LessonType.EXERCISE_GUIDED,
+            xpReward: 15,
             content: {
-              instructions: '¿Qué cláusula SQL se utiliza para filtrar registros basados en una condición específica?',
-              initialCode: '',
-              quizOptions: ['SELECT', 'WHERE', 'FROM', 'FILTER'],
-              correctOptionIndex: 1
+              theory: '`WHERE` evalúa una condición para decidir qué filas incluir en el resultado. La condición se aplica antes de ordenar o limitar las filas.',
+              instructions: 'Completa la consulta para mostrar el nombre del actor con `actor_id` igual a 2.',
+              initialCode: '-- Corrige el filtro para seleccionar el actor con actor_id = 2.\nSELECT first_name FROM actor WHERE actor_id = 1;\n',
+              expectedOutput: 'first_name\nNICK'
             }
           }
         ]
@@ -86,24 +92,26 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'sorting-pagination',
-          title: 'Ordenamiento y Paginación',
-          description: 'Controla el orden y la cantidad de datos devueltos por tus consultas.',
+          title: 'Orden y paginación',
+          description: 'Define un orden estable, elimina duplicados y limita resultados con LIMIT y OFFSET.',
           orderIndex: 2,
         },
         lessons: [
           {
-            title: 'Orden de Operaciones',
+            title: 'Ordenar filas y paginar resultados',
+            previousTitle: 'Orden de Operaciones',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'En SQL, las consultas devuelven los datos en un orden impredecible a menos que se ordenen explícitamente. Además, la paginación te permite manejar grandes conjuntos de datos de manera efectiva.',
-              instructions: 'Ejecuta la consulta para continuar.',
-              initialCode: "SELECT 'Sorting' AS topic;",
-              expectedOutput: 'topic\nSorting'
+              theory: '`ORDER BY` define un orden explícito para las filas y `LIMIT` controla cuántos resultados se muestran. Sin `ORDER BY`, el orden no está garantizado.',
+              instructions: 'Ordena los actores por `actor_id` ascendente y muestra los dos primeros identificadores.',
+              initialCode: 'SELECT actor_id FROM actor ORDER BY actor_id ASC LIMIT 2;',
+              expectedOutput: 'actor_id\n1\n2'
             }
           },
           {
-            title: 'Ordenando con ORDER BY',
+            title: 'Ordenar filas con ORDER BY',
+            previousTitle: 'Ordenando con ORDER BY',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
@@ -114,7 +122,8 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Eliminando Duplicados con DISTINCT',
+            title: 'Eliminar duplicados con DISTINCT',
+            previousTitle: 'Eliminando Duplicados con DISTINCT',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
@@ -125,7 +134,8 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Ordenando por Múltiples Columnas',
+            title: 'Ordenar por varias columnas',
+            previousTitle: 'Ordenando por Múltiples Columnas',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
@@ -136,7 +146,8 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Paginación con LIMIT y OFFSET',
+            title: 'Paginar con LIMIT y OFFSET',
+            previousTitle: 'Paginación con LIMIT y OFFSET',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
@@ -147,8 +158,9 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Misión: Mejores Películas',
-            type: LessonType.BOSS,
+            title: 'Ordenar películas por tarifa de alquiler',
+            previousTitle: 'Misión: Mejores Películas',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 50,
             content: {
               theory: 'El gerente de la tienda necesita saber qué películas son las más caras de alquilar.',
@@ -162,35 +174,38 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'pattern-matching',
-          title: 'Coincidencia de Patrones y Valores Nulos',
-          description: 'Aprende a filtrar texto de manera flexible y a manejar datos faltantes.',
+          title: 'Texto, patrones y valores NULL',
+          description: 'Busca texto, usa funciones de cadena y filtra valores ausentes o dentro de conjuntos y rangos.',
           orderIndex: 3,
         },
         lessons: [
           {
-            title: 'Trabajando con Texto',
+            title: 'Buscar datos de texto',
+            previousTitle: 'Trabajando con Texto',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'SQL proporciona herramientas poderosas para filtrar y manipular datos de texto, como comodines y funciones de cadena.',
-              instructions: 'Ejecuta la consulta de marcador de posición.',
-              initialCode: "SELECT 'Text processing' AS category;",
-              expectedOutput: 'category\nText processing'
+              theory: 'Las columnas de texto se pueden buscar con patrones y transformar con funciones como `LOWER()` y `LENGTH()`.',
+              instructions: 'Convierte el nombre del actor con `actor_id` 1 a minúsculas y muestra el resultado.',
+              initialCode: 'SELECT LOWER(first_name) AS nombre FROM actor WHERE actor_id = 1;',
+              expectedOutput: 'nombre\npenelope'
             }
           },
           {
-            title: 'Coincidencia de Patrones con LIKE',
+            title: 'Filtrar patrones con LIKE',
+            previousTitle: 'Coincidencia de Patrones con LIKE',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
               theory: 'El operador `LIKE` se usa en una cláusula `WHERE` para buscar un patrón específico en una columna. El símbolo `%` representa cero, uno o múltiples caracteres.',
-              instructions: 'Ejecuta la consulta para encontrar películas que comiencen con "AL".',
+              instructions: 'El patrón `AL%` selecciona títulos que empiezan por `AL`; ejecuta la consulta para ver las dos primeras coincidencias.',
               initialCode: "SELECT title FROM film WHERE title LIKE 'AL%' ORDER BY title ASC LIMIT 2;",
               expectedOutput: 'title\nALABAMA DEVIL\nALADDIN CALENDAR'
             }
           },
           {
-            title: 'Funciones de Cadena',
+            title: 'Transformar texto con funciones',
+            previousTitle: 'Funciones de Cadena',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
@@ -201,7 +216,8 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Manejando Datos Faltantes con IS NULL',
+            title: 'Comprobar valores NULL',
+            previousTitle: 'Manejando Datos Faltantes con IS NULL',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
@@ -212,7 +228,8 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Múltiples Valores con IN y BETWEEN',
+            title: 'Filtrar valores con IN y BETWEEN',
+            previousTitle: 'Múltiples Valores con IN y BETWEEN',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
@@ -223,8 +240,9 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Misión: Encuentra los Datos Faltantes',
-            type: LessonType.BOSS,
+            title: 'Seleccionar filas de una lista con IN',
+            previousTitle: 'Misión: Encuentra los Datos Faltantes',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 50,
             content: {
               theory: 'Se te ha encomendado auditar la base de datos para rangos específicos.',
@@ -238,35 +256,38 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'joins',
-          title: 'Uniones (Joins)',
-          description: 'Combina datos de múltiples tablas usando relaciones.',
+          title: 'Relaciones entre tablas',
+          description: 'Combina filas relacionadas con INNER JOIN y LEFT JOIN y conecta varias tablas.',
           orderIndex: 4,
         },
         lessons: [
           {
-            title: 'Introducción a Datos Relacionales',
+            title: 'Relacionar filas entre tablas',
+            previousTitle: 'Introducción a Datos Relacionales',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Una base de datos relacional almacena datos en múltiples tablas. Las uniones (Joins) nos permiten combinar filas de dos o más tablas basándose en una columna relacionada entre ellas.',
-              instructions: 'Ejecuta la consulta.',
-              initialCode: "SELECT 'Joins' AS topic;",
-              expectedOutput: 'topic\nJoins'
+              theory: 'Una clave relaciona filas entre tablas. Un `JOIN` combina esas filas para consultar datos que se guardan por separado.',
+              instructions: 'Ejecuta una consulta que relaciona actores con sus participaciones en películas.',
+              initialCode: 'SELECT a.actor_id, f.film_id FROM actor a JOIN film_actor f ON a.actor_id = f.actor_id ORDER BY a.actor_id, f.film_id LIMIT 2;',
+              expectedOutput: 'actor_id,film_id\n1,1\n1,23'
             }
           },
           {
-            title: 'Combinando Datos con INNER JOIN',
+            title: 'Combinar tablas con INNER JOIN',
+            previousTitle: 'Combinando Datos con INNER JOIN',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
               theory: 'La palabra clave `INNER JOIN` selecciona registros que tienen valores coincidentes en ambas tablas.',
-              instructions: 'Ejecuta la consulta para ver cómo los actores y sus IDs de películas están vinculados.',
+              instructions: 'Observa cómo la columna `actor_id` relaciona la tabla `actor` con `film_actor`.',
               initialCode: 'SELECT a.actor_id, a.first_name, fa.film_id FROM actor a INNER JOIN film_actor fa ON a.actor_id = fa.actor_id ORDER BY a.actor_id ASC, fa.film_id ASC LIMIT 2;',
               expectedOutput: 'actor_id,first_name,film_id\n1,PENELOPE,1\n1,PENELOPE,23'
             }
           },
           {
-            title: 'Incluyendo Registros No Coincidentes con LEFT JOIN',
+            title: 'Conservar filas con LEFT JOIN',
+            previousTitle: 'Incluyendo Registros No Coincidentes con LEFT JOIN',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
@@ -277,7 +298,8 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Uniendo Múltiples Tablas',
+            title: 'Encadenar varios JOIN',
+            previousTitle: 'Uniendo Múltiples Tablas',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
@@ -288,8 +310,9 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Misión: Catálogo de Actores y Películas',
-            type: LessonType.BOSS,
+            title: 'Consultar categorías relacionadas',
+            previousTitle: 'Misión: Catálogo de Actores y Películas',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 50,
             content: {
               theory: 'El gerente quiere saber a qué categoría pertenece la película "ACADEMY DINOSAUR" (film_id = 1).',
@@ -299,14 +322,15 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Prueba de Conocimiento: Uniones',
-            type: LessonType.BOSS,
-            xpReward: 10,
+            title: 'Conservar filas sin coincidencia con LEFT JOIN',
+            previousTitle: 'Prueba de Conocimiento: Uniones',
+            type: LessonType.EXERCISE_FREE,
+            xpReward: 20,
             content: {
-              instructions: '¿Qué unión devuelve todas las filas de la tabla izquierda, incluso si no hay coincidencias en la tabla derecha?',
-              initialCode: '',
-              quizOptions: ['INNER JOIN', 'LEFT JOIN', 'RIGHT JOIN', 'FULL JOIN'],
-              correctOptionIndex: 1
+              theory: '`LEFT JOIN` conserva cada fila de la tabla izquierda. Cuando no hay una fila relacionada a la derecha, las columnas derechas aparecen como `NULL`.',
+              instructions: 'Une `customer` con `rental` mediante `LEFT JOIN` y muestra el identificador de cliente y alquiler para el cliente 1.',
+              initialCode: '-- Conserva el cliente aunque no tenga alquileres\nSELECT c.customer_id, r.rental_id FROM customer c LEFT JOIN rental r ON c.customer_id = r.customer_id WHERE c.customer_id = 1 ORDER BY r.rental_id ASC LIMIT 1;\n',
+              expectedOutput: 'customer_id,rental_id\n1,76'
             }
           }
         ]
@@ -320,18 +344,20 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
         },
         lessons: [
           {
-            title: 'Matemáticas en SQL',
+            title: 'Contar resultados con una agregación',
+            previousTitle: 'Matemáticas en SQL',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Las funciones de agregación realizan un cálculo sobre un conjunto de valores y devuelven un solo valor. Son increíblemente útiles para crear reportes y analizar datos.',
-              instructions: 'Ejecuta la consulta matemática.',
-              initialCode: 'SELECT 2 + 2 AS result;',
-              expectedOutput: 'result\n4'
+              theory: 'Una función de agregación calcula un resumen a partir de varias filas y devuelve un solo resultado. `COUNT(*)` cuenta las filas.',
+              instructions: 'Cuenta las películas de la tabla y observa el resultado de la agregación.',
+              initialCode: 'SELECT COUNT(*) AS cantidad FROM film;',
+              expectedOutput: 'cantidad\n1000'
             }
           },
           {
-            title: 'Contando Filas con COUNT',
+            title: 'Contar filas con COUNT',
+            previousTitle: 'Contando Filas con COUNT',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
@@ -342,7 +368,8 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Calculando Totales con SUM y AVG',
+            title: 'Calcular totales con SUM y AVG',
+            previousTitle: 'Calculando Totales con SUM y AVG',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
@@ -353,7 +380,8 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Extremos con MIN y MAX',
+            title: 'Encontrar extremos con MIN y MAX',
+            previousTitle: 'Extremos con MIN y MAX',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
@@ -364,8 +392,9 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Misión: Estadísticas de Inventario',
-            type: LessonType.BOSS,
+            title: 'Contar filas que cumplen un filtro',
+            previousTitle: 'Misión: Estadísticas de Inventario',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 50,
             content: {
               theory: 'Es necesario revisar los niveles de inventario.',
@@ -375,14 +404,15 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Prueba de Conocimiento: Agregaciones',
-            type: LessonType.BOSS,
-            xpReward: 10,
+            title: 'Calcular un promedio con AVG',
+            previousTitle: 'Prueba de Conocimiento: Agregaciones',
+            type: LessonType.EXERCISE_FREE,
+            xpReward: 20,
             content: {
-              instructions: '¿Qué función calcula el valor promedio de una columna numérica?',
-              initialCode: '',
-              quizOptions: ['SUM', 'COUNT', 'AVG', 'MEDIAN'],
-              correctOptionIndex: 2
+              theory: '`AVG()` calcula el promedio de los valores de una columna numérica. Se puede combinar con `WHERE` para elegir qué filas participan.',
+              instructions: 'Calcula el promedio redondeado de los `actor_id` 1 y 3 y asígnale el alias `promedio`.',
+              initialCode: '-- Calcula el promedio de los actor_id 1 y 3\nSELECT ROUND(AVG(actor_id)) AS promedio FROM actor WHERE actor_id IN (1, 3);\n',
+              expectedOutput: 'promedio\n2'
             }
           }
         ]
@@ -390,24 +420,26 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'grouping',
-          title: 'Agrupación',
-          description: 'Organiza datos en filas de resumen usando las cláusulas GROUP BY y HAVING.',
+          title: 'Agrupar y filtrar resúmenes',
+          description: 'Resume filas con GROUP BY y filtra los grupos resultantes con HAVING.',
           orderIndex: 6,
         },
         lessons: [
           {
-            title: 'Resumen de Datos',
+            title: 'Preparar un resumen por grupo',
+            previousTitle: 'Resumen de Datos',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'La agrupación te permite aplicar funciones de agregación a subconjuntos de datos, agrupando filas que tienen los mismos valores en filas de resumen.',
-              instructions: 'Ejecuta la consulta para comenzar a agrupar.',
-              initialCode: "SELECT 'Grouping' AS concept;",
-              expectedOutput: 'concept\nGrouping'
+              theory: '`GROUP BY` reúne las filas con el mismo valor para calcular un resumen por grupo. Se combina con agregaciones como `COUNT()`.',
+              instructions: 'Ejecuta el resumen que cuenta cuántos alquileres corresponden a cada cliente.',
+              initialCode: 'SELECT customer_id, COUNT(*) AS cantidad FROM rental GROUP BY customer_id ORDER BY customer_id LIMIT 2;',
+              expectedOutput: 'customer_id,cantidad\n1,32\n2,27'
             }
           },
           {
-            title: 'Organizando Datos con GROUP BY',
+            title: 'Agrupar filas con GROUP BY',
+            previousTitle: 'Organizando Datos con GROUP BY',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
@@ -418,7 +450,8 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Agrupando por Múltiples Columnas',
+            title: 'Agrupar por varias columnas',
+            previousTitle: 'Agrupando por Múltiples Columnas',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
@@ -429,7 +462,8 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Filtrando Grupos con HAVING',
+            title: 'Filtrar grupos con HAVING',
+            previousTitle: 'Filtrando Grupos con HAVING',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
@@ -440,8 +474,9 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Misión: Rendimiento de la Tienda',
-            type: LessonType.BOSS,
+            title: 'Filtrar un resumen con HAVING',
+            previousTitle: 'Misión: Rendimiento de la Tienda',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 50,
             content: {
               theory: 'Necesitamos analizar las categorías de películas basándonos en recuentos exactos.',
@@ -455,24 +490,26 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'subqueries-advanced',
-          title: 'Subconsultas y Conceptos Avanzados',
-          description: 'Aprovecha consultas anidadas y lógica condicional para responder preguntas complejas.',
+          title: 'Subconsultas y clasificación',
+          description: 'Anida consultas para filtrar o calcular valores y clasifica filas con CASE.',
           orderIndex: 7,
         },
         lessons: [
           {
-            title: 'Combinando Consultas',
+            title: 'Usar subconsultas para resolver preguntas',
+            previousTitle: 'Combinando Consultas',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
               theory: 'Una subconsulta es una consulta anidada dentro de otra consulta. Pueden usarse en las sentencias SELECT, INSERT, UPDATE o DELETE.',
-              instructions: 'Ejecuta la consulta para continuar.',
-              initialCode: "SELECT 'Subqueries' AS topic;",
-              expectedOutput: 'topic\nSubqueries'
+              instructions: 'Ejecuta la consulta que usa un resultado calculado por otra consulta para elegir una película.',
+              initialCode: 'SELECT title FROM film WHERE film_id = (SELECT MIN(film_id) FROM film);',
+              expectedOutput: 'title\nACADEMY DINOSAUR'
             }
           },
           {
-            title: 'Subconsultas en la Cláusula WHERE',
+            title: 'Filtrar con una subconsulta en WHERE',
+            previousTitle: 'Subconsultas en la Cláusula WHERE',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
@@ -483,7 +520,8 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Subconsultas en la Cláusula SELECT',
+            title: 'Incluir un valor calculado con una subconsulta',
+            previousTitle: 'Subconsultas en la Cláusula SELECT',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
@@ -494,7 +532,8 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Lógica Condicional con CASE',
+            title: 'Clasificar filas con CASE',
+            previousTitle: 'Lógica Condicional con CASE',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
@@ -505,8 +544,9 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
             }
           },
           {
-            title: 'Misión: Reportes Complejos',
-            type: LessonType.BOSS,
+            title: 'Combinar filtros y subconsultas',
+            previousTitle: 'Misión: Reportes Complejos',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 50,
             content: {
               theory: 'Un reporte complejo requiere lógica anidada.',

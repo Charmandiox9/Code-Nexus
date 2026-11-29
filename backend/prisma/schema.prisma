@@ -16,6 +16,7 @@ model User {
   username     String   @unique
   avatarUrl    String?
   googleId     String?  @unique
+  githubId     String?  @unique
   passwordHash String?  // Opcional por si entra por OAuth (Google/Github)
   plan         PlanType @default(FREE) // Monetización
   createdAt    DateTime @default(now())
@@ -28,6 +29,8 @@ model User {
   friends      Friendship[] @relation("UserFriends")
   friendOf     Friendship[] @relation("FriendUsers")
   activities   ActivityFeed[]
+  dailyQuests     UserDailyQuest[]
+  notifications   Notification[]
 
   @@map("users")
 }
@@ -55,6 +58,8 @@ model GamificationProfile {
   skills          Json     @default("{}") // e.g. {"logic": 10, "syntax": 5}
   inventory       Json     @default("[]") // Nombres de los items comprados
   activeBoosts    Json     @default("[]") // Boosts activos
+  labPositions    Json     @default("{}") // Persistent positions for the 3D physical lab
+  labRotations    Json     @default("{}") // Persistent rotations for the 3D physical lab
   
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   titles          UserTitle[]
@@ -208,6 +213,7 @@ model Lesson {
   type        LessonType // INTRO, DEMO, EXERCISE, BOSS
   content     Json       // Instrucciones, código inicial, aserciones
   xpReward    Int        @default(10)
+  orderIndex  Int        @default(0)
   
   concept     Concept    @relation(fields: [conceptId], references: [id], onDelete: Cascade)
   language    Language   @relation(fields: [languageId], references: [id], onDelete: Cascade)
@@ -288,4 +294,60 @@ enum ActivityType {
   LEVEL_UP
   NEW_PET
   EQUIPPED_THEME
+}// ==========================================
+// CONTEXTO: DAILY QUESTS
+// ==========================================
+model DailyQuest {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  xpReward    Int      @default(50)
+  crystals    Int      @default(10)
+  target      Int      @default(1) // Ej: "Completa 3 lecciones" -> 3
+  actionType  String   // Ej: "LESSON_COMPLETED", "LOGIN", "PET_FED"
+  
+  users       UserDailyQuest[]
+
+  @@map("daily_quests")
+}
+
+model UserDailyQuest {
+  userId      String
+  questId     String
+  progress    Int      @default(0)
+  completed   Boolean  @default(false)
+  assignedAt  DateTime @default(now())
+
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quest       DailyQuest @relation(fields: [questId], references: [id], onDelete: Cascade)
+
+  @@id([userId, questId])
+  @@map("user_daily_quests")
+}
+
+model StoreItem {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String
+  type        String   // THEME, LAB_ITEM, PET_ACCESSORY, BOOST, OTHER
+  price       Int      @default(100)
+  rarity      String   @default("COMMON") // COMMON, RARE, EPIC, LEGENDARY
+  imageUrl    String?
+  isRotative  Boolean  @default(true) // Si rota diariamente
+  
+  @@map("store_items")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  body      String
+  type      String   @default("INFO") // INFO, ACHIEVEMENT, LEVEL_UP, FRIEND_REQUEST, QUEST_COMPLETED
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
 }

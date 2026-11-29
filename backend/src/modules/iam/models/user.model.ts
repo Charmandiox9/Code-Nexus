@@ -23,6 +23,9 @@ export class User {
   @Field(() => String, { nullable: true })
   googleId?: string | null;
 
+  @Field(() => String, { nullable: true })
+  githubId?: string | null;
+
   @Field(() => PlanType)
   plan: PlanType;
 

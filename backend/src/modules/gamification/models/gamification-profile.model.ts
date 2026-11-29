@@ -51,7 +51,7 @@ export class CodePet {
   type: string;
 
   @Field(() => String, { nullable: true })
-  languageId?: string;
+  languageId?: string | null;
 
   @Field(() => Int)
   level: number;
@@ -157,4 +157,10 @@ export class GamificationProfile {
 
   @Field(() => [UserLabItem], { nullable: true })
   labItems?: UserLabItem[];
+
+  @Field(() => GraphQLJSONObject, { nullable: true })
+  labPositions?: any;
+
+  @Field(() => GraphQLJSONObject, { nullable: true })
+  labRotations?: any;
 }

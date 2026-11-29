@@ -8,224 +8,235 @@ export const getTypescriptSeed: SeederFunction = async (prisma) => {
     version: '7.0',
     sections: [
       {
-        concept: { slug: 'initiation', title: 'Iniciación: La Red Tipada', description: 'Entra a la Red. Aprende los tipos fundamentales y sobrevive al compilador estático.', orderIndex: 1 },
+        concept: { slug: 'initiation', title: 'Primeros pasos con TypeScript', description: 'Muestra información, reconoce tipos básicos y describe datos con anotaciones.', orderIndex: 1 },
         lessons: [
           {
-            title: 'Bienvenido a la Red',
+            title: 'Mostrar un valor tipado',
+            previousTitle: 'Bienvenido a la Red',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Bienvenido a la Red, agente. JavaScript es anárquico, un páramo expansivo de comportamiento indefinido. TypeScript introduce la Ley de Tipos, un estricto protocolo a nivel de compilador que impone estructuras de datos antes de la ejecución. Se compila a JavaScript estándar pero asegura que tu lógica sea a prueba de balas durante el desarrollo.',
-              instructions: 'Inicializa tu secuencia de consola. Declara una variable constante con tu ID de agente y envíala al flujo estándar (standard stream).',
-              initialCode: 'const operativeId: string = "Agent-007";\nconsole.log(operativeId);',
-              expectedOutput: 'Agent-007'
+              theory: 'TypeScript agrega información de tipos a JavaScript y la comprueba antes de ejecutar el programa. Una anotación como `: string` indica que una variable guarda texto.',
+              instructions: 'Guarda el texto `TypeScript` en `curso`. Conserva la anotación `string` y ejecuta el programa.',
+              initialCode: 'const curso: string = ""; // TODO: Guarda TypeScript\nconsole.log(curso);',
+              expectedOutput: 'TypeScript'
             }
           },
           {
-            title: 'Tipos Básicos: Cadenas de Neón y Enteros de Datos',
+            title: 'Números y valores booleanos',
+            previousTitle: 'Tipos Básicos: Cadenas de Neón y Enteros de Datos',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
-              theory: 'Cada nodo en la red requiere una clasificación estricta. Las primitivas incluyen `string`, `number`, y `boolean`. Al bloquear las variables a estas primitivas, prevenimos inyecciones de datos maliciosos.',
-              instructions: 'Observa los tipos básicos siendo asignados a variables de seguridad. Ejecuta el módulo para verificar la integridad del sistema.',
-              initialCode: 'let secLevel: number = 5;\nlet isLocked: boolean = true;\nconsole.log(secLevel);',
-              expectedOutput: '5'
+              theory: 'TypeScript tiene tipos básicos como `number` para cantidades y `boolean` para valores `true` o `false`. El compilador puede inferir el tipo a partir del valor asignado.',
+              instructions: 'Ejecuta el ejemplo y observa el número de intentos y el estado booleano.',
+              initialCode: 'const intentos = 3;\nconst estaActivo = true;\nconsole.log(intentos, estaActivo);',
+              expectedOutput: '3 true'
             }
           },
           {
-            title: 'Anotaciones: Etiquetando los Constructos',
+            title: 'Escribir una anotación de tipo',
+            previousTitle: 'Anotaciones: Etiquetando los Constructos',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
-              theory: 'El tipado implícito deja el sistema vulnerable a mutaciones en tiempo de ejecución. Las anotaciones explícitas vinculan una variable a un tipo estricto, sellándola contra la coerción de datos no autorizada.',
-              instructions: 'Agrega una anotación `string` a la variable `pass` para fortificarla. Luego, imprímela en consola.',
-              initialCode: '// TODO: Declara la variable pass con el tipo string y asígnale el valor "hunter2"\n\nconsole.log(pass);',
-              expectedOutput: 'hunter2'
+              theory: 'Una anotación se escribe después del nombre de la variable, como `let edad: number`. Sirve para declarar qué tipo de valor esperamos guardar.',
+              instructions: 'Cambia el valor inicial de `edad` a 18. La anotación `number` ya indica el tipo que debe tener.',
+              initialCode: 'let edad: number = 0;\nconsole.log(edad);',
+              expectedOutput: '18'
             }
           },
           {
-            title: 'Bancos de Memoria: Arreglos',
+            title: 'Crear y consultar un arreglo',
+            previousTitle: 'Bancos de Memoria: Arreglos',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
-              theory: 'Las colecciones de datos deben ser homogéneas para prevenir la corrupción. Los arreglos en TypeScript restringen sus elementos a un único tipo unificado, asegurando una iteración predecible.',
-              instructions: 'Construye un arreglo de números llamado `ports` representando los puertos activos del sistema (80, 443, 8080). Registra el primer puerto en la secuencia.',
-              initialCode: '// TODO: Declara un arreglo de números llamado ports con los valores 80, 443, 8080\n\nconsole.log(ports[0]);',
+              theory: 'Un arreglo guarda varios valores en orden. Puedes indicar el tipo de sus elementos con `number[]` y acceder a una posición usando su índice, que comienza en 0.',
+              instructions: 'Cambia el índice para mostrar el primer puerto de la lista. Recuerda que los índices comienzan en 0.',
+              initialCode: 'const puertos: number[] = [80, 443, 8080];\nconsole.log(puertos[1]);',
               expectedOutput: '80'
             }
           },
           {
-            title: 'Arregla el Protocolo',
-            type: LessonType.BOSS,
+            title: 'Describir un objeto con tipos',
+            previousTitle: 'Arregla el Protocolo',
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 100,
             content: {
-              theory: 'El cortafuegos (firewall) ha sido vulnerado. Solo tu conocimiento del compilador puede salvarnos. Debes identificar rápidamente las vulnerabilidades en el sistema de tipos para parchear el exploit.',
-              instructions: 'Identifica el comportamiento correcto del tipo `any` cuando se aplica a una variable.',
-              initialCode: '// Analiza la vulnerabilidad y proporciona la respuesta correcta del protocolo.',
-              quizOptions: [
-                'Hace que la variable sea de tipo estricto e inmutable.',
-                'Desactiva la comprobación de tipos para esa variable, permitiendo cualquier operación.',
-                'Fuerza la conversión de la variable a un flujo de cadenas.',
-                'Lanza un error de tiempo de ejecución al compilar.'
-              ],
-              correctOptionIndex: 1
+              theory: 'Los objetos agrupan valores relacionados. Puedes describir sus propiedades con un tipo de objeto, indicando el nombre y tipo de cada propiedad.',
+              instructions: 'Completa `nivel` con el valor 2. El tipo del objeto indica que `nombre` es texto y `nivel` es un número.',
+              initialCode: 'const persona: { nombre: string; nivel: number } = {\n  nombre: "Ada",\n  nivel: 0, // TODO: cambia el nivel a 2\n};\nconsole.log(persona.nombre, persona.nivel);',
+              expectedOutput: 'Ada 2'
             }
           },
           {
-            title: 'Defiende el Nodo',
-            type: LessonType.BOSS,
+            previousTitle: 'Defiende el Nodo',
+            title: 'Sumar elementos de un arreglo tipado',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'El tráfico malicioso entrante está sobrecargando el sistema central (mainframe). Necesitamos una defensa algorítmica tipada para analizar los vectores de amenaza entrantes y neutralizarlos según sus niveles de salud.',
-              instructions: 'Escribe una función estrictamente tipada `calcHealth` que calcule la salud total del nodo dado un arreglo de valores numéricos de salud. Devuelve la suma total.',
-              initialCode: 'function calcHealth(nodes: number[]): number {\n  // TODO: Retorna la suma total de los valores del arreglo\n}\nconsole.log(calcHealth([50, 50, 50]));',
-              expectedOutput: '150'
+              theory: 'Un parámetro puede tener tipo `number[]` para aceptar un arreglo de números. El tipo después de los paréntesis indica qué valor debe devolver la función.',
+              instructions: 'Completa `sumar` para devolver la suma de los números del arreglo. La llamada debe mostrar 150.',
+              initialCode: 'function sumar(valores: number[]): number {\n  // Recorre y suma los valores\n  return 0;\n}',
+              expectedOutput: '150',
+              hiddenValidation: {
+                sampleHarness: '\nconsole.log(sumar([50, 50, 50]));',
+                hiddenHarness: '\nif (sumar([]) !== 0 || sumar([2, 3, 5]) !== 10 || sumar([-1, 1, 4]) !== 4) throw new Error("hidden check failed");\nconsole.log("OK");',
+                hiddenExpectedOutput: 'OK'
+              }
             }
           }
         ]
       },
       {
-        concept: { slug: 'tactical-functions', title: 'Funciones Tácticas', description: 'Despliega flujos de E/S (I/O) robustos usando el tipado avanzado de funciones.', orderIndex: 2 },
+        concept: { slug: 'tactical-functions', title: 'Funciones y uniones', description: 'Tipa parámetros y valores de retorno, y combina tipos para modelar entradas flexibles.', orderIndex: 2 },
         lessons: [
           {
-            title: 'Flujos de E/S: Parámetros y Retornos',
+            previousTitle: 'Flujos de E/S: Parámetros y Retornos',
+            title: 'Tipar parámetros y valores de retorno',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Las funciones actúan como los flujos de Entrada/Salida de la red. Tipar los parámetros de entrada y predecir los valores de retorno garantiza que un enrutamiento de datos mal alineado nunca bloquee el hilo de ejecución principal.',
-              instructions: 'Revisa la firma tipada de la función y ejecútala para hacer ping a la red local.',
+              theory: 'Los parámetros y el tipo de retorno forman parte de la firma de una función. TypeScript comprueba que las llamadas usen los tipos indicados y que la función devuelva el tipo esperado.',
+              instructions: 'Ejecuta `ping` con una dirección de ejemplo y observa cómo el parámetro `string` aparece en el texto que devuelve.',
               initialCode: 'function ping(ip: string): string {\n  return "Pong " + ip;\n}\nconsole.log(ping("192.168.1.1"));',
               expectedOutput: 'Pong 192.168.1.1'
             }
           },
           {
-            title: 'Sistemas de Seguridad (Failsafes): Parámetros Opcionales',
+            previousTitle: 'Sistemas de Seguridad (Failsafes): Parámetros Opcionales',
+            title: 'Aceptar un parámetro opcional',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
-              theory: 'No todos los datos entrantes tienen la garantía de existir. Los parámetros opcionales, indicados con el símbolo `?`, actúan como sistemas de seguridad (failsafes) cuando se pierden paquetes de datos durante la transmisión.',
-              instructions: 'Ejecuta la función del sistema de seguridad sin argumentos y observa su protocolo de respaldo.',
+              theory: 'Un parámetro marcado con `?` es opcional. Dentro de la función puede tener el valor `undefined`, por lo que conviene comprobar si existe antes de usarlo.',
+              instructions: 'Ejecuta `scan()` sin argumentos y observa el valor alternativo que devuelve cuando no recibe un destino.',
               initialCode: 'function scan(target?: string): string {\n  return target ? "Scanning " + target : "Scanning all";\n}\nconsole.log(scan());',
               expectedOutput: 'Scanning all'
             }
           },
           {
-            title: 'Punteros Láser: Funciones Flecha (Arrow Functions)',
+            previousTitle: 'Punteros Láser: Funciones Flecha (Arrow Functions)',
+            title: 'Tipar una función flecha',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
-              theory: 'Las funciones flecha proporcionan un mecanismo elegante de alcance léxico (lexical scoping). Tiparlas requiere definir la firma del parámetro y el tipo de retorno eficientemente en una sola línea de defensa.',
-              instructions: 'Define una función flecha `encrypt` que acepte una clave numérica (`key`) y devuelva un hash de cadena encriptado ("hash_" concatenado con la clave).',
+              theory: 'Una función flecha puede declarar tipos en sus parámetros y en su valor de retorno. La expresión después de `=>` es el valor que devuelve.',
+              instructions: 'Define `encrypt` como función flecha: recibe un número `key` y devuelve el texto `hash_` seguido de ese número.',
               initialCode: '// TODO: Crea la función flecha encrypt que acepte un número y devuelva un string\n\nconsole.log(encrypt(42));',
               expectedOutput: 'hash_42'
             }
           },
           {
-            title: 'Módulos Híbridos: Tipos de Unión',
+            previousTitle: 'Módulos Híbridos: Tipos de Unión',
+            title: 'Representar opciones con tipos de unión',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
-              theory: 'A veces una variable debe albergar múltiples estados potenciales. Los tipos de unión utilizando el operador `|` permiten que una variable sea de forma segura uno de varios tipos designados, creando módulos híbridos flexibles.',
-              instructions: 'Inicializa una variable `hybrid` que pueda aceptar tanto un `string` como un `number`. Asígnale un número entero (99) e imprime su valor.',
+              theory: 'Un tipo de unión con `|` permite que un valor pertenezca a uno de varios tipos. Por ejemplo, `string | number` acepta texto o números.',
+              instructions: 'Declara `hybrid` con el tipo `string | number`, asígnale 99 y muestra su valor.',
               initialCode: '// TODO: Declara la variable hybrid usando tipos de unión (string o number) e igual a 99\n\nconsole.log(hybrid);',
               expectedOutput: '99'
             }
           },
           {
-            title: 'Anular Seguridad',
-            type: LessonType.BOSS,
+            previousTitle: 'Anular Seguridad',
+            title: 'Declarar y usar un tipo de unión',
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 100,
             content: {
-              theory: 'Una secuencia de anulación manual del sistema ha sido iniciada por un agente renegado. Debes responder correctamente al prompt de seguridad para recuperar el control sobre los módulos híbridos.',
-              instructions: '¿Qué símbolo denota un Tipo de Unión (Union Type) en TypeScript?',
-              initialCode: '// Esperando la entrada de anulación...',
-              quizOptions: [
-                '&',
-                '|',
-                '?',
-                '!'
-              ],
-              correctOptionIndex: 1
+              theory: 'El operador `|` forma un tipo de unión que acepta valores de cualquiera de los tipos indicados. Por ejemplo, `string | number` acepta texto o un número.',
+              instructions: 'Declara `codigo` como `string | number`, asígnale el número 99 y muéstralo.',
+              initialCode: '// Declara codigo con el tipo string | number y asígnale 99\nconsole.log(codigo);',
+              expectedOutput: '99'
             }
           },
           {
-            title: 'Calibrar el Motor',
-            type: LessonType.BOSS,
+            previousTitle: 'Calibrar el Motor',
+            title: 'Convertir una unión a número',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'El hiper-motor requiere datos de calibración numéricos precisos, pero los sensores podrían transmitirlos como una cadena (string) o un número debido a la degradación de la señal.',
-              instructions: 'Construye una función `calibrate` que reciba un tipo de unión (string | number) y devuelva de manera confiable un valor numérico. Si es cadena, conviértela usando `parseInt`.',
-              initialCode: 'function calibrate(input: string | number): number {\n  // TODO: Implementa la lógica para devolver siempre un número\n}\nconsole.log(calibrate("100"));',
+              theory: 'Al recibir un tipo de unión, puedes comprobar su tipo en tiempo de ejecución y convertirlo si hace falta. `parseInt()` convierte texto numérico a entero.',
+              instructions: 'Completa `convertir` para que acepte texto o número y siempre devuelva un número. Convierte las cadenas con `parseInt()`.',
+              initialCode: 'function convertir(entrada: string | number): number {\n  // Comprueba el tipo y convierte el texto cuando corresponda\n  return 0;\n}\nconsole.log(convertir("100"));',
               expectedOutput: '100'
             }
           }
         ]
       },
       {
-        concept: { slug: 'structural-integrity', title: 'Integridad Estructural', description: 'Diseña estructuras de datos complejas con interfaces y clases.', orderIndex: 3 },
+        concept: { slug: 'structural-integrity', title: 'Interfaces, clases y objetos', description: 'Define formas de objetos, extiende contratos y encapsula estado con clases.', orderIndex: 3 },
         lessons: [
           {
-            title: 'Planos: Interfaces',
+            previousTitle: 'Planos: Interfaces',
+            title: 'Describir un objeto con una interfaz',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Las interfaces definen los planos exactos de nuestros constructos cibernéticos. Dictan la forma estructural de los objetos literales, asegurando que no falten partes ni haya partes superfluas que comprometan el sistema.',
-              instructions: 'Instancia un objeto que se adhiera a la interfaz Unit y registra la designación de su modelo.',
+              theory: 'Una interfaz describe las propiedades que debe tener un objeto. Al asignar un objeto a una variable de tipo `Unit`, TypeScript comprueba que incluya esas propiedades con los tipos correctos.',
+              instructions: 'Ejecuta el ejemplo y muestra la propiedad `model` del objeto `drone`.',
               initialCode: 'interface Unit {\n  model: string;\n  status: boolean;\n}\nconst drone: Unit = { model: "X-1", status: true };\nconsole.log(drone.model);',
               expectedOutput: 'X-1'
             }
           },
           {
-            title: 'Mejoras Modulares: Extensión (Extending)',
+            previousTitle: 'Mejoras Modulares: Extensión (Extending)',
+            title: 'Extender una interfaz',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
-              theory: 'Las interfaces pueden heredar unas de otras. Este mecanismo de extensión nos permite construir jerarquías complejas de estructuras de datos acoplando mejoras modulares a las firmas centrales.',
-              instructions: 'Despliega un objeto de interfaz extendida y verifica sus propiedades heredadas.',
+              theory: 'Una interfaz puede extender otra y añadir propiedades. El nuevo tipo incluye tanto las propiedades heredadas como las que define por sí mismo.',
+              instructions: 'Ejecuta el ejemplo y observa que `PlasmaRifle` incluye las propiedades `damage` y `battery`.',
               initialCode: 'interface Weapon { damage: number; }\ninterface PlasmaRifle extends Weapon { battery: number; }\nconst rifle: PlasmaRifle = { damage: 50, battery: 100 };\nconsole.log(rifle.damage);',
               expectedOutput: '50'
             }
           },
           {
-            title: 'Generadores de Escudos: Clases',
+            previousTitle: 'Generadores de Escudos: Clases',
+            title: 'Encapsular datos en una clase',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
-              theory: 'Las clases encapsulan tanto el estado como el comportamiento. Los modificadores de acceso (`public`, `private`, `protected`) actúan como generadores de escudos criptográficos, restringiendo el acceso no autorizado a los bancos de memoria interna.',
-              instructions: 'Instancia la clase `Core` en una constante `c` y accede de manera segura a su temperatura interna privada a través de su método público `getTemp()`.',
+              theory: 'Las clases agrupan propiedades y métodos. Un miembro `private` solo se puede usar dentro de la clase; un método público puede ofrecer acceso controlado al dato.',
+              instructions: 'Crea una instancia de `Core`, llama a `getTemp()` y muestra la temperatura devuelta.',
               initialCode: 'class Core {\n  private temp = 90;\n  public getTemp() { return this.temp; }\n}\n// TODO: Crea una instancia de Core e imprime su temperatura usando getTemp()\n',
               expectedOutput: '90'
             }
           },
           {
-            title: 'Patrones de Diseño: Alias de Tipos (Type Aliases)',
+            previousTitle: 'Patrones de Diseño: Alias de Tipos (Type Aliases)',
+            title: 'Crear un alias para una tupla',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
-              theory: 'Mientras que las interfaces definen formas de objetos, los Alias de Tipos ofrecen un patrón de diseño diferente. Pueden representar primitivas, tuplas y uniones, proporcionando extrema versatilidad en las definiciones de esquemas.',
+              theory: 'Un alias de tipo da un nombre reutilizable a otro tipo. Puede representar tipos primitivos, tuplas, objetos o uniones.',
               instructions: 'Define un alias de tipo de tupla llamado `Coordinate` para dos números. Luego, declara `loc` con ese tipo y asígnale `[45, 90]`. Imprime el primer valor.',
               initialCode: '// TODO: Define el alias de tipo Coordinate para [number, number]\n\n// TODO: Declara loc con el tipo Coordinate y los valores [45, 90]\n\nconsole.log(loc[0]);',
               expectedOutput: '45'
             }
           },
           {
-            title: 'Libros de Registro Inmutables: Solo Lectura (Readonly)',
+            previousTitle: 'Libros de Registro Inmutables: Solo Lectura (Readonly)',
+            title: 'Proteger una propiedad con readonly',
             type: LessonType.INTRO,
             xpReward: 15,
             content: {
-              theory: 'El modificador `readonly` bloquea una propiedad de objeto permanentemente tras su inicialización. Convierte la memoria volátil en un registro inmutable, impidiendo que cualquier script posterior corrompa el identificador central.',
-              instructions: 'Ejecuta el módulo para leer el ID bloqueado por hardware. No intentes modificarlo.',
+              theory: 'La palabra clave `readonly` impide reasignar una propiedad después de crear el objeto. Se puede leer con normalidad.',
+              instructions: 'Ejecuta el ejemplo y muestra el identificador `id` de `sys`.',
               initialCode: 'interface Config { readonly id: number; }\nconst sys: Config = { id: 777 };\nconsole.log(sys.id);',
               expectedOutput: '777'
             }
           },
           {
-            title: 'Diseña el Ciber-Dron',
-            type: LessonType.BOSS,
+            previousTitle: 'Diseña el Ciber-Dron',
+            title: 'Modelar una clase con una propiedad privada',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'Debemos infiltrarnos en el sistema central (mainframe) corporativo, pero nuestros drones están siendo interceptados porque su lógica interna está débilmente tipada. Necesitamos una arquitectura de clases robusta.',
-              instructions: 'Implementa la clase `Drone` equipada con una propiedad privada `id` (string), un constructor que la inicialice y un método público `scan()` que devuelva dicho ID.',
+              theory: 'Una propiedad `private` solo se puede leer desde dentro de su clase. Un método público puede exponer el valor necesario sin permitir modificarlo desde fuera.',
+              instructions: 'Completa `Drone` con un `id` privado y haz que `scan()` devuelva el identificador guardado.',
               initialCode: 'class Drone {\n  // TODO: Define la propiedad privada id de tipo string\n\n  constructor(id: string) {\n    // TODO: Inicializa el id\n  }\n\n  public scan() {\n    // TODO: Devuelve el id\n  }\n}\nconst d = new Drone("Alpha");\nconsole.log(d.scan());',
               expectedOutput: 'Alpha'
             }
@@ -233,274 +244,284 @@ export const getTypescriptSeed: SeederFunction = async (prisma) => {
         ]
       },
       {
-        concept: { slug: 'quantum-generics', title: 'Genéricos Cuánticos', description: 'Desbloquea la programación polimórfica para escribir código altamente reutilizable.', orderIndex: 4 },
+        concept: { slug: 'quantum-generics', title: 'Genéricos y tipos de utilidad', description: 'Escribe funciones, interfaces y clases que conservan información de tipos para distintos valores.', orderIndex: 4 },
         lessons: [
           {
-            title: 'Núcleo Polimórfico: Intro a Genéricos',
+            previousTitle: 'Núcleo Polimórfico: Intro a Genéricos',
+            title: 'Conservar el tipo con una función genérica',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Los genéricos nos facultan para construir núcleos polimórficos—componentes que se adaptan para operar sobre una amplia variedad de tipos en lugar de estar programados a fuego (hardcoded) para una firma rígida única.',
-              instructions: 'Ejecuta la función genérica de identidad con una carga útil (payload) de cadena.',
+              theory: 'Un parámetro genérico representa un tipo que se determina al llamar la función. Así, la función puede trabajar con distintos tipos y conservar el tipo del valor que recibe.',
+              instructions: 'Ejecuta `identity` con un texto y observa que devuelve el mismo valor.',
               initialCode: 'function identity<T>(arg: T): T {\n  return arg;\n}\nconsole.log(identity<string>("Nexus"));',
               expectedOutput: 'Nexus'
             }
           },
           {
-            title: 'Rutinas Adaptables: Interfaces Genéricas',
+            previousTitle: 'Rutinas Adaptables: Interfaces Genéricas',
+            title: 'Describir un contenedor genérico',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
-              theory: 'Los genéricos pueden fusionarse con las interfaces, forjando rutinas de datos altamente adaptables que envuelven elegantemente cualquier tipo de carga útil subyacente que se les inyecte.',
-              instructions: 'Observa un contenedor de carga genérico que transporta un entero de código de error.',
+              theory: 'Una interfaz genérica recibe un tipo como parámetro y lo usa en sus propiedades. Al declarar `Payload<number>`, la propiedad `data` debe ser numérica.',
+              instructions: 'Ejecuta el ejemplo y muestra el dato numérico guardado en `p.data`.',
               initialCode: 'interface Payload<T> { data: T; }\nconst p: Payload<number> = { data: 404 };\nconsole.log(p.data);',
               expectedOutput: '404'
             }
           },
           {
-            title: 'Límites Seguros: Restricciones Genéricas',
+            previousTitle: 'Límites Seguros: Restricciones Genéricas',
+            title: 'Restringir un tipo genérico con extends',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
-              theory: 'Los genéricos sin restricciones son peligrosamente impredecibles. Las restricciones usando la palabra clave `extends` imponen límites seguros, asegurando que el tipo genérico posea las propiedades requeridas.',
-              instructions: 'Impón una restricción genérica a la función `logLength` para garantizar que el argumento pasado tenga una propiedad `length` de tipo `number`.',
+              theory: 'La restricción `T extends ...` limita los tipos que puede recibir un parámetro genérico. Una forma `{ length: number }` permite acceder a la propiedad `length`.',
+              instructions: 'Completa la restricción de `T` para que `logLength` pueda leer la propiedad numérica `length`.',
               initialCode: 'function logLength<T /* TODO: Agrega restricción genérica usando extends para que T tenga { length: number } */ >(arg: T) {\n  console.log(arg.length);\n}\nlogLength("password");',
               expectedOutput: '8'
             }
           },
           {
-            title: 'Contenedores Universales: Clases Genéricas',
+            previousTitle: 'Contenedores Universales: Clases Genéricas',
+            title: 'Crear una clase genérica',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
-              theory: 'Las clases pueden aprovechar el poder de los genéricos para servir como contenedores universales de datos, manejando flujos de datos de cualquier tipo sin comprometer la seguridad de tipos durante la extracción.',
-              instructions: 'Instancia una unidad de almacenamiento `Storage` genérica formateada para datos de tipo `string` y el valor "Encrypted", en una variable `s`. Recupera y registra su valor.',
+              theory: 'Una clase genérica puede guardar valores de distintos tipos sin perder la información del tipo. `Storage<string>` limita su propiedad `value` a texto.',
+              instructions: 'Crea `s` como `Storage<string>` con el valor `"TypeScript"` y muestra `s.value`.',
               initialCode: 'class Storage<T> {\n  value: T;\n  constructor(val: T) { this.value = val; }\n}\n// TODO: Instancia Storage con tipo string y asígnale "Encrypted" a la variable s\n\nconsole.log(s.value);',
               expectedOutput: 'Encrypted'
             }
           },
           {
-            title: 'Mutadores de Datos: Tipos de Utilidad',
+            previousTitle: 'Mutadores de Datos: Tipos de Utilidad',
+            title: 'Actualizar datos con un tipo de utilidad',
             type: LessonType.INTRO,
             xpReward: 15,
             content: {
-              theory: 'Los tipos de utilidad como `Partial` y `Pick` actúan como mutadores genéticos. Remodelan rápidamente los planos de las interfaces existentes, permitiendo actualizaciones de datos fraccionales sin redefinir el esquema.',
-              instructions: 'Despliega el tipo de utilidad Partial para actualizar selectivamente el perfil de un usuario.',
+              theory: '`Partial<T>` convierte las propiedades de `T` en opcionales. Esto resulta útil cuando una actualización modifica solo algunos campos de un objeto.',
+              instructions: 'Ejecuta el ejemplo: `update` contiene solo la edad, aunque `User` también requiere un nombre completo.',
               initialCode: 'interface User { name: string; age: number; }\nconst update: Partial<User> = { age: 30 };\nconsole.log(update.age);',
               expectedOutput: '30'
             }
           },
           {
-            title: 'Descifra el Arreglo Multidimensional',
-            type: LessonType.BOSS,
+            previousTitle: 'Descifra el Arreglo Multidimensional',
+            title: 'Obtener un elemento con una función genérica',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'La información del objetivo está enterrada a gran profundidad bajo capas de arreglos genéricos. Una función estándar no puede perforar la variedad de tipos de arreglos encontrados en la red.',
-              instructions: 'Escribe una función de extracción genérica `getFirst` que recupere de manera segura el primer elemento de cualquier arreglo `arr` de tipo genérico `T[]`.',
-              initialCode: 'function getFirst<T>(arr: T[]): T {\n  // TODO: Devuelve el primer elemento del arreglo\n}\nconsole.log(getFirst<number>([7, 8, 9]));',
+              theory: 'Una función genérica puede conservar el tipo de los elementos del arreglo en su resultado. El primer elemento tiene tipo `T` si el arreglo es `T[]`.',
+              instructions: 'Completa `obtenerPrimero` para devolver el primer elemento del arreglo recibido, sin perder su tipo.',
+              initialCode: 'function obtenerPrimero<T>(valores: T[]): T {\n  // Devuelve el primer elemento del arreglo\n  return valores[1];\n}\nconsole.log(obtenerPrimero<number>([7, 8, 9]));',
               expectedOutput: '7'
             }
           }
         ]
       },
       {
-        concept: { slug: 'advanced-threats', title: 'Vectores de Amenaza Avanzados', description: 'Defiéndete contra datos impredecibles con protectores de tipos (type guards) sofisticados.', orderIndex: 5 },
+        concept: { slug: 'advanced-threats', title: 'Enums, literales y comprobación de tipos', description: 'Modela opciones limitadas y comprueba tipos para trabajar con valores más seguros.', orderIndex: 5 },
         lessons: [
           {
-            title: 'Códigos de Estado: Enums',
+            previousTitle: 'Códigos de Estado: Enums',
+            title: 'Representar estados con un enum',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Los Enums asignan estáticamente valores numéricos o cadenas a constantes legibles. Son el constructo ideal para definir códigos de estado del sistema rígidos e inalterables dentro del kernel.',
-              instructions: 'Imprime el estado activo actual de la red a través del Enum definido.',
+              theory: 'Un `enum` agrupa opciones con nombres. En un enum numérico, los valores comienzan en cero y aumentan automáticamente si no se especifican.',
+              instructions: 'Muestra el valor numérico asociado a `State.ACTIVE`.',
               initialCode: 'enum State { IDLE, ACTIVE, OFFLINE }\nconsole.log(State.ACTIVE);',
               expectedOutput: '1'
             }
           },
           {
-            title: 'Orientación de Precisión: Tipos Literales',
+            previousTitle: 'Orientación de Precisión: Tipos Literales',
+            title: 'Restringir valores con tipos literales',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
-              theory: 'Los tipos literales bloquean una variable en un valor específico y exacto. Cuando se combinan con tipos de unión, proporcionan precisión de alta exactitud para apuntar a los parámetros de configuración.',
-              instructions: 'Asegúrate de que el vector direccional esté bloqueado estrictamente a un valor de cadena literal.',
+              theory: 'Un tipo literal limita un valor a opciones específicas. `Direction` acepta exactamente `"North"` o `"South"`, no cualquier cadena.',
+              instructions: 'Ejecuta el ejemplo y observa el valor literal asignado a `dir`.',
               initialCode: 'type Direction = "North" | "South";\nlet dir: Direction = "North";\nconsole.log(dir);',
               expectedOutput: 'North'
             }
           },
           {
-            title: 'Escáneres de Seguridad: Protectores de Tipos (Type Guards)',
+            previousTitle: 'Escáneres de Seguridad: Protectores de Tipos (Type Guards)',
+            title: 'Comprobar una unión con typeof',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
-              theory: 'Cuando se procesan datos inestables y heterogéneos, los protectores de tipos (type guards) escanean dinámicamente la variable en tiempo de ejecución. Esto garantiza al compilador estático cuál es la verdadera estructura de la variable antes de ser manipulada.',
-              instructions: 'Utiliza un type guard (`typeof`) en la función `process` para imprimir "String" si la data es cadena, o "Number" si es número.',
+              theory: 'Una comprobación como `typeof dato === "string"` reduce los tipos posibles dentro de la rama correspondiente. TypeScript usa esa información para validar el código.',
+              instructions: 'Completa `process` con una condición `typeof` para mostrar `String` o `Number` según el argumento.',
               initialCode: 'function process(data: string | number) {\n  // TODO: Usa typeof para verificar si data es "string" e imprime "String". Si no, imprime "Number"\n}\nprocess("Test");',
               expectedOutput: 'String'
             }
           },
           {
-            title: 'El Vacío: Unknown y Never',
+            previousTitle: 'El Vacío: Unknown y Never',
+            title: 'Comprobar un valor unknown',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
-              theory: 'Las funciones rebeldes que nunca terminan devuelven `never`. Al absorber datos alienígenas, `unknown` fuerza comprobaciones de tipo obligatorias, actuando como una alternativa mucho más segura al anárquico tipo `any`.',
-              instructions: 'Convierte un fragmento de datos alienígenos de tipo `unknown` a una cadena explícitamente y envíalo a consola.',
+              theory: '`unknown` acepta cualquier valor, pero exige comprobar o convertir el tipo antes de usar operaciones específicas. `never` representa valores que no ocurren o funciones que nunca terminan normalmente.',
+              instructions: 'Convierte `alien` a `string` con `as` y muéstralo en la consola.',
               initialCode: 'let alien: unknown = "Data";\n// TODO: Imprime la variable alien asumiendo (casteando) que es un string usando el operador "as"\n',
               expectedOutput: 'Data'
             }
           },
           {
-            title: 'Quiz de la Red Neuronal',
-            type: LessonType.BOSS,
+            previousTitle: 'Quiz de la Red Neuronal',
+            title: 'Crear un perfil parcial con Partial',
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 100,
             content: {
-              theory: 'Se está llevando a cabo una auditoría agresiva a tu comprensión sobre las amenazas avanzadas. Solo la certeza absoluta te permitirá evadir la evaluación neuronal.',
-              instructions: 'Identifica el tipo de utilidad específico que transforma todas las propiedades de una interfaz dada en campos opcionales.',
-              initialCode: '// Esperando entrada neuronal',
-              quizOptions: [
-                'Omit',
-                'Pick',
-                'Partial',
-                'Record'
-              ],
-              correctOptionIndex: 2
+              theory: '`Partial<T>` crea un tipo con todas las propiedades de `T` como opcionales. Es útil para representar actualizaciones que cambian solo algunos campos.',
+              instructions: 'Usa `Partial<Perfil>` para crear una actualización que cambie solo el nombre y luego muestra ese nombre.',
+              initialCode: 'interface Perfil { nombre: string; edad: number; }\nconst actualizacion: Partial<Perfil> = { /* agrega nombre */ };\nconsole.log(actualizacion.nombre);',
+              expectedOutput: 'Ada'
             }
           }
         ]
       },
       {
-        concept: { slug: 'async-ops', title: 'Operaciones Asíncronas', description: 'Domina el control de flujo asíncrono y el tipado de Promesas.', orderIndex: 6 },
+        concept: { slug: 'async-ops', title: 'Promesas y asincronía', description: 'Anota promesas y coordina operaciones con `async`, `await` y `Promise.all`.', orderIndex: 6 },
         lessons: [
           {
-            title: 'Commits del Futuro: Promesas',
+            previousTitle: 'Commits del Futuro: Promesas',
+            title: 'Anotar el valor de una promesa',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Las Promesas representan commits (entregas) futuras en la línea de tiempo cronológica de ejecución. Encapsulan limpiamente tareas asíncronas, algo esencial para establecer conexiones sin bloqueo hacia APIs externas.',
-              instructions: 'Observa la Promesa tipada que resuelve un saludo o negociación en la red.',
+              theory: 'Una `Promise<T>` representa una operación que producirá un valor de tipo `T` más adelante. `Promise.resolve()` crea una promesa ya resuelta con ese valor.',
+              instructions: 'Ejecuta la promesa tipada y observa el texto que se muestra cuando se resuelve.',
               initialCode: 'const p: Promise<string> = Promise.resolve("Uplink complete");\np.then(res => console.log(res));',
               expectedOutput: 'Uplink complete'
             }
           },
           {
-            title: 'Sincronizando la Realidad: Async/Await',
+            previousTitle: 'Sincronizando la Realidad: Async/Await',
+            title: 'Usar async y await',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
-              theory: 'La sintaxis Async/Await obliga a los flujos de ejecución asíncronos a leerse como un código síncrono y secuencial, mientras que mantiene rigurosamente la seguridad de tipos subyacente de los datos resueltos.',
-              instructions: 'Inicia la rutina de sincronización asíncrona.',
+              theory: '`async` permite declarar una función asíncrona y `await` pausa su ejecución hasta que una promesa se resuelve. TypeScript mantiene el tipo del valor resuelto.',
+              instructions: 'Ejecuta la función `sync` y observa el valor que entrega su promesa.',
               initialCode: 'async function sync() {\n  return "Synced";\n}\nsync().then(console.log);',
               expectedOutput: 'Synced'
             }
           },
           {
-            title: 'Extracción de Datos: Peticiones (Fetches) Tipadas',
+            previousTitle: 'Extracción de Datos: Peticiones (Fetches) Tipadas',
+            title: 'Tipar el resultado de una función async',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
-              theory: 'Al extraer datos de redes externas, es obligatorio un tipado estricto de la carga JSON esperada. No tipar la extracción puede resultar en un choque fatal del sistema en tiempo de ejecución.',
-              instructions: 'Impón una interfaz rígida sobre el resultado de extracción esperado. Tipa el valor de retorno de `fetchUser` como una Promesa que resuelve a un objeto con `{name: string}`.',
+              theory: 'Una función `async` devuelve una promesa. Se puede anotar como `Promise<{ name: string }>` para describir la forma del objeto que se resuelve.',
+              instructions: 'Completa el tipo de retorno de `fetchUser` para indicar que su promesa resuelve un objeto con una propiedad `name` de tipo `string`.',
               initialCode: '// TODO: Especifica el tipo de retorno de la Promesa para que resuelva con un objeto {name: string}\nasync function fetchUser() {\n  return { name: "Neo" };\n}\nfetchUser().then(u => console.log(u.name));',
               expectedOutput: 'Neo'
             }
           },
           {
-            title: 'Hackeo en Paralelo: Promise.all',
+            previousTitle: 'Hackeo en Paralelo: Promise.all',
+            title: 'Coordinar tareas con Promise.all',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
-              theory: '`Promise.all` permite la ejecución simultánea de múltiples brechas de red asíncronas. TypeScript infiere automáticamente la estructura de tupla exacta del arreglo con todas las combinaciones resueltas.',
-              instructions: 'Lanza operaciones asíncronas en paralelo usando `Promise.all` pasándole un arreglo con `Promise.resolve(1)` y `Promise.resolve("two")`. Imprime la cantidad (length) de promesas resueltas.',
+              theory: '`Promise.all()` espera a que todas las promesas terminen y devuelve sus resultados en el orden en que se pasaron. TypeScript conserva los tipos de esos resultados.',
+              instructions: 'Combina dos promesas resueltas con `Promise.all()` e imprime la cantidad de resultados.',
               initialCode: '// TODO: Usa Promise.all con [Promise.resolve(1), Promise.resolve("two")] e imprime el tamaño (length) del arreglo de resultados\n',
               expectedOutput: '2'
             }
           },
           {
-            title: 'Extrayendo el Núcleo: Awaited',
+            previousTitle: 'Extrayendo el Núcleo: Awaited',
+            title: 'Obtener el tipo resuelto con Awaited',
             type: LessonType.INTRO,
             xpReward: 15,
             content: {
-              theory: 'El tipo de utilidad `Awaited` actúa como un escáner profundo, atravesando la envoltura asíncrona de una Promesa para extraer y revelar el verdadero núcleo interno de datos que se resolverá eventualmente.',
-              instructions: 'Inspecciona en acción el mecanismo de extracción Awaited.',
+              theory: '`Awaited<T>` obtiene el tipo que resulta al esperar una promesa. Para `Promise<string>`, el tipo resuelto es `string`.',
+              instructions: 'Ejecuta el ejemplo y comprueba que `data` puede guardar una cadena porque `Core` es el tipo resuelto.',
               initialCode: 'type Core = Awaited<Promise<string>>;\nconst data: Core = "Extracted Core";\nconsole.log(data);',
               expectedOutput: 'Extracted Core'
             }
           },
           {
-            title: 'Hackea el Mainframe',
-            type: LessonType.BOSS,
+            previousTitle: 'Hackea el Mainframe',
+            title: 'Crear una función asíncrona tipada',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'El sistema central (mainframe) requiere de una secuencia de conexión asíncrona altamente segura y tipada correctamente. Cualquier operación bloqueante o síncrona disparará los sistemas de alarma al instante.',
-              instructions: 'Escribe una función asíncrona `hack` que simule un retraso en la red y resuelva devolviendo la cadena "Access Granted".',
-              initialCode: 'async function hack(): Promise<string> {\n  // TODO: Retorna la promesa resuelta con "Access Granted" usando Promise.resolve()\n}\nhack().then(console.log);',
-              expectedOutput: 'Access Granted'
+              theory: 'Una función `async` siempre devuelve una promesa. Puedes anotar su resultado como `Promise<string>` y devolver un texto directamente.',
+              instructions: 'Completa `obtenerEstado` para devolver de forma asíncrona `Listo` y muestra el valor resuelto.',
+              initialCode: 'async function obtenerEstado(): Promise<string> {\n  // Devuelve el texto "Listo"\n  return "Pendiente";\n}\nobtenerEstado().then(console.log);',
+              expectedOutput: 'Listo'
             }
           }
         ]
       },
       {
-        concept: { slug: 'system-architecture', title: 'Arquitectura del Sistema', description: 'Construye arquitecturas escalables utilizando estrategias de configuración avanzadas.', orderIndex: 7 },
+        concept: { slug: 'system-architecture', title: 'Módulos y tipos avanzados', description: 'Organiza código y transforma tipos con utilidades, acceso opcional y `keyof`.', orderIndex: 7 },
         lessons: [
           {
-            title: 'Enlace (Uplinking): Módulos',
+            previousTitle: 'Enlace (Uplinking): Módulos',
+            title: 'Organizar valores y módulos',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Las bases de código masivas deben modularizarse en sectores distintivos. La exportación e importación de interfaces y clases conforma la red de enlace vital que conecta archivos aislados formando una aplicación cohesiva.',
-              instructions: 'Simula la exportación de un módulo poniendo el estado del módulo en línea.',
+              theory: 'Los módulos separan el código en archivos. `export` permite compartir valores entre archivos y `import` permite usarlos desde otro módulo.',
+              instructions: 'Ejecuta el ejemplo y observa el valor de `moduleStatus`.',
               initialCode: 'const moduleStatus = "Online";\nconsole.log(moduleStatus);',
               expectedOutput: 'Online'
             }
           },
           {
-            title: 'Enrutamiento de Emergencia (Failsafe): Encadenamiento Opcional (Optional Chaining)',
+            previousTitle: 'Enrutamiento de Emergencia (Failsafe): Encadenamiento Opcional (Optional Chaining)',
+            title: 'Acceder a propiedades opcionales',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
-              theory: 'El encadenamiento opcional (`?.`) y la coalescencia nula (`??`) son protocolos de enrutamiento a prueba de fallos esenciales. Navegan a través de estructuras profundas de objetos con seguridad y devuelven respuestas de repuesto (fallbacks) en lugar de colapsar cuando los nodos de la red están completamente fuera de línea.',
-              instructions: 'Observa el mecanismo de enrutamiento recaer dinámicamente en su comportamiento de respaldo al encontrar un nodo sin vida.',
+              theory: 'El operador `?.` detiene el acceso y devuelve `undefined` si un valor anterior es `null` o `undefined`. `??` permite elegir un valor alternativo cuando el resultado es nulo.',
+              instructions: 'Ejecuta el ejemplo: como `network.node` no existe, el encadenamiento opcional usa `"Offline"` como alternativa.',
               initialCode: 'const network: any = {};\nconsole.log(network?.node?.ip ?? "Offline");',
               expectedOutput: 'Offline'
             }
           },
           {
-            title: 'Transformación de Datos: Tipos Mapeados (Mapped Types)',
+            previousTitle: 'Transformación de Datos: Tipos Mapeados (Mapped Types)',
+            title: 'Transformar propiedades con un tipo mapeado',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
-              theory: 'Los tipos mapeados otorgan el poder de iterar programáticamente sobre las estructuras de objetos existentes y de forjar esquemas de tipos completamente nuevos sobre la marcha. Esto posibilita la transformación automatizada y masiva de datos sin requerir re-tipado manual.',
-              instructions: 'Emplea el tipo mapeado `ReadOnlyMap` para convertir un objeto `{id: number}` en una configuración de solo lectura `m` con id 1. Muestra en el registro su identificador.',
+              theory: 'Un tipo mapeado recorre las claves de otro tipo para crear uno nuevo. Aquí `ReadOnlyMap<T>` conserva las propiedades de `T` y las marca como solo lectura.',
+              instructions: 'Declara `m` con tipo `ReadOnlyMap<{ id: number }>` y valor `{ id: 1 }`. Después muestra `m.id`.',
               initialCode: 'type ReadOnlyMap<T> = { readonly [P in keyof T]: T[P] };\n// TODO: Declara m de tipo ReadOnlyMap<{id: number}> y asígnale { id: 1 }\n\nconsole.log(m.id);',
               expectedOutput: '1'
             }
           },
           {
-            title: 'Examen Final: El Operador Keyof',
-            type: LessonType.BOSS,
+            previousTitle: 'Examen Final: El Operador Keyof',
+            title: 'Obtener claves con keyof',
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 100,
             content: {
-              theory: 'Tu intenso protocolo de entrenamiento casi ha terminado. Este examen conceptual final pone a prueba tu comprensión de diseño sobre la introspección de tipos avanzados.',
-              instructions: '¿Qué produce exactamente el operador `keyof` cuando se aplica a una interfaz?',
-              initialCode: '// Esperando evaluación final...',
-              quizOptions: [
-                'Instancia una nueva interfaz completamente nueva basada en los valores en tiempo de ejecución.',
-                'Construye un tipo de unión formado por las claves de las propiedades del objeto.',
-                'Elimina de forma recursiva todas las claves de un objeto literal apuntado.',
-                'Itera sobre los elementos de un arreglo rígidamente tipado.'
-              ],
-              correctOptionIndex: 1
+              theory: '`keyof Tipo` crea una unión con los nombres de las propiedades de ese tipo. Se puede usar para restringir una función a claves válidas.',
+              instructions: 'Declara una clave de tipo `keyof Persona`, asígnale `nombre` y muestra esa clave.',
+              initialCode: 'interface Persona { nombre: string; edad: number; }\nlet clave: keyof Persona = "nombre";\nconsole.log(clave);',
+              expectedOutput: 'nombre'
             }
           },
           {
-            title: 'Inicialización del Omni-Sistema',
-            type: LessonType.BOSS,
+            previousTitle: 'Inicialización del Omni-Sistema',
+            title: 'Combinar genéricos y funciones asíncronas',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'Ha llegado el momento de inicializar el Omni-Sistema. Debes entrelazar sin fisuras Genéricos, Interfaces y operaciones Asíncronas dentro de una única y magistral secuencia de arranque tipada.',
-              instructions: 'Redacta una función de inicialización asíncrona genérica `initSystem`, que reciba una configuración de tipo `T` y la retorne de manera asíncrona y segura.',
-              initialCode: '// TODO: Define la función asíncrona genérica initSystem\n\ninitSystem({ status: "Omni-Active" }).then(c => console.log(c.status));',
+              theory: 'Los genéricos permiten que una función asíncrona devuelva el mismo tipo de configuración que recibe, envuelto en una promesa.',
+              instructions: 'Implementa `initSystem<T>` para devolver la configuración recibida. Muestra el estado del objeto resuelto.',
+              initialCode: '// Define la función asíncrona genérica initSystem y devuelve config\n\ninitSystem({ status: "Omni-Active" }).then(c => console.log(c.status));',
               expectedOutput: 'Omni-Active'
             }
           }

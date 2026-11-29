@@ -41,6 +41,9 @@ export class Lesson {
   @Field(() => Int)
   xpReward: number;
 
+  @Field(() => Int)
+  orderIndex: number;
+
   @Field(() => LessonContent, { nullable: true })
   content?: LessonContent;
 

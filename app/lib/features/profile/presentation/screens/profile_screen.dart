@@ -14,6 +14,9 @@ import 'package:graphql_flutter/graphql_flutter.dart';
 import '../../../ide/providers/editor_theme_provider.dart';
 import 'physical_lab_screen.dart';
 import 'premium_screen.dart';
+import 'pet_nursery_screen.dart';
+import '../../../../features/store/presentation/screens/store_screen.dart';
+
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
 
@@ -66,9 +69,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           final progress = (xp - currentLevelXP) / (nextLevelXP - currentLevelXP);
 
           final languageMastery = _calculateLanguageMastery(profile['completedLessons'] as List<dynamic>?, allConcepts);
-          List<dynamic> dynamicPets = _generatePetsFromMastery(languageMastery);
-          if (dynamicPets.isEmpty && profile['pets'] != null) {
-            dynamicPets = profile['pets'] as List<dynamic>;
+          List<dynamic> dynamicPets = List.from(profile['pets'] as List<dynamic>? ?? []);
+          if (dynamicPets.isEmpty) {
+            dynamicPets = _generatePetsFromMastery(languageMastery);
           }
 
           // Aplicar la selección de mascota
@@ -144,12 +147,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(
-                            username,
-                            style: GoogleFonts.inter(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                          Expanded(
+                            child: Text(
+                              username,
+                              style: GoogleFonts.inter(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimary,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -290,6 +296,34 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const PetNurseryScreen(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.pets),
+                      label: Text(
+                        'Entrar al Vivero de Mascotas',
+                        style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.pink.withOpacity(0.2),
+                        foregroundColor: Colors.pinkAccent,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: BorderSide(color: Colors.pinkAccent.withOpacity(0.5)),
+                        ),
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 32),
                 ],
 
@@ -297,6 +331,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 _buildSectionTitle('Temas de Editor'),
                 const SizedBox(height: 16),
                 _buildThemesInventory(context, profile['inventory'] as List<dynamic>?),
+                const SizedBox(height: 32),
+
+                // Títulos
+                _buildSectionTitle('Colección de Títulos'),
+                const SizedBox(height: 16),
+                _buildTitlesInventory(context, profile['titles'] as List<dynamic>?),
                 const SizedBox(height: 32),
 
                 // Dominio de Lenguajes
@@ -368,14 +408,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     final pet = pets.firstWhere((p) => p['isEquipped'] == true, orElse: () => pets.first);
 
-    IconData getPetIcon(String type) {
-      switch (type) {
-        case 'SNAKE': return Icons.gesture;
-        case 'COFFEE_CUP': return Icons.local_cafe;
-        case 'GOPHER': return Icons.adb;
-        case 'CRAB': return Icons.bug_report;
-        default: return Icons.smart_toy;
+    Widget buildPetVisuals(String type, int stage, double size) {
+      if (stage >= 4) {
+        if (type == 'SNAKE') return Image.asset('assets/images/pets/python_ai_leviathan.jpg', width: size, height: size, fit: BoxFit.cover);
+        if (type == 'COFFEE_CUP') return Image.asset('assets/images/pets/java_caffeine_mech.jpg', width: size, height: size, fit: BoxFit.cover);
+        if (type == 'CRAB' || type == 'CPP' || type == 'C') return Image.asset('assets/images/pets/cpp_quantum_rocket.jpg', width: size, height: size, fit: BoxFit.cover);
+        if (type == 'JS' || type == 'JAVASCRIPT') return Image.asset('assets/images/pets/js_dragon.jpg', width: size, height: size, fit: BoxFit.cover);
       }
+      
+      IconData icon;
+      switch (stage) {
+        case 1: icon = Icons.egg; break;
+        case 2: icon = Icons.bug_report; break;
+        case 3: icon = Icons.smart_toy; break;
+        case 4: icon = Icons.rocket_launch; break;
+        default: icon = Icons.adb; break;
+      }
+      return Icon(icon, size: size, color: stage >= 4 ? Colors.amber : AppColors.accent);
     }
 
     return Container(
@@ -389,15 +438,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.background,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.accent, width: 2),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(40),
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.background,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.accent, width: 2),
+                    ),
+                    child: buildPetVisuals(pet['type'] as String? ?? 'BOT', pet['evolutionStage'] as int? ?? 1, 48),
+                  ),
                 ),
-                child: Icon(getPetIcon(pet['type'] as String), size: 48, color: AppColors.accent),
-              ),
               const SizedBox(width: 20),
               Expanded(
                 child: Column(
@@ -406,14 +458,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          pet['name'],
-                          style: GoogleFonts.inter(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                        Expanded(
+                          child: Text(
+                            pet['name'],
+                            style: GoogleFonts.inter(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textPrimary,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
@@ -718,6 +774,142 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           );
         }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildTitlesInventory(BuildContext context, List<dynamic>? titles) {
+    if (titles == null || titles.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.surfaceHighlight),
+        ),
+        child: Center(
+          child: Text('No has desbloqueado ningún título.', style: GoogleFonts.inter(color: Colors.white54)),
+        ),
+      );
+    }
+    
+    final equipped = titles.firstWhere((t) => t['isEquipped'] == true, orElse: () => null);
+    
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.surfaceHighlight),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.background,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(Icons.badge, color: AppColors.primary, size: 32),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Título Equipado:',
+                  style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 12),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  equipped != null ? equipped['title']['name'] : 'Sin Título',
+                  style: GoogleFonts.inter(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+          ElevatedButton(
+            onPressed: () {
+              showModalBottomSheet(
+                context: context,
+                backgroundColor: AppColors.surface,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                ),
+                builder: (ctx) {
+                  return SafeArea(
+                    bottom: true,
+                    child: Container(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('Tus Títulos', style: GoogleFonts.inter(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 20)),
+                          const SizedBox(height: 16),
+                          Flexible(
+                            child: SingleChildScrollView(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: titles.map((t) {
+                                  final titleData = t['title'];
+                                  final isEq = t['isEquipped'] == true;
+                                  return ListTile(
+                                    leading: Icon(Icons.badge, color: isEq ? AppColors.primary : AppColors.textSecondary),
+                                    title: Text(titleData['name'], style: GoogleFonts.inter(color: AppColors.textPrimary, fontWeight: FontWeight.bold)),
+                                    subtitle: Text(titleData['description'], style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 12)),
+                                    trailing: isEq 
+                                      ? const Icon(Icons.check_circle, color: AppColors.primary)
+                                      : TextButton(
+                                          onPressed: () async {
+                                            Navigator.pop(ctx);
+                                            final client = ref.read(graphqlClientProvider);
+                                            final userId = ref.read(authUserIdProvider);
+                                            
+                                            const mutation = '''
+                                              mutation EquipTitle(\$userId: String!, \$titleId: String!) {
+                                                equipTitle(userId: \$userId, titleId: \$titleId)
+                                              }
+                                            ''';
+                                            
+                                            try {
+                                              await client.mutate(
+                                                MutationOptions(
+                                                  document: gql(mutation),
+                                                  variables: {
+                                                    'userId': userId,
+                                                    'titleId': titleData['id'],
+                                                  },
+                                                ),
+                                              );
+                                              ref.invalidate(gamificationProfileProvider(userId));
+                                            } catch (e) {
+                                              debugPrint('Error equipping title: \$e');
+                                            }
+                                          },
+                                          child: Text('Equipar', style: GoogleFonts.inter(color: AppColors.primary)),
+                                        ),
+                                  );
+                                }).toList(),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.background,
+              foregroundColor: AppColors.primary,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            child: const Text('Cambiar'),
+          ),
+        ],
       ),
     );
   }

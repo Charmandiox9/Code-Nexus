@@ -1,7 +1,7 @@
 FROM python:3.11-slim
 
 # Crear usuario no-root para seguridad
-RUN useradd -m -s /bin/bash sandboxuser
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin sandboxuser
 
 WORKDIR /app
 
@@ -9,17 +9,15 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     wget \
+    gcc \
     default-jdk \
     g++ \
     postgresql-client \
     && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
     && apt-get install -y nodejs \
-    && npm install -g typescript tsx \
+    && npm install -g typescript \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
-
-# tsconfig global para tsx (opcional pero recomendado)
-RUN echo '{"compilerOptions":{"module":"commonjs","target":"es2020","esModuleInterop":true,"skipLibCheck":true,"strict":false}}' > /tsconfig.json
 
 # Instalar Rust via rustup (versión estable, evita el rustc desactualizado de apt)
 ENV RUSTUP_HOME=/usr/local/rustup \
@@ -34,8 +32,5 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copiar el worker
 COPY worker.py .
-
-# Cambiar al usuario no-root
-USER sandboxuser
 
 CMD ["python", "worker.py"]

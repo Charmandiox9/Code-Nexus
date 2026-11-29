@@ -10,87 +10,93 @@ export const getPythonSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'python-basics',
-          title: 'La Inicialización',
-          description: 'Establece tu conexión con el mainframe. Aprende la sintaxis fundamental y los protocolos de asignación de variables.',
+          title: 'Fundamentos de Python',
+          description: 'Muestra texto, guarda valores, realiza cálculos y construye mensajes sencillos.',
           orderIndex: 1
         },
         lessons: [
           {
-            title: 'Conectando a la Red',
-            type: LessonType.INTRO,
+          title: 'Tu primer programa',
+          previousTitle: 'Conectando a la Red',
+            type: LessonType.DEMO,
             xpReward: 10,
             content: {
-              theory: 'Bienvenido a la red, Operador. Python es un lenguaje de programación interpretado, de alto nivel y de propósito general. Su filosofía de diseño enfatiza la legibilidad del código. En nuestras operaciones, Python es la herramienta preferida para prototipado rápido e infiltración de sistemas.',
-              instructions: 'Inicializa el sistema imprimiendo la cadena de conexión estándar: System Online',
-              initialCode: '# Usa la función print() para mostrar texto\nprint("System Online")\n',
-              expectedOutput: 'System Online\n'
+              theory: 'Python es un lenguaje de programación conocido por su sintaxis legible. La función `print()` muestra un valor en la salida. En este primer programa veremos una instrucción dentro de un archivo Python.',
+              instructions: 'Ejecuta el código y observa el texto que aparece. La llamada a `print()` muestra el saludo en la salida.',
+              initialCode: 'print("Hola, mundo")\n',
+              expectedOutput: 'Hola, mundo'
             }
           },
           {
-            title: 'Asignación de Variables',
-            type: LessonType.DEMO,
+          title: 'Guardar un valor en una variable',
+          previousTitle: 'Asignación de Variables',
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 15,
             content: {
-              theory: 'La asignación de memoria es crítica. Las variables en Python se crean en el momento en que les asignas un valor por primera vez. Actúan como etiquetas que referencian datos en la memoria del sistema.',
-              instructions: 'Observa cómo se declaran y manipulan las variables. Asigna una ID de sistema a la variable y muéstrala.',
-              initialCode: 'system_id = 1042\nprint(system_id)\n',
-              expectedOutput: '1042\n'
+              theory: 'Una variable es un nombre que permite guardar y volver a usar un valor. En Python se crea al asignarle un valor; no hace falta declarar su tipo por separado.',
+              instructions: 'Asigna el texto `Ada` a `nombre`. Conserva la llamada a `print(nombre)` y comprueba que muestra el nombre guardado.',
+              initialCode: 'nombre = ""  # TODO: Guarda el nombre Ada\nprint(nombre)\n',
+              expectedOutput: 'Ada'
             }
           },
           {
-            title: 'Tipado Dinámico',
+          title: 'Cambiar el valor de una variable',
+          previousTitle: 'Tipado Dinámico',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
-              theory: 'Python está tipado dinámicamente. Esto significa que el tipo de una variable se determina en tiempo de ejecución, permitiendo una manipulación fluida de datos durante operaciones en vivo.',
-              instructions: 'Reasigna la variable `payload` de un entero a una cadena "Bypass" para evadir el comprobador de tipos, y luego imprímela.',
-              initialCode: 'payload = 404\n# Reasigna payload a "Bypass" a continuación\npayload = # TODO: Asigna "Bypass"\n# TODO: Imprime payload\n',
-              expectedOutput: 'Bypass\n'
+              theory: 'Puedes asignar otro valor a una variable usando `=`. Python determina el tipo a partir del valor; por eso una variable puede guardar primero un número y luego texto.',
+              instructions: 'Cambia el valor de `dato` por el texto `Python` en la línea indicada. Ejecuta el programa para ver el nuevo valor.',
+              initialCode: 'dato = 42\n# TODO: Asigna el texto "Python" a dato\nprint(dato)\n',
+              expectedOutput: 'Python'
             }
           },
           {
-            title: 'Operaciones Matemáticas',
+          title: 'Hacer cálculos con números',
+          previousTitle: 'Operaciones Matemáticas',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
-              theory: 'Los operadores aritméticos estándar existen en Python: +, -, *, /. El operador // realiza una división entera, crucial para cálculos de coordenadas basados en enteros.',
-              instructions: 'Calcula el ancho de banda total del sector. Multiplica 128 por 4 e imprime el resultado.',
-              initialCode: '# Realiza el cálculo e imprime el resultado\n# TODO: Imprime el resultado de 128 * 4\n',
-              expectedOutput: '512\n'
+              theory: 'Los operadores `+`, `-`, `*` y `/` permiten sumar, restar, multiplicar y dividir. Puedes guardar el resultado en una variable y usarla después.',
+              instructions: 'Hay 2 sesiones de práctica por día durante 5 días. Completa el cálculo para guardar el total en `total` y mostrar 10.',
+              initialCode: 'sesiones_por_dia = 2\ndias = 5\ntotal = 0  # TODO: multiplica sesiones_por_dia por dias\nprint(total)\n',
+              expectedOutput: '10'
             }
           },
           {
-            title: 'Manipulación de Cadenas',
+          title: 'Crear mensajes con texto y variables',
+          previousTitle: 'Manipulación de Cadenas',
             type: LessonType.EXERCISE_FREE,
             xpReward: 30,
             content: {
-              theory: 'Las cadenas pueden concatenarse usando + o formatearse usando f-strings (f"..."). Los f-strings son más rápidos y legibles al inyectar variables en comandos.',
-              instructions: 'Crea un f-string que interpole la variable `target` en la cadena: "Target acquired: [target]". Imprímela.',
-              initialCode: 'target = "Mainframe"\n# Imprime el f-string\n# TODO: Imprime "Target acquired: {target}"\n',
-              expectedOutput: 'Target acquired: Mainframe\n'
+              theory: 'Una f-string permite insertar el valor de una variable dentro de un texto. Se escribe una `f` antes de las comillas y el nombre de la variable entre llaves.',
+              instructions: 'Completa `mensaje` con una f-string que produzca `Estoy aprendiendo Python`. Muestra el mensaje con `print()`.',
+              initialCode: 'lenguaje = "Python"\nmensaje = ""  # TODO: usa una f-string con lenguaje\nprint(mensaje)\n',
+              expectedOutput: 'Estoy aprendiendo Python'
             }
           },
           {
-            title: 'Evaluación de Precedencia de Operadores',
-            type: LessonType.BOSS,
+          previousTitle: 'Evaluación de Precedencia de Operadores',
+          title: 'Combinar operaciones en una expresión',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 50,
             content: {
-              theory: 'Se requiere un profundo entendimiento del orden de las operaciones para prevenir errores de cálculo catastróficos en el campo. Recuerda PEMDAS.',
-              instructions: 'Identifica el resultado de la siguiente expresión: 2 + 3 * 4 ** 2',
-              initialCode: '',
-              quizOptions: ['80', '50', '26', '144'],
-              correctOptionIndex: 1
+              theory: 'Python evalúa primero las potencias, después multiplicaciones y divisiones, y finalmente sumas y restas. Los paréntesis ayudan a expresar con claridad la intención del cálculo.',
+              instructions: 'Completa `resultado` con la expresión `2 + 3 * 4 ** 2` y muestra el valor calculado.',
+              initialCode: '# Calcula 2 + 3 * 4 ** 2 y guarda el resultado\nresultado = 0\nprint(resultado)\n',
+              expectedOutput: '50\n'
             }
           },
           {
-            title: 'Arregla el Script Roto',
-            type: LessonType.BOSS,
+            previousTitle: 'Arregla el Script Roto',
+            title: 'Reparar un cálculo y un mensaje',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'Un agente aliado dejó atrás un script roto. Necesitamos que lo repares para extraer las coordenadas finales.',
-              instructions: 'Arregla los errores de sintaxis y lógica en el script para que imprima: Agent 007 coordinates: 45',
-              initialCode: 'agent = "007"\ncoords_1 = "20"\ncoords_2 = 25\n# Arregla la siguiente línea para que imprima correctamente\nprint("Agent " + agent + " coordinates: " + coords_1 + coords_2)\n',
-              expectedOutput: 'Agent 007 coordinates: 45\n'
+              theory: 'Un programa combina valores guardados y operaciones para producir una salida. Revisa cada variable y la expresión antes de imprimir.',
+              instructions: 'Corrige el programa para que muestre `Python coordinates: 45`.',
+              initialCode: 'language = "Python"\ncoordinates = 40 + 5\nprint(f"{language} coordinates: {coordinates}")\n',
+              expectedOutput: 'Python coordinates: 45\n'
             }
           }
         ]
@@ -98,87 +104,93 @@ export const getPythonSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'conditional-logic',
-          title: 'Lógica Condicional',
-          description: 'Controla el flujo de ejecución. Implementa protocolos de ramificación para reaccionar a amenazas de seguridad dinámicas.',
+          title: 'Condiciones y decisiones',
+          description: 'Compara valores y elige qué instrucciones ejecutar con `if`, `elif` y `else`.',
           orderIndex: 2
         },
         lessons: [
           {
-            title: 'Álgebra Booleana',
+            previousTitle: 'Álgebra Booleana',
+            title: 'Valores verdadero y falso',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'El núcleo de la toma de decisiones de la máquina es la lógica booleana. En Python, True y False gobiernan la ruta de ejecución. El operador `not` invierte el estado.',
-              instructions: 'Imprime un estado True para confirmar tu entendimiento del protocolo.',
+              theory: 'Las expresiones booleanas tienen uno de dos valores: `True` o `False`. Comparaciones como `5 > 3` también producen un valor booleano.',
+              instructions: 'Ejecuta el ejemplo y observa el resultado de comparar dos números.',
               initialCode: '# Imprime True\nprint(True)\n',
               expectedOutput: 'True\n'
             }
           },
           {
-            title: 'Rutas de Ramificación',
+            previousTitle: 'Rutas de Ramificación',
+            title: 'Ejecutar un bloque con if',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
-              theory: 'La declaración `if` evalúa una condición. Si es verdadera, se ejecuta el bloque de código indentado. La indentación en Python es sintáctica, no solo estilística.',
-              instructions: 'Observa el bloque de ejecución.',
+              theory: '`if` ejecuta su bloque indentado cuando la condición es verdadera. La indentación forma parte de la sintaxis de Python.',
+              instructions: 'Ejecuta el programa y localiza la condición que permite mostrar el mensaje.',
               initialCode: 'access_level = 5\nif access_level > 3:\n    print("Access Granted")\n',
               expectedOutput: 'Access Granted\n'
             }
           },
           {
-            title: 'Manejo de Rechazo',
+            previousTitle: 'Manejo de Rechazo',
+            title: 'Elegir una alternativa con else',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
-              theory: 'Cuando las condiciones fallan, necesitamos mecanismos de respaldo. El bloque `else` captura todo lo que el bloque `if` omite.',
+              theory: 'El bloque `else` contiene la alternativa que se ejecuta cuando la condición de `if` es falsa.',
               instructions: 'Completa el bloque else para que imprima "Access Denied".',
               initialCode: 'clearance = 2\nif clearance >= 4:\n    print("Access Granted")\n# TODO: Añade un bloque else que imprima "Access Denied"\n',
               expectedOutput: 'Access Denied\n'
             }
           },
           {
-            title: 'Múltiples Contingencias',
+            previousTitle: 'Múltiples Contingencias',
+            title: 'Comprobar otra condición con elif',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
-              theory: 'La palabra clave `elif` permite realizar múltiples comprobaciones secuenciales. Significa "else if" y deja de comprobar una vez que encuentra una condición verdadera.',
+              theory: '`elif` añade otra condición después de `if`. Python ejecuta solamente el primer bloque cuya condición sea verdadera.',
               instructions: 'Escribe un bloque elif que imprima "Warning" si threat_level es exactamente 3.',
               initialCode: 'threat_level = 3\nif threat_level > 4:\n    print("Evacuate")\n# TODO: Añade un bloque elif para threat_level == 3 que imprima "Warning"\nelse:\n    print("Safe")\n',
               expectedOutput: 'Warning\n'
             }
           },
           {
-            title: 'Bomba Lógica Anidada',
+            previousTitle: 'Bomba Lógica Anidada',
+            title: 'Combinar condiciones',
             type: LessonType.EXERCISE_FREE,
             xpReward: 30,
             content: {
-              theory: 'Los bloques lógicos pueden anidarse indefinidamente. Sin embargo, un anidamiento excesivo hace que el código sea difícil de depurar durante escenarios de fuego real.',
-              instructions: 'Dentro de la declaración if existente, añade otra declaración if que compruebe si user == "admin". Si es así, imprime "Root Access".',
-              initialCode: 'system_active = True\nuser = "admin"\nif system_active:\n    # TODO: Añade un if anidado que compruebe si user es "admin" e imprima "Root Access"\n    pass\n',
-              expectedOutput: 'Root Access\n'
+              theory: 'Los operadores `and` y `or` combinan condiciones. Usa paréntesis cuando ayuden a expresar claramente cómo se agrupa una decisión.',
+              instructions: 'Completa la condición para mostrar `Acceso disponible` solo cuando el usuario esté activo y tenga al menos 18 años.',
+              initialCode: 'activo = True\nedad = 20\nif activo and edad >= 18:\n    print("Acceso disponible")\n',
+              expectedOutput: 'Acceso disponible\n'
             }
           },
           {
-            title: 'Cuestionario de Puertas Lógicas',
-            type: LessonType.BOSS,
+            previousTitle: 'Cuestionario de Puertas Lógicas',
+            title: 'Practicar operadores booleanos',
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 50,
             content: {
-              theory: 'Comprender declaraciones lógicas complejas usando `and` / `or` es esencial para analizar las reglas de seguridad.',
-              instructions: '¿Cuál es la salida de `True and not False or False`?',
-              initialCode: '',
-              quizOptions: ['True', 'False', 'None', 'SyntaxError'],
-              correctOptionIndex: 0
+              theory: '`not` invierte un valor booleano. Puedes combinarlo con `and` y `or` para crear condiciones más expresivas.',
+              instructions: 'Completa la expresión para que `permitido` sea verdadero y el programa imprima `True`.',
+              initialCode: 'permitido = True and not False or False\nprint(permitido)\n',
+              expectedOutput: 'True\n'
             }
           },
           {
-            title: 'Puerta de Autorización de Seguridad',
-            type: LessonType.BOSS,
+            previousTitle: 'Puerta de Autorización de Seguridad',
+            title: 'Decidir con dos condiciones',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'Necesitamos un script para validar las conexiones entrantes basándonos en credenciales específicas.',
-              instructions: 'Escribe la lógica que imprima "Welcome" si role es "admin" Y key es "0x99". De lo contrario, imprime "Intruder".',
-              initialCode: 'role = "admin"\nkey = "0x99"\n# TODO: Escribe una condición if/else para verificar si role es "admin" y key es "0x99"\n# Si es correcto, imprime "Welcome". Si no, imprime "Intruder"\n',
-              expectedOutput: 'Welcome\n'
+              theory: 'Una condición con `and` requiere que ambas comparaciones sean verdaderas. `else` permite cubrir el resto de los casos.',
+              instructions: 'Completa el `if/else` para mostrar `Bienvenido` cuando el rol sea `admin` y la clave `0x99`; en otro caso muestra `Revisar datos`.',
+              initialCode: 'rol = "admin"\nclave = "0x99"\n# Completa la condición y ambos mensajes\n',
+              expectedOutput: 'Bienvenido\n'
             }
           }
         ]
@@ -186,87 +198,93 @@ export const getPythonSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'iteration-protocols',
-          title: 'Protocolos de Iteración',
-          description: 'Automatiza tareas repetitivas. Explota las estructuras de bucles para aplicar fuerza bruta a las medidas de seguridad.',
+          title: 'Bucles e iteración',
+          description: 'Repite instrucciones con `for` y `while`, y controla cada iteración con `break` y `continue`.',
           orderIndex: 3
         },
         lessons: [
           {
-            title: 'Estructuras de Repetición',
+            previousTitle: 'Estructuras de Repetición',
+            title: 'Repetir instrucciones con for',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Los bucles permiten que el código se ejecute repetidamente basándose en una condición o en una colección iterable. Son el motor de la automatización.',
-              instructions: 'Observa una estructura de bucle simple.',
+              theory: 'Un bucle `for` ejecuta su bloque una vez por cada elemento de una secuencia. `range(3)` produce los números 0, 1 y 2.',
+              instructions: 'Ejecuta el ejemplo y sigue los valores que toma `i` en cada repetición.',
               initialCode: 'for i in range(3):\n    print(i)\n',
               expectedOutput: '0\n1\n2\n'
             }
           },
           {
-            title: 'Bucles While',
+            previousTitle: 'Bucles While',
+            title: 'Repetir mientras se cumpla una condición',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
-              theory: 'El bucle `while` se ejecuta continuamente mientras su condición siga siendo True. Ten cuidado con los bucles infinitos; colapsarán el sistema.',
-              instructions: 'Ejecuta el script para ver cómo el contador disminuye.',
+              theory: '`while` repite un bloque mientras su condición sea verdadera. Actualiza dentro del bloque los valores que afectan la condición para que el bucle termine.',
+              instructions: 'Ejecuta la cuenta regresiva y localiza cómo cambia `countdown` hasta que la condición se vuelve falsa.',
               initialCode: 'countdown = 3\nwhile countdown > 0:\n    print(countdown)\n    countdown -= 1\n',
               expectedOutput: '3\n2\n1\n'
             }
           },
           {
-            title: 'Bucles For y Rangos',
+            previousTitle: 'Bucles For y Rangos',
+            title: 'Definir un rango de valores',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
-              theory: 'El bucle `for` en Python itera sobre los elementos de cualquier secuencia. La función `range(n)` genera números desde 0 hasta n-1.',
+              theory: '`range(inicio, fin)` incluye el valor inicial y se detiene antes del final. Por eso `range(0, 5)` recorre del 0 al 4.',
               instructions: 'Modifica el rango para que imprima los números del 0 al 4.',
               initialCode: '# TODO: Modifica el rango para imprimir del 0 al 4\nfor x in range(0):\n    print(x)\n',
               expectedOutput: '0\n1\n2\n3\n4\n'
             }
           },
           {
-            title: 'Control de Bucle: Break',
+            previousTitle: 'Control de Bucle: Break',
+            title: 'Salir de un bucle con break',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
-              theory: 'La declaración `break` termina el bucle actual por completo. Útil cuando encuentras lo que buscas y quieres salir antes de tiempo.',
+              theory: '`break` termina inmediatamente el bucle más cercano. Las instrucciones posteriores dentro de ese bloque ya no se ejecutan en esa iteración.',
               instructions: 'Usa una declaración break para detener el bucle cuando i == 2.',
               initialCode: 'for i in range(5):\n    # TODO: Añade una condición que haga un break si i == 2\n    print(i)\n',
               expectedOutput: '0\n1\n'
             }
           },
           {
-            title: 'Control de Bucle: Continue',
+            previousTitle: 'Control de Bucle: Continue',
+            title: 'Saltar una iteración con continue',
             type: LessonType.EXERCISE_FREE,
             xpReward: 30,
             content: {
-              theory: 'La declaración `continue` salta el resto de la iteración actual y pasa a la siguiente iteración del bucle.',
+              theory: '`continue` omite el resto del bloque en la iteración actual y pasa a la siguiente repetición.',
               instructions: 'Usa continue para omitir la impresión del número 2.',
               initialCode: 'for i in range(4):\n    # TODO: Añade una condición que haga continue si i == 2\n    print(i)\n',
               expectedOutput: '0\n1\n3\n'
             }
           },
           {
-            title: 'Análisis del Ciclo de Ejecución',
-            type: LessonType.BOSS,
+            previousTitle: 'Análisis del Ciclo de Ejecución',
+            title: 'Contar las repeticiones de un rango',
+            type: LessonType.EXERCISE_GUIDED,
             xpReward: 50,
             content: {
-              theory: 'Analiza el comportamiento de los procesos iterativos sin ejecutarlos.',
-              instructions: '¿Cuántas veces se imprimirá "ping"? `for i in range(2, 5): print("ping")`',
-              initialCode: '',
-              quizOptions: ['2', '3', '4', '5'],
-              correctOptionIndex: 1
+              theory: 'El límite final de `range` no se incluye. Para conocer el número de iteraciones, cuenta los valores que genera el rango.',
+              instructions: 'Completa el rango para imprimir `ping` tres veces, recorriendo los valores 2, 3 y 4.',
+              initialCode: 'for i in range(0, 0):\n    print("ping")\n',
+              expectedOutput: 'ping\nping\nping\n'
             }
           },
           {
-            title: 'Secuencia de Desencriptación',
-            type: LessonType.BOSS,
+            previousTitle: 'Secuencia de Desencriptación',
+            title: 'Reemplazar un valor durante el recorrido',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'Hemos interceptado un flujo de datos. Itera a través de los números del 1 al 5 para encontrar anomalías.',
-              instructions: 'Imprime los números del 1 al 5 usando un bucle. Si el número es 3, imprime "Anomaly" en lugar del número.',
-              initialCode: '# TODO: Itera a través de los números del 1 al 5. Si es 3, imprime "Anomaly", si no, imprime el número.\n',
-              expectedOutput: '1\n2\nAnomaly\n4\n5\n'
+              theory: 'Puedes combinar un bucle con `if/else` para elegir qué mostrar en cada iteración.',
+              instructions: 'Recorre los números del 1 al 5. Muestra `Especial` cuando el número sea 3 y muestra el número en los demás casos.',
+              initialCode: '# Recorre del 1 al 5 y decide qué imprimir\n',
+              expectedOutput: '1\n2\nEspecial\n4\n5\n'
             }
           }
         ]
@@ -274,75 +292,86 @@ export const getPythonSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'subroutines',
-          title: 'Subrutinas',
-          description: 'Empaqueta tu lógica en funciones reutilizables. La modularidad es la clave para las operaciones cibernéticas escalables.',
+          title: 'Funciones',
+          description: 'Organiza código reutilizable con funciones, parámetros, valores de retorno y alcance local.',
           orderIndex: 4
         },
         lessons: [
           {
-            title: 'Código Modular',
+            previousTitle: 'Código Modular',
+            title: 'Agrupar instrucciones en una función',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Las funciones, declaradas con `def`, te permiten encapsular un bloque de código y reutilizarlo. Esto aísla la lógica operativa.',
-              instructions: 'Llama a la función definida para activar la subrutina.',
-              initialCode: 'def activate():\n    print("Subroutine Active")\n\nactivate()\n',
-              expectedOutput: 'Subroutine Active\n'
+              theory: 'Una función se define con `def` y su cuerpo indentado. Definirla no ejecuta el cuerpo: hay que llamarla por su nombre.',
+              instructions: 'Ejecuta el ejemplo e identifica la definición de `activate` y la llamada que hace que aparezca el mensaje.',
+              initialCode: 'def saludar():\n    print("Hola")\n\nsaludar()\n',
+              expectedOutput: 'Hola\n'
             }
           },
           {
-            title: 'Definiendo Funciones',
+            previousTitle: 'Definiendo Funciones',
+            title: 'Definir y llamar funciones',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
-              theory: 'Una función consta de una firma y un cuerpo. El cuerpo debe estar indentado. La ejecución solo ocurre cuando se llama explícitamente.',
-              instructions: 'Observa el flujo de ejecución de la función.',
-              initialCode: 'def ping():\n    print("Pong")\n\nping()\n',
-              expectedOutput: 'Pong\n'
+              theory: 'Una función puede tener un nombre descriptivo y ejecutar varias instrucciones. La llamada puede aparecer antes o después de otras instrucciones del programa.',
+              instructions: 'Ejecuta la función `mostrar_estado` y observa el orden de las instrucciones.',
+              initialCode: 'def mostrar_estado():\n    print("Programa iniciado")\n    print("Listo")\n\nmostrar_estado()\n',
+              expectedOutput: 'Programa iniciado\nListo\n'
             }
           },
           {
-            title: 'Parámetros y Argumentos',
+            previousTitle: 'Parámetros y Argumentos',
+            title: 'Recibir datos con parámetros',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
-              theory: 'Las funciones pueden aceptar parámetros de entrada, permitiéndoles procesar cargas de datos dinámicas.',
-              instructions: 'Define la función greet para que acepte un parámetro `name` e imprima `Hello <name>`.',
-              initialCode: 'def greet(name):\n    # TODO: Imprime "Hello " seguido del nombre\n    pass\n\ngreet("Agent")\n',
-              expectedOutput: 'Hello Agent\n'
+              theory: 'Los parámetros son nombres que reciben valores al llamar una función. Dentro de ella se usan como variables locales.',
+              instructions: 'Completa `saludar` para que reciba un nombre y muestre `Hola, Ada` al ejecutar la llamada incluida.',
+              initialCode: 'def saludar(nombre):\n    # Muestra un saludo usando nombre\n    pass\n\nsaludar("Ada")\n',
+              expectedOutput: 'Hola, Ada\n'
             }
           },
           {
-            title: 'Devolver Datos',
+            previousTitle: 'Devolver Datos',
+            title: 'Devolver un resultado',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
-              theory: 'La declaración `return` termina una función y envía los datos de vuelta a quien la llamó.',
-              instructions: 'Arregla la función multiply para que devuelva el producto de a y b.',
-              initialCode: 'def multiply(a, b):\n    # TODO: Devuelve el producto de a y b\n    pass\n\nresult = multiply(4, 5)\nprint(f"Result: {result}")\n',
-              expectedOutput: 'Result: 20\n'
+              theory: '`return` entrega un valor al lugar donde se llamó la función. Ese valor se puede guardar en una variable y usar después.',
+              instructions: 'Completa `multiplicar` para que devuelva el producto de sus parámetros. La llamada debe mostrar `20`.',
+              initialCode: 'def multiplicar(a, b):\n    # Devuelve el producto de a y b\n    pass\n\nresultado = multiplicar(4, 5)\nprint(resultado)\n',
+              expectedOutput: '20\n'
             }
           },
           {
-            title: 'Alcance de Variables',
+            previousTitle: 'Alcance de Variables',
+            title: 'Usar variables locales y globales',
             type: LessonType.EXERCISE_FREE,
             xpReward: 30,
             content: {
-              theory: 'Las variables creadas dentro de una función son locales a esa función. No se puede acceder a ellas desde el alcance global.',
-              instructions: 'Demuestra el alcance de las variables imprimiendo la variable global `secret` dentro de la función.',
-              initialCode: 'secret = "GlobalKey"\ndef check_scope():\n    # TODO: Imprime la variable global \'secret\'\n    pass\n\ncheck_scope()\n',
-              expectedOutput: 'GlobalKey\n'
+              theory: 'Una variable creada como parámetro o dentro del cuerpo de una función es local a esa función. Las variables definidas fuera pueden leerse desde su interior.',
+              instructions: 'Completa la función para mostrar la variable `idioma` que está definida fuera de ella.',
+              initialCode: 'idioma = "Python"\ndef mostrar_idioma():\n    # Imprime idioma\n    pass\n\nmostrar_idioma()\n',
+              expectedOutput: 'Python\n'
             }
           },
           {
-            title: 'Módulo de Procesamiento de Datos',
-            type: LessonType.BOSS,
+            previousTitle: 'Módulo de Procesamiento de Datos',
+            title: 'Combinar parámetros y retorno',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'Tu prueba final sobre subrutinas. Procesa los datos de transmisión entrantes con precisión.',
-              instructions: 'Escribe una función process_data(n) que devuelva el valor absoluto de (n * 10 - 5). Llámarla con -5 e imprime el resultado.',
-              initialCode: '# TODO: Escribe la función process_data(n)\n# TODO: Llama a la función con -5 e imprímelo\n',
-              expectedOutput: '55\n'
+              theory: 'Una función puede combinar parámetros, cálculos y un valor de retorno. `abs()` devuelve el valor absoluto de un número.',
+              instructions: 'Implementa `calcular(n)` para devolver `abs(n * 10 - 5)`. Llámala con `-5` y muestra el resultado.',
+              initialCode: 'def calcular(n):\n    # Devuelve el valor absoluto de n * 10 - 5\n    pass\n',
+              expectedOutput: '55\n',
+              hiddenValidation: {
+                sampleHarness: '\nprint(calcular(-5))\n',
+                hiddenHarness: '\nfor n in (0, 2, -2):\n    print(calcular(n))\n',
+                hiddenExpectedOutput: '5\n15\n25\n'
+              }
             }
           }
         ]
@@ -350,86 +379,93 @@ export const getPythonSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'data-structures',
-          title: 'Estructuras de Datos',
-          description: 'Organiza y manipula cargas de datos complejas. Domina las listas y diccionarios para manejar información masiva.',
+          title: 'Colecciones de datos',
+          description: 'Agrupa elementos en listas, tuplas y conjuntos, y representa datos relacionados con diccionarios.',
           orderIndex: 5
         },
         lessons: [
           {
-            title: 'Matrices de Memoria (Listas)',
+            previousTitle: 'Matrices de Memoria (Listas)',
+            title: 'Leer elementos de una lista',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'Las listas son colecciones ordenadas y mutables de elementos. Pueden contener tipos de datos mixtos y son fundamentales para almacenar secuencias.',
-              instructions: 'Imprime el primer elemento de la lista usando su índice [0].',
-              initialCode: 'nodes = ["alpha", "beta", "gamma"]\nprint(nodes[0])\n',
-              expectedOutput: 'alpha\n'
+              theory: 'Una lista mantiene sus elementos en orden. Los índices empiezan en cero: el primero está en `lista[0]` y el segundo en `lista[1]`.',
+              instructions: 'Muestra el segundo elemento de `frutas` usando su índice.',
+              initialCode: 'frutas = ["manzana", "pera", "uva"]\nprint(frutas[1])\n',
+              expectedOutput: 'pera\n'
             }
           },
           {
-            title: 'Operaciones con Listas',
+            previousTitle: 'Operaciones con Listas',
+            title: 'Añadir elementos a una lista',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
-              theory: 'Las listas soportan varios métodos. `.append()` añade al final, `.pop()` elimina del final.',
-              instructions: 'Observa la mutación de la lista.',
-              initialCode: 'stack = [1, 2]\nstack.append(3)\nprint(stack)\n',
-              expectedOutput: '[1, 2, 3]\n'
+              theory: 'Las listas son mutables. El método `.append(valor)` añade un elemento al final de la lista existente.',
+              instructions: 'Añade `"uva"` al final de `frutas` y muestra la lista completa.',
+              initialCode: 'frutas = ["manzana", "pera"]\nfrutas.append("uva")\nprint(frutas)\n',
+              expectedOutput: "['manzana', 'pera', 'uva']\n"
             }
           },
           {
-            title: 'Comprensión de Listas',
+            previousTitle: 'Comprensión de Listas',
+            title: 'Crear una lista con una comprensión',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
-              theory: 'Las comprensiones de listas proporcionan una forma concisa de crear listas. Se ejecutan más rápido que los bucles estándar.',
-              instructions: 'Usa una comprensión para crear una lista de cuadrados para los números 1, 2, 3.',
+              theory: 'Una comprensión recorre una secuencia y construye una nueva lista a partir de cada elemento. Su forma básica es `[expresión for elemento in secuencia]`.',
+              instructions: 'Usa una comprensión para crear `cuadrados` con el cuadrado de los números 1, 2 y 3.',
               initialCode: '# TODO: Usa una comprensión de lista para crear los cuadrados de 1, 2, 3\nsquares = []\nprint(squares)\n',
               expectedOutput: '[1, 4, 9]\n'
             }
           },
           {
-            title: 'Almacenes Clave-Valor (Diccionarios)',
+            previousTitle: 'Almacenes Clave-Valor (Diccionarios)',
+            title: 'Guardar datos relacionados en un diccionario',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
-              theory: 'Los diccionarios son colecciones desordenadas y mutables de pares clave-valor que proporcionan tiempos de búsqueda O(1).',
-              instructions: 'Añade una nueva clave "status" con el valor "online" al diccionario, y luego imprime el valor.',
-              initialCode: 'config = {"ip": "192.168.1.1"}\n# TODO: Añade la clave "status" con el valor "online" a config\n# TODO: Imprime el valor de "status"\n',
-              expectedOutput: 'online\n'
+              theory: 'Un diccionario asocia claves con valores. Se consulta una entrada usando su clave entre corchetes y se puede añadir o cambiar con una asignación.',
+              instructions: 'Agrega la clave `"estado"` con el valor `"activo"` y muestra ese valor.',
+              initialCode: 'configuracion = {"idioma": "es"}\n# Agrega la clave estado\n# Muestra el valor de estado\n',
+              expectedOutput: 'activo\n'
             }
           },
           {
-            title: 'Tuplas y Conjuntos',
+            previousTitle: 'Tuplas y Conjuntos',
+            title: 'Comparar tuplas y conjuntos',
             type: LessonType.EXERCISE_FREE,
             xpReward: 30,
             content: {
-              theory: 'Las tuplas son listas inmutables. Los conjuntos (sets) son colecciones de elementos únicos, perfectos para intersecciones.',
-              instructions: 'Crea un conjunto (set) con los elementos 1, 2, 2, 3 y imprímelo para ver cómo se eliminan los duplicados.',
-              initialCode: '# TODO: Crea un conjunto con los elementos 1, 2, 2, 3\nmy_set = None\nprint(sorted(list(my_set)))\n',
+              theory: 'Una tupla conserva una secuencia que no se modifica. Un conjunto (`set`) guarda valores únicos y elimina duplicados al crearse.',
+              instructions: 'Crea un conjunto con los valores 1, 2, 2 y 3. Muestra sus valores ordenados para verificar que el duplicado desapareció.',
+              initialCode: '# Crea el conjunto a partir de los valores 1, 2, 2 y 3\nvalores = None\nprint(sorted(valores))\n',
               expectedOutput: '[1, 2, 3]\n'
             }
           },
           {
-            title: 'El Archivo de Configuración',
-            type: LessonType.BOSS,
+            previousTitle: 'El Archivo de Configuración',
+            title: 'Leer un diccionario anidado',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'Extrae datos específicos de una carga útil de diccionario anidado.',
-              instructions: 'Imprime el valor de la clave "port" anidada dentro del diccionario "server".',
-              initialCode: 'payload = {"server": {"ip": "10.0.0.1", "port": 8080}}\n# TODO: Imprime el valor de "port"\n',
+              theory: 'Un diccionario puede contener otro diccionario como valor. Para acceder al dato interior, encadena las claves entre corchetes.',
+              instructions: 'Muestra el puerto guardado dentro de `servidor`.',
+              initialCode: 'configuracion = {"servidor": {"host": "localhost", "puerto": 8080}}\n# Muestra el puerto\n',
               expectedOutput: '8080\n'
             }
           },
           {
-            title: 'Ordenando la Evidencia',
-            type: LessonType.BOSS,
+            previousTitle: 'Ordenando la Evidencia',
+            title: 'Filtrar y ordenar una colección',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 100,
             content: {
-              theory: 'Procesa una lista de cadenas, filtrando y ordenando datos.',
-              instructions: 'Imprime una nueva lista que contenga solo las palabras que comienzan con "c", ordenadas alfabéticamente.',
-              initialCode: 'words = ["cat", "dog", "car", "apple", "cable"]\n# TODO: Crea una lista c_words con las palabras que empiezan por "c", ordenadas alfabéticamente\n',
-              expectedOutput: "['cable', 'car', 'cat']\n"
+              theory: 'Puedes combinar una comprensión con `sorted()` para seleccionar elementos y obtener una nueva lista en orden alfabético.',
+              instructions: 'Crea `palabras_con_c` con las palabras que empiezan por `c`, en orden alfabético, y muestra la lista.',
+              initialCode: 'palabras = ["casa", "perro", "cable", "avion", "carro"]\n# Filtra las palabras que comienzan por c y ordénalas\nprint(palabras_con_c)\n',
+              expectedOutput: "['cable', 'carro', 'casa']\n"
             }
           }
         ]
@@ -437,75 +473,81 @@ export const getPythonSeed: SeederFunction = async (prisma) => {
       {
         concept: {
           slug: 'oop-paradigms',
-          title: 'Paradigmas Orientados a Objetos',
-          description: 'Modela entidades del mundo real. Usa clases para estructurar el estado y el comportamiento complejo de las aplicaciones.',
+          title: 'Clases y objetos',
+          description: 'Modela datos y comportamientos relacionados con clases, instancias, métodos y herencia.',
           orderIndex: 6
         },
         lessons: [
           {
-            title: 'El Paradigma de Objetos',
+            previousTitle: 'El Paradigma de Objetos',
+            title: 'Representar un objeto con una clase',
             type: LessonType.INTRO,
             xpReward: 10,
             content: {
-              theory: 'La Programación Orientada a Objetos (POO) agrupa datos y funciones en planos lógicos llamados Clases.',
-              instructions: 'Imprime el tipo de un objeto instanciado.',
-              initialCode: 'class Agent:\n    pass\n\nx = Agent()\nprint(type(x).__name__)\n',
-              expectedOutput: 'Agent\n'
+              theory: 'Una clase define una estructura para crear objetos. La palabra `class` inicia la definición y luego se crea una instancia llamando a la clase.',
+              instructions: 'Crea una instancia de `Libro` y muestra el nombre de su clase.',
+              initialCode: 'class Libro:\n    pass\n\nejemplar = Libro()\nprint(type(ejemplar).__name__)\n',
+              expectedOutput: 'Libro\n'
             }
           },
           {
-            title: 'Clases e Instancias',
+            previousTitle: 'Clases e Instancias',
+            title: 'Inicializar atributos de una instancia',
             type: LessonType.DEMO,
             xpReward: 15,
             content: {
-              theory: 'El método `__init__` es el constructor. Se ejecuta cuando se crea una nueva instancia. `self` se refiere a la instancia específica.',
-              instructions: 'Observa cómo los atributos se vinculan a una instancia.',
-              initialCode: 'class Node:\n    def __init__(self, id):\n        self.id = id\n\nn = Node("A1")\nprint(n.id)\n',
-              expectedOutput: 'A1\n'
+              theory: '`__init__` se ejecuta al crear una instancia. El parámetro `self` representa ese objeto y permite guardar atributos propios.',
+              instructions: 'Ejecuta el ejemplo y localiza dónde se guarda y luego se lee el título del libro.',
+              initialCode: 'class Libro:\n    def __init__(self, titulo):\n        self.titulo = titulo\n\nlibro = Libro("Python básico")\nprint(libro.titulo)\n',
+              expectedOutput: 'Python básico\n'
             }
           },
           {
-            title: 'Métodos de Instancia',
+            previousTitle: 'Métodos de Instancia',
+            title: 'Definir métodos de instancia',
             type: LessonType.EXERCISE_GUIDED,
             xpReward: 20,
             content: {
-              theory: 'Los métodos son funciones definidas dentro de una clase. Deben aceptar `self` como su primer parámetro.',
-              instructions: 'Añade un método `ping()` a la clase Server que imprima "Pong from Main".',
-              initialCode: 'class Server:\n    def __init__(self, name):\n        self.name = name\n    # TODO: Añade un método ping() que imprima "Pong from {self.name}"\n\ns = Server("Main")\ns.ping()\n',
-              expectedOutput: 'Pong from Main\n'
+              theory: 'Un método es una función definida dentro de una clase. Su primer parámetro suele ser `self`, que permite leer los atributos de la instancia.',
+              instructions: 'Agrega `presentar()` a `Persona` para que muestre `Hola, soy Luz` usando el nombre guardado en la instancia.',
+              initialCode: 'class Persona:\n    def __init__(self, nombre):\n        self.nombre = nombre\n    # Agrega el método presentar\n\npersona = Persona("Luz")\npersona.presentar()\n',
+              expectedOutput: 'Hola, soy Luz\n'
             }
           },
           {
-            title: 'Herencia',
+            previousTitle: 'Herencia',
+            title: 'Reutilizar comportamiento con herencia',
             type: LessonType.EXERCISE_FREE,
             xpReward: 25,
             content: {
-              theory: 'La herencia permite que una nueva clase (Hija) herede atributos y métodos de una clase existente (Padre).',
-              instructions: 'Crea una clase Admin que herede de User y sobrescriba el __init__ para imprimir "Admin Online".',
-              initialCode: 'class User:\n    def __init__(self):\n        print("User Online")\n\n# TODO: Crea la clase Admin que herede de User y cuyo __init__ imprima "Admin Online"\n\nAdmin()\n',
-              expectedOutput: 'Admin Online\n'
+              theory: 'La herencia permite que una clase hija reciba métodos y atributos de una clase base. Se indica entre paréntesis al definir la clase hija.',
+              instructions: 'Crea `Estudiante` como subclase de `Persona` y hereda su método `presentar()`. La instancia debe mostrar `Hola, soy Sol`.',
+              initialCode: 'class Persona:\n    def __init__(self, nombre):\n        self.nombre = nombre\n    def presentar(self):\n        print(f"Hola, soy {self.nombre}")\n\n# Define Estudiante como subclase\nestudiante = Estudiante("Sol")\nestudiante.presentar()\n',
+              expectedOutput: 'Hola, soy Sol\n'
             }
           },
           {
-            title: 'Polimorfismo',
+            previousTitle: 'Polimorfismo',
+            title: 'Cambiar el comportamiento de un método',
             type: LessonType.EXERCISE_FREE,
             xpReward: 30,
             content: {
-              theory: 'El polimorfismo permite a las subclases definir sus propios comportamientos únicos para los métodos compartidos con la clase padre.',
-              instructions: 'Sobrescribe el método `execute()` en la clase StealthMode para imprimir "Silent Execution".',
-              initialCode: 'class Mode:\n    def execute(self):\n        print("Standard Execution")\n# TODO: Crea la clase StealthMode que herede de Mode y sobrescriba execute() para imprimir "Silent Execution"\n\nStealthMode().execute()\n',
-              expectedOutput: 'Silent Execution\n'
+              theory: 'Una subclase puede sobrescribir un método de la clase base para ofrecer una implementación distinta con el mismo nombre.',
+              instructions: 'Completa `Gato.hablar()` para reemplazar el método heredado y mostrar `Miau`.',
+              initialCode: 'class Animal:\n    def hablar(self):\n        print("Sonido")\n\nclass Gato(Animal):\n    # Sobrescribe hablar\n    pass\n\nGato().hablar()\n',
+              expectedOutput: 'Miau\n'
             }
           },
           {
-            title: 'Construye el Núcleo de IA',
-            type: LessonType.BOSS,
+            previousTitle: 'Construye el Núcleo de IA',
+            title: 'Diseñar una clase con estado y comportamiento',
+            type: LessonType.EXERCISE_FREE,
             xpReward: 150,
             content: {
-              theory: 'Combina tu conocimiento de clases, herencia y atributos para construir una representación funcional de un Núcleo de IA.',
-              instructions: 'Crea una clase AI con un __init__ que tome un name. Añade un método status() que imprima "[name] is operational". Instancia AI("HAL") y llama a status().',
-              initialCode: '# TODO: Crea la clase AI con un __init__ que tome un nombre.\n# TODO: Añade el método status() que imprima "{nombre} is operational".\n# TODO: Instancia la clase con el nombre "HAL" y llama a status().\n',
-              expectedOutput: 'HAL is operational\n'
+              theory: 'Una clase puede combinar atributos que describen su estado y métodos que usan ese estado para realizar acciones.',
+              instructions: 'Completa `Temporizador`: guarda los minutos en `__init__` y define `mostrar()` para imprimir `Quedan 25 minutos`.',
+              initialCode: 'class Temporizador:\n    def __init__(self, minutos):\n        # Guarda minutos en la instancia\n        pass\n    def mostrar(self):\n        # Muestra el tiempo restante\n        pass\n\nTemporizador(25).mostrar()\n',
+              expectedOutput: 'Quedan 25 minutos\n'
             }
           }
         ]

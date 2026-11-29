@@ -1,0 +1,2 @@
+import { redirect } from "next/navigation";
+export default async function LegacyCourse({ params }: { params: Promise<{ language: string }> }) { const { language } = await params; redirect(`/es/aprender/${language}`); }

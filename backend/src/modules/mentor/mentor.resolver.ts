@@ -1,5 +1,7 @@
 import { Resolver, Query, Args } from '@nestjs/graphql';
+import { UseGuards } from '@nestjs/common';
 import { MentorService } from './mentor.service';
+import { JwtAuthGuard } from '../iam/jwt-auth.guard';
 
 @Resolver()
 export class MentorResolver {
@@ -14,6 +16,7 @@ export class MentorResolver {
   }
 
   @Query(() => String, { name: 'getProMentorAnalysis' })
+  @UseGuards(JwtAuthGuard)
   async getProMentorAnalysis(
     @Args('userId') userId: string,
     @Args('code') code: string,

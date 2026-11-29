@@ -1,8 +1,11 @@
 import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
+import { UseGuards } from '@nestjs/common';
 import { SocialService } from './social.service';
 import GraphQLJSON from 'graphql-type-json';
+import { JwtAuthGuard } from '../iam/jwt-auth.guard';
 
 @Resolver()
+@UseGuards(JwtAuthGuard)
 export class SocialResolver {
   constructor(private readonly socialService: SocialService) {}
 

@@ -12,12 +12,21 @@ export interface LessonContent {
   instructions: string;
   initialCode: string;
   expectedOutput?: string; // For execution validation
+  /** Server-only harness. GraphQL deliberately does not expose this field. */
+  hiddenValidation?: {
+    prefixCode?: string;
+    sampleHarness?: string;
+    hiddenHarness: string;
+    hiddenExpectedOutput: string;
+  };
   quizOptions?: string[]; // For quiz missions
   correctOptionIndex?: number; // Index of the correct answer
 }
 
 export interface LessonSeed {
   title: string;
+  /** Existing title used to update the same lesson row without losing its ID/progress. */
+  previousTitle?: string;
   type: LessonType;
   xpReward: number;
   content: LessonContent;

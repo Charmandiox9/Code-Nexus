@@ -1,0 +1,15 @@
+FROM node:22-bookworm-slim
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+
+COPY . .
+RUN npm run build
+RUN chown -R node:node /app
+
+ENV NODE_ENV=production
+EXPOSE 3001
+USER node
+CMD ["npm", "start"]

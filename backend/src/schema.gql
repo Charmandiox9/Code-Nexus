@@ -44,13 +44,24 @@ input CreateUserInput {
   username: String!
 }
 
+type DailyQuest {
+  actionType: String!
+  crystals: Int!
+  description: String!
+  id: String!
+  title: String!
+  xpReward: Int!
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
 scalar DateTime
 
 type ExecutionResult {
+  correct: Boolean
   executionTimeMs: Int!
+  feedback: String
   memoryDump: String
   status: String!
   stderr: String!
@@ -68,6 +79,8 @@ type GamificationProfile {
   id: ID!
   inventory: [String!]!
   labItems: [UserLabItem!]
+  labPositions: JSONObject
+  labRotations: JSONObject
   lastActivityAt: DateTime!
   level: Int!
   pets: [CodePet!]
@@ -105,6 +118,7 @@ type Lesson {
   content: LessonContent
   id: ID!
   language: Language
+  orderIndex: Int!
   title: String!
   type: String!
   xpReward: Int!
@@ -126,6 +140,11 @@ input LoginWithGoogleInput {
   idToken: String!
 }
 
+input LoginWithGitHubInput {
+  code: String!
+  redirectUri: String!
+}
+
 type Mutation {
   acceptFriendRequest(friendId: String!, userId: String!): Boolean!
 
@@ -138,21 +157,39 @@ type Mutation {
   """Añade XP a un usuario (solo para uso interno/backend en el futuro)"""
   addXp(userId: String!, xp: Int!): GamificationProfile!
 
+  """Compra un ítem en la tienda"""
+  buyStoreItem(itemId: String!, userId: String!): GamificationProfile!
+
+  """Reclama la recompensa de una misión diaria"""
+  claimDailyQuest(questId: String!, userId: String!): Boolean!
+
   """Registra un nuevo usuario en la plataforma"""
   createUser(input: CreateUserInput!): User!
+
+  """Equipa un título en el perfil del usuario"""
+  equipTitle(titleId: String!, userId: String!): Boolean!
+
+  """Interactúa con la mascota (FEED o PLAY)"""
+  interactWithPet(action: String!, petId: String!, userId: String!): CodePet!
 
   """Inicia sesión y devuelve un JWT"""
   login(input: LoginInput!): AuthResponse!
 
   """Inicia sesión o registra usuario con Google"""
   loginWithGoogle(input: LoginWithGoogleInput!): AuthResponse!
+  """Inicia sesión o registra usuario con GitHub"""
+  loginWithGitHub(input: LoginWithGitHubInput!): AuthResponse!
+  markAllNotificationsAsRead(userId: String!): Boolean!
+  markNotificationAsRead(id: String!, userId: String!): Notification!
   sendFriendRequest(targetUsername: String!, userId: String!): Boolean!
 
   """Gasta cristales para comprar en la tienda"""
-  spendCrystals(amount: Int!, itemName: String!, userId: String!): GamificationProfile!
 
   """Envía un fragmento de código al motor de ejecución aislado"""
   submitCode(input: SubmitCodeInput!): ExecutionResult!
+
+  """Actualiza la disposición del laboratorio 3D del usuario"""
+  updateLabLayout(positions: JSONObject!, rotations: JSONObject!, userId: String!): GamificationProfile!
 
   """Actualiza el perfil del usuario"""
   updateUser(input: UpdateUserInput!): User!
@@ -162,6 +199,16 @@ type Mutation {
 
   """Usa un item del inventario"""
   useItem(itemName: String!, userId: String!): GamificationProfile!
+}
+
+type Notification {
+  body: String!
+  createdAt: DateTime!
+  id: ID!
+  isRead: Boolean!
+  title: String!
+  type: String!
+  userId: String!
 }
 
 """Tipo de plan de monetización del usuario"""
@@ -175,14 +222,37 @@ type Query {
 
   """Obtiene el perfil de gamificación (niveles, xp, rachas) de un usuario"""
   gamificationProfile(userId: String!): GamificationProfile!
+
+  """Obtiene las misiones diarias asignadas al usuario"""
+  getDailyQuests(userId: String!): [UserDailyQuest!]!
+
+  """Obtiene los ítems de la tienda, rotando cada 24 horas"""
+  getDailyStore: [StoreItem!]!
   getFriendActivityFeed(userId: String!): [JSON!]!
   getFriends(userId: String!): [JSON!]!
   getLeaderboard(language: String, userId: String!): [JSON!]!
   getMentorHint(code: String!, errorMessage: String!): String!
+
+  """Obtiene las mascotas del usuario"""
+  getMyPets(userId: String!): [CodePet!]!
+  getNotifications(userId: String!): [Notification!]!
   getProMentorAnalysis(code: String!, errorMessage: String!, task: String!, userId: String!): String!
+  getUnreadNotificationsCount(userId: String!): Int!
 
   """Obtiene la lista de todos los usuarios"""
   users: [User!]!
+  validateWebSession(userId: String!): Boolean!
+}
+
+type StoreItem {
+  description: String!
+  id: ID!
+  imageUrl: String
+  isRotative: Boolean!
+  name: String!
+  price: Int!
+  rarity: String!
+  type: String!
 }
 
 input SubmitCodeInput {
@@ -209,6 +279,7 @@ type User {
   avatarUrl: String
   createdAt: DateTime!
   email: String!
+  githubId: String
   googleId: String
   id: ID!
   plan: PlanType!
@@ -217,6 +288,15 @@ type User {
 
 type UserAchievement {
   achievement: Achievement!
+}
+
+type UserDailyQuest {
+  assignedAt: DateTime!
+  completed: Boolean!
+  progress: Int!
+  quest: DailyQuest!
+  questId: String!
+  userId: String!
 }
 
 type UserLabItem {
