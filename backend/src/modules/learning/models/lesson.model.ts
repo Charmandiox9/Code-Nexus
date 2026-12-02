@@ -1,6 +1,45 @@
 import { ObjectType, Field, ID, Int } from '@nestjs/graphql';
 
 @ObjectType()
+export class LessonExampleModel {
+  @Field(() => String)
+  id: string;
+
+  @Field(() => String)
+  title: string;
+
+  @Field(() => String)
+  explanation: string;
+
+  @Field(() => String)
+  code: string;
+
+  @Field(() => String)
+  expectedOutput: string;
+}
+
+@ObjectType()
+export class LessonExerciseModel {
+  @Field(() => String)
+  id: string;
+
+  @Field(() => String)
+  title: string;
+
+  @Field(() => String)
+  prompt: string;
+
+  @Field(() => String)
+  hint: string;
+
+  @Field(() => String)
+  initialCode: string;
+
+  @Field(() => String)
+  expectedOutput: string;
+}
+
+@ObjectType()
 export class LessonContent {
   @Field(() => String, { nullable: true })
   instructions?: string;
@@ -13,6 +52,18 @@ export class LessonContent {
 
   @Field(() => String, { nullable: true })
   theory?: string;
+
+  @Field(() => String, { nullable: true })
+  context?: string;
+
+  @Field(() => String, { nullable: true })
+  comparison?: string;
+
+  @Field(() => [LessonExampleModel], { nullable: true })
+  examples?: LessonExampleModel[];
+
+  @Field(() => [LessonExerciseModel], { nullable: true })
+  exercises?: LessonExerciseModel[];
 }
 
 @ObjectType()

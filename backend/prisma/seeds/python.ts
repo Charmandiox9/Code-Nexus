@@ -1,8 +1,9 @@
 import { PrismaClient, LessonType } from '@prisma/client';
 import { SeederFunction, LanguageSeed } from './types';
+import { enrichPythonSeed } from './python-practice';
 
 export const getPythonSeed: SeederFunction = async (prisma) => {
-  return {
+  const seed: LanguageSeed = {
     slug: 'python',
     name: 'Python',
     version: '3.13.5',
@@ -552,6 +553,17 @@ export const getPythonSeed: SeederFunction = async (prisma) => {
           }
         ]
       }
+      ,{
+        concept: { slug: 'advanced-python', title: 'Python avanzado y diseño', description: 'Procesa secuencias bajo demanda, administra recursos y valida entradas.', orderIndex: 7 },
+        lessons: [
+          { title: 'Generadores y secuencias bajo demanda', previousTitle: 'Generadores y secuencias bajo demanda', type: LessonType.INTRO, xpReward: 50, content: { theory: 'Una función con yield produce valores bajo demanda y conserva su estado entre iteraciones. Esto evita materializar secuencias extensas. Un generador agotado no vuelve al inicio.', context: 'Útil para archivos grandes y secuencias calculadas progresivamente.', comparison: 'Una lista almacena todos los elementos; un generador entrega uno por vez.', instructions: 'Produce los cuadrados de los enteros del uno al tres.', initialCode: 'def cuadrados():\n    for n in range(1, 4):\n        yield n * n\nprint(list(cuadrados()))', expectedOutput: '[1, 4, 9]\n' } },
+          { title: 'Administrar recursos con context managers', previousTitle: 'Administrar recursos con context managers', type: LessonType.EXERCISE_GUIDED, xpReward: 75, content: { theory: 'with delimita el uso de un recurso y asegura su limpieza cuando el bloque termina, incluso ante excepciones.', context: 'Archivos, bloqueos y transacciones requieren liberar recursos de forma predecible.', comparison: 'La limpieza manual puede faltar en rutas de error; with asocia el ciclo de vida al bloque.', instructions: 'Lee un flujo de texto en memoria y comprueba que se cierra al salir.', initialCode: 'from io import StringIO\nwith StringIO("datos") as flujo:\n    print(flujo.read())\nprint(flujo.closed)', expectedOutput: 'datos\nTrue\n' } },
+          { title: 'Decoradores para comportamiento transversal', previousTitle: 'Decoradores para comportamiento transversal', type: LessonType.EXERCISE_GUIDED, xpReward: 75, content: { theory: 'Un decorador recibe una función y devuelve otra que puede añadir registros, validaciones o mediciones sin cambiar el cuerpo original.', context: 'Las políticas compartidas se pueden aplicar uniformemente a varias funciones.', comparison: 'Un decorador centraliza comportamiento; duplicarlo en cada función facilita inconsistencias.', instructions: 'Crea un decorador que duplique el resultado de la función.', initialCode: 'def duplicar(func):\n    def envoltura():\n        return func() * 2\n    return envoltura\n@duplicar\ndef valor():\n    return 6\nprint(valor())', expectedOutput: '12\n' } },
+          { title: 'Diseñar módulos importables', previousTitle: 'Diseñar módulos importables', type: LessonType.EXERCISE_FREE, xpReward: 100, content: { theory: 'Los módulos agrupan nombres reutilizables. El bloque __name__ == "__main__" permite tener un punto de entrada que no se activa al importar.', context: 'Separar funciones y ejecución facilita pruebas y reutilización.', comparison: 'Importar una función reutiliza código; ejecutar demostraciones al importar produce efectos inesperados.', instructions: 'Define una función de formato y muestra su resultado.', initialCode: 'def etiqueta(numero):\n    return f"item-{numero:02d}"\nprint(etiqueta(7))', expectedOutput: 'item-07\n' } },
+          { title: 'Validar entradas y componer soluciones', previousTitle: 'Validar entradas y componer soluciones', type: LessonType.EXERCISE_FREE, xpReward: 125, content: { theory: 'Las funciones pequeñas permiten validar y transformar datos por etapas. Captura excepciones específicas para entradas inválidas y deja visibles los errores inesperados.', context: 'Los datos externos se validan en el límite de confianza.', comparison: 'ValueError identifica un fallo de conversión esperado; capturar cualquier excepción puede ocultar defectos.', instructions: 'Convierte el texto a entero y devuelve cero cuando sea inválido.', initialCode: 'def cantidad(texto):\n    try:\n        return int(texto)\n    except ValueError:\n        return 0\nprint(cantidad("x"), cantidad("8"))', expectedOutput: '0 8\n' } },
+        ],
+      }
     ]
   };
+  return enrichPythonSeed(seed);
 };

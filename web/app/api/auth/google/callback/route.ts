@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         query: `mutation LoginWithGoogle($input: LoginWithGoogleInput!) {
-          loginWithGoogle(input: $input) { accessToken user { id username } }
+          loginWithGoogle(input: $input) { accessToken user { id } signInProfile { displayName avatarUrl } }
         }`,
         variables: { input: { idToken: googleTokens.id_token } },
       }),
@@ -64,7 +64,7 @@ export async function GET(request: NextRequest) {
 
     const locale = request.cookies.get("codenexus_locale")?.value === "en" ? "en" : "es";
     const destination = NextResponse.redirect(new URL(`/${locale}`, appUrl(request.nextUrl.origin)));
-    destination.cookies.set(SESSION_COOKIE, sealSession({ token: auth.accessToken, userId: auth.user.id }), {
+    destination.cookies.set(SESSION_COOKIE, sealSession({ token: auth.accessToken, userId: auth.user.id, signInProfile: auth.signInProfile }), {
       httpOnly: true,
       secure: secureAppCookies(request.nextUrl.origin),
       sameSite: "lax",

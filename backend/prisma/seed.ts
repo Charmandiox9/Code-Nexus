@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { Pool } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as dotenv from 'dotenv';
@@ -13,7 +13,13 @@ import { getSqlSeed } from './seeds/sql';
 import { seedDailyQuests } from './seeds/quests';
 import { seedRewards } from './seeds/rewards';
 import { getStoreSeed } from './seeds/store';
-import { LanguageSeed } from './seeds/types';
+import {
+  HiddenValidation,
+  LanguageSeed,
+  LessonContent,
+  LessonSeed,
+  SeederFunction,
+} from './seeds/types';
 
 dotenv.config();
 const connectionString = process.env.DATABASE_URL;
@@ -21,24 +27,176 @@ const pool = new Pool({ connectionString });
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
+const SEEDER_MAP: Record<string, SeederFunction> = {
+  python: getPythonSeed,
+  javascript: getJavascriptSeed,
+  typescript: getTypescriptSeed,
+  rust: getRustSeed,
+  c: getCSeed,
+  cpp: getCppSeed,
+  java: getJavaSeed,
+  sql: getSqlSeed,
+};
+
+type PracticalItemWithSolution = {
+  id: string;
+  title: string;
+  prompt: string;
+  hint: string;
+  initialCode: string;
+  expectedOutput: string;
+  referenceSolution: string;
+  mustContain?: string[];
+  mustNotContain?: string[];
+  hiddenValidation?: HiddenValidation;
+};
+
+function cloneHiddenValidation(
+  hiddenValidation?: HiddenValidation,
+): HiddenValidation | undefined {
+  if (!hiddenValidation) return undefined;
+  return {
+    ...(hiddenValidation.prefixCode !== undefined
+      ? { prefixCode: hiddenValidation.prefixCode }
+      : {}),
+    ...(hiddenValidation.sampleHarness !== undefined
+      ? { sampleHarness: hiddenValidation.sampleHarness }
+      : {}),
+    hiddenHarness: hiddenValidation.hiddenHarness,
+    hiddenExpectedOutput: hiddenValidation.hiddenExpectedOutput,
+  };
+}
+
+function sanitizePracticalItem<T extends PracticalItemWithSolution>(
+  item: T,
+): Omit<T, 'referenceSolution'> {
+  const {
+    referenceSolution: _stripped,
+    hiddenValidation,
+    mustContain,
+    mustNotContain,
+    ...rest
+  } = item;
+
+  return {
+    ...rest,
+    ...(mustContain !== undefined ? { mustContain: [...mustContain] } : {}),
+    ...(mustNotContain !== undefined ? { mustNotContain: [...mustNotContain] } : {}),
+    ...(hiddenValidation !== undefined
+      ? { hiddenValidation: cloneHiddenValidation(hiddenValidation) }
+      : {}),
+  } as Omit<T, 'referenceSolution'>;
+}
+
+function sanitizeLessonContent(content: LessonContent): Record<string, unknown> {
+  const rawExercises = content.exercises ?? [];
+  const exercises =
+    content.exercises !== undefined
+      ? rawExercises.map((exercise) => sanitizePracticalItem(exercise))
+      : undefined;
+  const examples = content.examples?.map((example) => ({ ...example }));
+  const quizOptions = content.quizOptions ? [...content.quizOptions] : undefined;
+
+  const firstExercise = exercises && exercises.length > 0 ? exercises[0] : undefined;
+  const firstRawExercise =
+    rawExercises.length > 0 ? rawExercises[0] : undefined;
+
+  const hiddenValidation = firstRawExercise
+    ? cloneHiddenValidation(content.hiddenValidation ?? firstRawExercise.hiddenValidation)
+    : cloneHiddenValidation(content.hiddenValidation);
+
+  return {
+    ...(content.theory !== undefined ? { theory: content.theory } : {}),
+    ...(content.context !== undefined ? { context: content.context } : {}),
+    ...(content.comparison !== undefined ? { comparison: content.comparison } : {}),
+    instructions: firstExercise
+      ? content.instructions || firstExercise.prompt
+      : content.instructions,
+    initialCode: firstExercise ? firstExercise.initialCode : content.initialCode,
+    ...(firstExercise
+      ? { expectedOutput: firstExercise.expectedOutput }
+      : content.expectedOutput !== undefined
+        ? { expectedOutput: content.expectedOutput }
+        : {}),
+    ...(hiddenValidation !== undefined ? { hiddenValidation } : {}),
+    ...(examples !== undefined ? { examples } : {}),
+    ...(exercises !== undefined ? { exercises } : {}),
+    ...(quizOptions !== undefined ? { quizOptions } : {}),
+    ...(content.correctOptionIndex !== undefined
+      ? { correctOptionIndex: content.correctOptionIndex }
+      : {}),
+  };
+}
+
+async function findExistingLesson(
+  languageId: string,
+  conceptId: string,
+  lesson: LessonSeed,
+  activeLessonIds: string[],
+) {
+  const excludeFilter =
+    activeLessonIds.length > 0 ? { id: { notIn: activeLessonIds } } : {};
+  const previousTitles = Array.from(
+    new Set(
+      [lesson.previousTitle, ...(lesson.previousTitles ?? [])].filter(
+        (title): title is string => Boolean(title),
+      ),
+    ),
+  );
+
+  const inCurrentConcept = await prisma.lesson.findFirst({
+    where: { languageId, conceptId, title: lesson.title, ...excludeFilter },
+  });
+  if (inCurrentConcept) return inCurrentConcept;
+
+  if (previousTitles.length > 0) {
+    const previousInCurrentConcept = await prisma.lesson.findFirst({
+      where: {
+        languageId,
+        conceptId,
+        title: { in: previousTitles },
+        ...excludeFilter,
+      },
+    });
+    if (previousInCurrentConcept) return previousInCurrentConcept;
+
+    const previousInLanguage = await prisma.lesson.findFirst({
+      where: {
+        languageId,
+        title: { in: previousTitles },
+        ...excludeFilter,
+      },
+    });
+    if (previousInLanguage) return previousInLanguage;
+  }
+
+  return prisma.lesson.findFirst({
+    where: { languageId, title: lesson.title, ...excludeFilter },
+  });
+}
+
 async function main() {
   console.log('🌱 Sincronizando el currículo de CodeNexus...');
 
   // Reconciliar contenido por slug/título para conservar IDs y el progreso asociado.
-  // El seed no borra cursos: los retiros/fusiones requieren una migración explícita.
+  // Las lecciones y conceptos obsoletos se archivan (isArchived: true) sin borrar progreso.
+  const requestedLangs = (process.env.SEED_LANGS ?? '')
+    .split(',')
+    .map((slug) => slug.trim().toLowerCase())
+    .filter(Boolean);
 
-  const seeders = [
-    getPythonSeed,
-    getJavascriptSeed,
-    getTypescriptSeed,
-    getRustSeed,
-    getCSeed,
-    getCppSeed,
-    getJavaSeed,
-    getSqlSeed,
-  ];
+  const selectedSeeders: Array<[string, SeederFunction]> =
+    requestedLangs.length > 0
+      ? requestedLangs.map((slug) => {
+          const seeder = SEEDER_MAP[slug];
+          if (!seeder) {
+            throw new Error(`Unknown SEED_LANGS slug: "${slug}"`);
+          }
+          return [slug, seeder];
+        })
+      : Object.entries(SEEDER_MAP);
 
-  for (const seeder of seeders) {
+  for (const [slug, seeder] of selectedSeeders) {
     try {
       const langData: LanguageSeed = await seeder(prisma);
       console.log(`\n🚀 Poblando lenguaje: ${langData.name}...`);
@@ -51,40 +209,39 @@ async function main() {
       });
 
       let totalLessons = 0;
+      const activeConceptIds: string[] = [];
+      const activeLessonIds: string[] = [];
 
       // 2. Iterar por cada sección (Concepto)
       for (const section of langData.sections) {
         const conceptSlug = `${langData.slug}-${section.concept.slug}`;
-        // 2. Crear o actualizar concepto por slug estable.
         const concept = await prisma.concept.upsert({
           where: { slug: conceptSlug },
           update: {
             title: section.concept.title,
             description: section.concept.description,
             orderIndex: section.concept.orderIndex,
+            isArchived: false,
           },
           create: {
             slug: conceptSlug,
             title: section.concept.title,
             description: section.concept.description,
             orderIndex: section.concept.orderIndex,
+            isArchived: false,
           },
         });
+        activeConceptIds.push(concept.id);
 
         // 3. Actualizar lecciones existentes conservando su ID, o crear las nuevas.
         for (const [lessonIndex, lesson] of section.lessons.entries()) {
-          const previousInCurrentConcept = lesson.previousTitle
-            ? await prisma.lesson.findFirst({ where: { languageId: language.id, conceptId: concept.id, title: lesson.previousTitle } })
-            : null;
-          const previousTitleMatch = previousInCurrentConcept ?? (lesson.previousTitle
-            ? await prisma.lesson.findFirst({ where: { languageId: language.id, title: lesson.previousTitle } })
-            : null);
-          const inCurrentConcept = previousTitleMatch ?? await prisma.lesson.findFirst({
-            where: { languageId: language.id, conceptId: concept.id, title: lesson.title },
-          });
-          const current = inCurrentConcept ?? await prisma.lesson.findFirst({
-            where: { languageId: language.id, title: lesson.title },
-          });
+          const current = await findExistingLesson(
+            language.id,
+            concept.id,
+            lesson,
+            activeLessonIds,
+          );
+          const sanitizedContent = sanitizeLessonContent(lesson.content);
           const data = {
             conceptId: concept.id,
             languageId: language.id,
@@ -92,17 +249,75 @@ async function main() {
             type: lesson.type,
             xpReward: lesson.xpReward,
             orderIndex: lessonIndex + 1,
-            // Prisma expects a valid JSON input
-            content: lesson.content as any,
+            isArchived: false,
+            content: sanitizedContent as Prisma.InputJsonValue,
           };
-          if (current) await prisma.lesson.update({ where: { id: current.id }, data });
-          else await prisma.lesson.create({ data });
+
+          const savedLesson = current
+            ? await prisma.lesson.update({ where: { id: current.id }, data })
+            : await prisma.lesson.create({ data });
+
+          activeLessonIds.push(savedLesson.id);
           totalLessons++;
         }
+
+        // 4. Sincronizar el examen de unidad si la sección define uno.
+        if (section.exam) {
+          const sanitizedTasks = section.exam.practicalTasks.map((task) =>
+            sanitizePracticalItem(task),
+          );
+          const sanitizedTheory = section.exam.theoryQuestions.map((question) => ({
+            ...question,
+            options: [...question.options],
+          }));
+
+          await prisma.unitExam.upsert({
+            where: { conceptId: concept.id },
+            update: {
+              languageId: language.id,
+              title: section.exam.title,
+              description: section.exam.description,
+              passingScore: section.exam.passingScore ?? 70,
+              xpReward: section.exam.xpReward ?? 100,
+              theoryQuestions: sanitizedTheory as unknown as Prisma.InputJsonValue,
+              practicalTasks: sanitizedTasks as unknown as Prisma.InputJsonValue,
+            },
+            create: {
+              conceptId: concept.id,
+              languageId: language.id,
+              title: section.exam.title,
+              description: section.exam.description,
+              passingScore: section.exam.passingScore ?? 70,
+              xpReward: section.exam.xpReward ?? 100,
+              theoryQuestions: sanitizedTheory as unknown as Prisma.InputJsonValue,
+              practicalTasks: sanitizedTasks as unknown as Prisma.InputJsonValue,
+            },
+          });
+        }
       }
+
+      // 5. Archivar suavemente lecciones y conceptos obsoletos sin borrar progreso.
+      await prisma.lesson.updateMany({
+        where: {
+          languageId: language.id,
+          id: { notIn: activeLessonIds },
+        },
+        data: { isArchived: true },
+      });
+
+      await prisma.concept.updateMany({
+        where: {
+          slug: { startsWith: `${langData.slug}-` },
+          id: { notIn: activeConceptIds },
+        },
+        data: { isArchived: true },
+      });
+
       console.log(`✅ ${langData.name} completado. Total de lecciones/misiones: ${totalLessons}`);
     } catch (e) {
-      console.error(`⚠️ Error al ejecutar un seeder o puede que aún no esté implementado:`, e);
+      console.error(`❌ Error al ejecutar el seeder de "${slug}":`, e);
+      process.exitCode = 1;
+      throw e;
     }
   }
 

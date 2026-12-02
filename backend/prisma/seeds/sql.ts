@@ -1,8 +1,9 @@
 import { PrismaClient, LessonType } from '@prisma/client';
 import { SeederFunction, LanguageSeed } from './types';
+import { enrichSqlCurriculum } from './sql-curriculum';
 
-export const getSqlSeed: SeederFunction = async (prisma) => {
-  return {
+export const getSqlSeed: SeederFunction = async () => {
+  const seed: LanguageSeed = {
     slug: 'sql',
     name: 'SQL',
     version: '15',
@@ -559,4 +560,5 @@ export const getSqlSeed: SeederFunction = async (prisma) => {
       }
     ]
   };
+  return enrichSqlCurriculum(seed);
 };

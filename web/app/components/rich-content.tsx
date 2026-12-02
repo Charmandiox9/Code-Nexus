@@ -4,8 +4,8 @@ import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { isValidElement, type ReactNode } from "react";
 
-export function CodeBlock({ code, language }: { code: string; language: string }) {
-  return <SyntaxHighlighter language={language} style={vscDarkPlus} showLineNumbers customStyle={{ margin: 0, background: "transparent", fontSize: "0.87rem" }}>{code}</SyntaxHighlighter>;
+export function CodeBlock({ code, language, showLineNumbers = true }: { code: string; language: string; showLineNumbers?: boolean }) {
+  return <SyntaxHighlighter language={language} style={vscDarkPlus} showLineNumbers={showLineNumbers} customStyle={{ margin: 0, background: "transparent", fontSize: "0.875rem", padding: showLineNumbers ? undefined : "0" }}>{code}</SyntaxHighlighter>;
 }
 
 export function RichContent({ source }: { source: string }) {

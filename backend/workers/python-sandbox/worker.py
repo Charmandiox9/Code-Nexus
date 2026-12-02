@@ -41,6 +41,9 @@ def run_limited(args, timeout, *, address_space=DEFAULT_ADDRESS_SPACE, **kwargs)
         "LC_ALL": "C.UTF-8",
         "RUSTUP_HOME": "/usr/local/rustup",
         "CARGO_HOME": "/usr/local/cargo",
+        "TOKIO_WORKER_THREADS": "1",
+        "GOMAXPROCS": "1",
+        "NODE_OPTIONS": "--v8-pool-size=1",
     }
     with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
         process = subprocess.Popen(
@@ -216,7 +219,7 @@ def execute_javascript(code_str, workspace, timeout_seconds=5):
     return result
 
 @in_workspace
-def execute_typescript(code_str, workspace, timeout_seconds=10):
+def execute_typescript(code_str, workspace, timeout_seconds=15):
     write_source(workspace, "main.ts", code_str)
 
     result = {"stdout": "", "stderr": "", "status": "SUCCESS", "executionTimeMs": 0, "memory_trace": []}
@@ -236,7 +239,7 @@ def execute_typescript(code_str, workspace, timeout_seconds=10):
             result["status"] = "ERROR"
             result["stderr"] = compile_result.stdout or compile_result.stderr
             return result
-        process = run_limited(["node", "main.js"], timeout=5, cwd=workspace)
+        process = run_limited(["node", "main.js"], timeout=8, cwd=workspace)
         result["stdout"] = process.stdout
         result["stderr"] = process.stderr
         if process.returncode != 0: result["status"] = "ERROR"
@@ -314,14 +317,14 @@ def execute_java(code_str, workspace, timeout_seconds=5):
     try:
         comp = run_limited(
             ["javac", *("-J" + option for option in jvm_options), script_path],
-            timeout=timeout_seconds, cwd=workspace, address_space=JAVA_ADDRESS_SPACE,
+            timeout=max(15, timeout_seconds), cwd=workspace, address_space=JAVA_ADDRESS_SPACE,
         )
         if comp.returncode != 0:
             result["status"], result["stderr"] = "ERROR", comp.stderr or comp.stdout
             return result
         process = run_limited(
             ["java", *jvm_options, "-cp", workspace, "Main"],
-            timeout=timeout_seconds, cwd=workspace, address_space=JAVA_ADDRESS_SPACE,
+            timeout=max(10, timeout_seconds), cwd=workspace, address_space=JAVA_ADDRESS_SPACE,
         )
         result["stdout"] = process.stdout
         result["stderr"] = process.stderr

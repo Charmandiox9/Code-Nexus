@@ -1,14 +1,14 @@
 # CodeNexus — Sistema de diseño e interfaz
 
-> Especificación viva de la plataforma. Describe la interfaz actual y las decisiones acordadas para las próximas fases. Si la implementación y este documento difieren, actualizar ambos en el mismo cambio.
+> Especificación viva de la plataforma. Describe el sistema visual **Tactile Editorial Terminal**, la arquitectura de navegación y las reglas vigentes. Si la implementación y este documento difieren, actualizar ambos en el mismo cambio.
 
 ## Propósito del producto
 
 CodeNexus es una plataforma web para aprender programación. El recorrido principal es:
 
-**Escoger un lenguaje → escoger una lección → entender el concepto → practicar en el editor → revisar el progreso.**
+**Escoger un lenguaje → escoger una lección → entender el concepto → visualizar el flujo → practicar en el editor → revisar el progreso.**
 
-Tomamos ideas de interacción de AprenderRust —unidades, índice del curso, secciones de lección y playground integrado— y las expresamos con contenido, marca y componentes propios de CodeNexus. No habrá certificados, exámenes de certificación ni recompensas asociadas a certificados.
+Tomamos ideas de interacción de AprenderRust —unidades, índice persistente del curso, secciones de lección y playground integrado— y las expresamos con el sistema **Tactile Editorial Terminal**, contenido y componentes propios de CodeNexus. No existen certificados, diplomas, exámenes de certificación, rutas de certificado ni recompensas asociadas a certificados: los exámenes de unidad solo validan el aprendizaje para desbloquear la siguiente unidad y otorgar XP.
 
 Lenguajes soportados: Python, JavaScript, TypeScript, Java, C, C++, Rust y SQL.
 
@@ -16,176 +16,189 @@ Lenguajes soportados: Python, JavaScript, TypeScript, Java, C, C++, Rust y SQL.
 
 | Ruta | Propósito | Contenido principal |
 | --- | --- | --- |
-| `/` | Inicio y selector de lenguaje | Introducción, opción para retomar si hay sesión, resumen de progreso y ocho tarjetas de lenguaje |
-| `/aprender/[language]` | Portada del curso | Progreso, duración estimada, acceso a la próxima lección, índice de unidades, búsqueda y lista de lecciones |
-| `/aprender/[language]/[lessonId]` | Lección | Breadcrumb, unidad y posición, secciones de concepto y práctica, editor, salida esperada y navegación anterior/siguiente |
-| `/login` | Autenticación | Acceso con GitHub o Google y enlace para volver a explorar |
-| `/perfil` | Progreso personal | Nivel, XP, racha, lecciones completas y avance por lenguaje |
+| `/` | Inicio y selector de lenguaje | Hero editorial a ancho completo con terminal de comando/salida y dock inferior de lenguajes, banner para retomar con sesión, catálogo filtrable con barras ASCII, banda de 3 pasos y aviso de invitado |
+| `/aprender/[language]` | Portada del curso | `CourseShell` con sidebar persistente + `LanguageCourseHero`, avisos contextuales, flujo de 3 pasos con ejemplo resuelto y temario `#temario` de 7 unidades con filas de examen |
+| `/aprender/[language]/[lessonId]` | Lección | `CourseShell` + `ReadingProgress`, breadcrumb y posición, `ConceptVisualizer`, columna de lectura de `760px` + `LessonOutline` sticky, `RunnableExample`, `LessonWorkbench` multi-ejercicio (o `LockedGate` si está bloqueada) y paginación |
+| `/aprender/[language]/examen/[unitSlug]` | Examen de unidad | `CourseShell` con `UnitExamWorkbench` (preguntas teóricas de opción múltiple + retos prácticos ejecutables) o `LockedGate` cuando la unidad aún no está desbloqueada |
+| `/login` | Autenticación | Tarjeta dividida con lista de beneficios, acceso separado con GitHub o Google y enlace para explorar como invitado |
+| `/perfil` | Progreso personal | Banner de identidad con barra de nivel XP y progreso global ASCII, 4 KPIs, tarjeta destacada para retomar y tarjetas por lenguaje |
 
-La navegación principal ofrece **Inicio**, **Lenguajes** y **Mi perfil** cuando hay sesión, o **Iniciar sesión** cuando no la hay. Con sesión, el área de cuenta muestra el nombre/avatar y la acción para cerrar sesión.
+Las rutas localizadas viven bajo `/[locale]/...` (`es` predeterminado y `en` secundario), conservando redirecciones desde las rutas sin locale (`/` y `/aprender/**`). La cabecera flotante en píldora (`SiteHeader`) ofrece **Inicio**, **Lenguajes**, **Mi perfil** cuando hay sesión (o píldora de **Iniciar sesión** cuando no la hay) y selectores circulares de tema e idioma. Con sesión, el área de cuenta muestra el nombre/avatar y la acción para cerrar sesión.
 
-### Reglas de navegación
+### Reglas de navegación y sesión
 
-- Cada lenguaje tiene su propia ruta de curso y lista de lecciones.
-- Todas las lecciones se pueden explorar. El progreso recomienda la siguiente, sin bloquear las posteriores.
-- El índice del curso salta a unidades; el buscador filtra por nombre de lección, título de unidad y descripción.
-- Cada lección ofrece enlaces a la anterior, la siguiente y el curso.
-- GitHub y Google crean una sesión web cifrada con el JWT del backend. Las vistas consultan el perfil solo después de validar firma, vigencia y usuario del token. Al vencer, el perfil vuelve al estado de invitado y la práctica pide volver a entrar para guardar el resultado.
-- Las rutas de lectura y la ejecución permanecen disponibles como invitado. La ejecución invitada no envía `userId`, por lo que no suma XP ni modifica progreso; con sesión válida, el backend registra la actividad y el avance.
-- El perfil y el progreso del curso vienen del backend. Los estados sin sesión o con backend no disponible deben explicar lo que ocurre.
-- No agregar rutas de certificados ni reclamos de certificados.
+- Cada lenguaje tiene su propia ruta de curso organizada en **7 unidades progresivas** desde fundamentos hasta dominio avanzado, y lista de lecciones y exámenes dentro de `CourseShell`.
+- **Desbloqueo progresivo:** La lección 1 de la Unidad 1 es libre y ejecutable incluso en modo invitado (sin persistencia en backend). Las lecciones siguientes se desbloquean secuencialmente al aprobar todos los ejercicios de la lección anterior; cada unidad termina con un **examen teórico + práctico** (`/aprender/[language]/examen/[unitSlug]`) cuya aprobación desbloquea la siguiente unidad. El progreso histórico acumulado en versiones anteriores permanece desbloqueado.
+- Las rutas de lecciones o exámenes aún bloqueados siguen siendo accesibles por enlace para mostrar `LockedGate` con la explicación del requisito pendiente y enlace directo al siguiente paso disponible.
+- El filtro del sidebar y el índice del curso saltan a unidades y filtran por nombre de lección, título de unidad y descripción.
+- Cada lección ofrece enlaces a la anterior, la siguiente (o examen de cierre de unidad, indicando si está bloqueado) y la portada del curso.
+- GitHub y Google crean una sesión web cifrada con el JWT del backend. La cabecera, la barra lateral y el perfil muestran el nombre personalizado de la cuenta o el del proveedor activo. El avatar corresponde a la sesión activa. El perfil permite guardar un nombre y volver al del proveedor de la sesión. El progreso se vincula a la cuenta compartida. Las vistas consultan el perfil después de validar firma, vigencia y usuario del token. Al vencer, el perfil vuelve al estado de invitado y la práctica pide volver a entrar para guardar el resultado.
+- Las rutas de lectura abiertas y la ejecución permanecen disponibles como invitado. La ejecución invitada no envía `userId`, por lo que no suma XP ni modifica progreso; con sesión válida, el backend registra la actividad, los ejercicios aprobados, los exámenes y el avance.
+- El perfil y el progreso del curso vienen del backend. Los estados sin sesión o con backend no disponible deben explicar claramente lo que ocurre.
+- **Regla absoluta sin certificados:** No agregar certificados, diplomas, exámenes de certificación ni reclamos de certificados en ninguna vista; los exámenes de unidad desbloquean la siguiente unidad y otorgan XP únicamente.
 
-## Lenguaje visual
+## Sistema visual: Tactile Editorial Terminal
 
-### Paleta actual
+La identidad visual combina **papel cálido editorial** en modo claro con **carbón profundo** en modo oscuro, unificados por una terminal oscura constante y un acento de marca turquesa/menta de alto contraste, complementado por el acento propio de cada lenguaje.
 
-La interfaz usa un fondo claro de tono natural, superficies blancas, texto verde oscuro y acentos verdes sobrios. El editor utiliza una superficie verde más oscura; el lima se reserva para la acción de ejecutar y señales positivas. Las tarjetas pueden usar el color característico de cada lenguaje.
+### Paleta y tokens de color
 
-| Token | Valor actual | Uso |
-| --- | --- | --- |
-| `--paper` | `#f4f6f3` | Fondo de página |
-| `--surface` | `#ffffff` | Tarjetas y superficies |
-| `--ink` | `#172729` | Texto principal |
-| `--muted` | `#6a7b7a` | Texto secundario |
-| `--line` | `#e1e8e4` | Divisores y bordes |
-| `--green` | `#216b55` | Acciones principales y enlaces |
-| `--green-dark` | `#174d3f` | Marca y superficies del editor |
-| `--lime` | `#dafa74` | Ejecutar código y estado positivo |
+| Token / rol | Claro (`--ui-*-light`) | Oscuro (`--ui-*-dark`) | Uso |
+| --- | --- | --- | --- |
+| Fondo de página | `#f6f4ef` | `#0e0d0c` | Lienzo base de papel cálido / carbón |
+| Acento de marca | `#0f766e` | `#38d9a9` | Acciones principales, foco, enlaces activos y progreso global |
+| Superficie de terminal y editor | `#131110` | `#131110` | Consola, bloques de salida, `LessonWorkbench` y consola del `ConceptVisualizer` |
+| Acento por lenguaje | `--lang-accent-light` | `--lang-accent-dark` | Se resuelve dinámicamente a `--course-accent` en tarjetas, carrusel, `CourseShell` y `LanguageCourseHero` |
 
-La tabla muestra los valores claros. Los pares `--ui-*-light`/`--ui-*-dark` en `web/app/globals.css` definen sus equivalentes y los tokens activos siguen el esquema elegido.
+Los pares `--ui-*-light` / `--ui-*-dark` en `web/app/globals.css` definen todas las superficies, textos, divisores, bordes, avisos, estados de éxito/error, barras de progreso y foco. Mantener los colores semánticos exclusivamente en `web/app/globals.css` y evitar excepciones dispersas por componente.
 
-Los colores de fondo, superficies, texto, bordes, progreso, avisos, foco y editor usan pares de tokens claros/oscuros. Mantener los colores semánticos en `web/app/globals.css` y evitar excepciones dispersas por componente.
-- El tema por defecto sigue `prefers-color-scheme`. El botón alterna entre sistema y el tema opuesto; la preferencia manual se guarda en `localStorage` bajo `codenexus-color-scheme` y se refleja en `<meta name="color-scheme">`.
-- El documento declara `color-scheme: light dark` antes de hidratar, y un script pequeño en el `<head>` aplica el override guardado para evitar el destello inicial. Los controles nativos y scrollbars siguen el esquema del navegador.
-- El editor y la terminal forman una superficie oscura propia en ambos temas de página; sus controles nativos también usan esquema oscuro. Salida exitosa y errores conservan etiquetas e iconos, no dependen solo del color.
-- La implementación está lista; la inspección visual de contraste, foco y responsive queda para la Fase 7.
+- El tema por defecto sigue `prefers-color-scheme`. El selector alterna entre preferencia del sistema y el tema opuesto; la preferencia manual se guarda en `localStorage` bajo `codenexus-color-scheme`, se sincroniza entre pestañas y se refleja en `<meta name="color-scheme" content="light dark" suppressHydrationWarning />`.
+- El documento declara `color-scheme: light dark` antes de hidratar, y el script inline `restore-color-scheme` en `web/app/layout.tsx` aplica la preferencia guardada antes del primer pintado para evitar destellos.
+- El editor y la terminal conservan la superficie oscura `#131110` en ambos temas de página; sus controles nativos y scrollbars usan esquema oscuro.
+- Salida exitosa, errores y estados de avance conservan etiquetas e iconos explícitos, sin depender nunca solo del color.
+- Los acentos por lenguaje (`--course-accent`) se usan en bordes, insignias, indicadores activos y subrayados táctiles, nunca para teñir el fondo completo de tarjetas de texto denso.
 
-### Tipografía y formas
+### Tipografía y escala legible
 
-- Tipografía sans: Aptos, Segoe UI y sans-serif del sistema.
-- Código y etiquetas de datos pequeñas: SFMono-Regular, Menlo, Consolas y monospace.
-- Los títulos usan interletraje compacto y saltos equilibrados; el texto de lectura conserva interlineado y ajuste cómodos.
-- Radios moderados: cerca de 8–13 px en controles/tarjetas, 14–18 px en paneles principales y forma de píldora para chips.
-- Bordes sutiles; reservar sombras para paneles elevados como editor, acceso y estados hover.
-- Los colores de los lenguajes se usan como acentos, no como fondo de tarjetas completas.
+- **Titular editorial del Hero:** `Alfa Slab One` (`--font-hero` → `--hero`), cargada vía `next/font/google` en `web/app/layout.tsx` para el titular principal de `LanguageHero` en inicio.
+- **Display y títulos:** `Space Grotesk` (`--font-display`), cargada vía `next/font/google` en `web/app/layout.tsx`. Interletraje compacto y saltos equilibrados.
+- **Cuerpo e interfaz:** `Fira Sans` (`--font-sans`), cargada vía `next/font/google`. Interlineado cómodo y medida legible para teoría editorial.
+- **Código, terminal y metadatos ASCII:** `JetBrains Mono` (`--font-mono`), cargada vía `next/font/google` para editor, bloques ejecutables, indicadores `[████░░]`, prompt `>` y numeración `01..N`.
+- **Escala mínima legible:** Todo texto de interfaz, etiqueta, insignia, metadato o consola mantiene un tamaño mínimo `>= 12px` (`0.75rem`).
+- **Geometría táctil:** Bordes definidos y limpios, radios moderados en tarjetas y controles, forma de píldora para la cabecera flotante (`SiteHeader`), botones primarios del hero y chips de metadatos, y sombras reservadas para paneles elevados (cabecera flotante, editor, drawer, tarjeta dividida de acceso y estados hover).
+- **CSS puro:** Toda la estilización vive en `web/app/globals.css` con CSS puro; no se usa Tailwind.
 
-### Distribución
+### Distribución y `CourseShell`
 
-- El contenido desktop tiene un ancho máximo cercano a 1180 px y márgenes laterales fluidos.
-- El selector de lenguajes usa cuatro columnas en pantallas amplias y dos columnas en pantallas pequeñas.
-- La página del curso usa dos columnas: índice sticky con búsqueda y unidades con lecciones.
-- La lección coloca lectura y editor lado a lado en desktop; en pantallas angostas se apilan.
-- Los cortes responsive actuales son 900 px, 700 px, 620 px y 390 px. Mantener fluidez entre cortes y evitar desbordamiento horizontal de la página.
-- La duración se muestra como aproximación explícita de cinco minutos por lección hasta que existan datos reales.
+- **Páginas independientes (`/`, `/login`, `/perfil`):** En `/` el `LanguageHero` corre a ancho completo (*full-bleed*) bajo el `SiteHeader` flotante en píldora y continúa con `.page-shell` centrado; `/login` y `/perfil` usan el contenedor desktop centrado con márgenes laterales fluidos y rejillas adaptables.
+- **`CourseShell` (`/aprender/[language]/*`):**
+  - En desktop (`>= 1024px`, `lg`), usa una rejilla de dos columnas `300px 1fr`: barra lateral persistente de `300px` con desplazamiento independiente y área principal de contenido.
+  - En pantallas menores (`< 1024px`), muestra una barra superior móvil fija/compacta con disparador accesible y un panel deslizable (*slide-over drawer*).
+  - **Contenido del sidebar:** enlace de regreso al inicio (`/`), wordmark del lenguaje con `--course-accent`, selectores rápidos de tema e idioma (`es`/`en`), widget ASCII de avance (`[████░░]`) con porcentaje y conteo, filtro tipo terminal con prefijo `>` para buscar lecciones, y árbol numerado de unidades y lecciones (`01..N`) con estado activo/completado/recomendado.
+- **Columna de lección:** Lectura principal acotada a `760px` de ancho máximo junto a un índice lateral derecho sticky (`LessonOutline`) en desktop; en móvil se apilan verticalmente.
+- **Integridad responsive:** Evitar desbordamiento horizontal de página en cualquier corte; el código largo y la consola desplazan horizontalmente dentro de su propio contenedor.
+- **Duración estimada:** Se muestra como aproximación explícita de cinco minutos por lección hasta que existan mediciones reales.
 
 ## Especificación de vistas
 
-### Inicio y selector de lenguaje
+### Inicio y selector de lenguaje (`/`)
 
-1. La elección de lenguaje es la acción principal.
-2. Explicar que el contenido se puede leer y el código practicar desde el navegador.
-3. Si la persona inició sesión y tiene lecciones pendientes, ofrecer retomar desde la próxima.
-4. Mostrar los ocho lenguajes con número total y completado de lecciones.
-5. Con sesión, mostrar nivel, racha, XP y total de lecciones completas.
-6. Sin sesión, explicar que iniciar sesión guarda el progreso; no bloquear la exploración.
+1. **Hero editorial (`LanguageHero`):** Lienzo a ancho completo con rejilla arquitectónica y brillo ambiental sutil en ambos temas (claro/oscuro), titular en `Alfa Slab One`, píldora CTA con `--course-accent`, terminal siempre oscura con barra de archivo, comando y salida en consola con cursor, y dock inferior de selección para los ocho lenguajes con navegación por botones, teclado y gestos táctiles.
+2. **Banner de retomar sesión:** Si hay sesión activa y lecciones pendientes, ofrece acceso directo a la próxima lección recomendada junto al resumen de nivel, racha, XP y lecciones completadas.
+3. **Catálogo filtrable (`course-catalog-grid`):** Permite filtrar los cursos por categoría (`Todos`, `Web`, `Sistemas`, `Datos`, `En curso`). Anatomía de cada tarjeta: marca y acento del lenguaje, nombre, descripción corta, barra ASCII de progreso, conteo completado/total y porcentaje.
+4. **Banda "Cómo funciona" (3 pasos):** Explica el ciclo completo —elegir lenguaje, comprender con visualizador y practicar en el editor— sin menciones ni promesas de certificados.
+5. **Banner de invitado:** Sin sesión, explica que iniciar sesión sincroniza el progreso, manteniendo abierta la exploración y ejecución inmediata.
 
-Anatomía de una tarjeta de lenguaje: marca/color, nombre, descripción corta, avance completado/total, porcentaje y barra de progreso.
+### Portada del curso (`/aprender/[language]`)
 
-### Portada del curso
+Envuelta en `CourseShell`:
 
-1. Breadcrumb que vuelve al selector.
-2. Identidad y resumen del curso, lecciones completadas/total y tiempo aproximado.
-3. Enlace destacado a la siguiente lección recomendada o estado de ruta completa.
-4. Aviso para iniciar sesión y sincronizar progreso cuando no hay sesión.
-5. Índice sticky de unidades con búsqueda accesible y enlaces a cada sección.
-6. Unidades con título, descripción, conteo de avance y lista de lecciones.
-7. Lecciones con estado completada/recomendada, título y recompensa XP.
+1. **`LanguageCourseHero`:** Fondo con rejilla editorial sutil y glifos SVG flotantes, identidad del lenguaje, chips de datos clave (cantidad de lecciones, duración estimada a ~5 min/lección, enfoque práctico; sin chips de certificación) y CTAs principales (iniciar/continuar la próxima lección o saltar a `#temario`).
+2. **Avisos contextuales:** Recordatorio para sincronizar progreso cuando se navega como invitado, y aviso explícito de cobertura parcial cuando el locale es `en` y existen lecciones posteriores a las cinco iniciales en español.
+3. **Flujo de 3 pasos y ejemplo resuelto:** Muestra cómo se combinan teoría, visualizador y consola antes de entrar al temario.
+4. **Navegador `#temario`:** 7 unidades numeradas y progresivas con título, descripción, conteo de avance, lista de lecciones (estado completada/actual/bloqueada, píldora de cantidad de ejercicios y recompensa XP) y fila de **examen de unidad** al cierre de cada unidad. Las lecciones y exámenes bloqueados siguen siendo enlaces enfocables que abren `LockedGate` para indicar cómo desbloquearlos.
 
-La búsqueda necesita nombre accesible, uso por teclado, actualización anunciada de resultados y un estado vacío que permita corregir la consulta.
+El filtro del sidebar y el buscador del curso requieren nombre accesible, uso completo por teclado, actualización anunciada de resultados y un estado vacío que permita limpiar o corregir la consulta.
 
-### Vista de lección
+### Vista de lección (`/aprender/[language]/[lessonId]`)
 
-- Mantener breadcrumb e indicar unidad y posición, por ejemplo, “Lección 3 de 18”.
-- Ofrecer anclas directas a concepto y práctica.
-- En pantallas amplias, mantener lectura junto al editor; apilarlos en móvil.
-- Acciones del editor: ejecutar, restablecer código inicial y atajo Ctrl/⌘ + Enter.
-- Si existe, mostrar la salida esperada; anunciar el resultado real en una región de estado.
-- Mostrar por separado el estado de ejecución y si el intento actual es correcto; un progreso completado en el pasado no convierte en correcto un intento nuevo.
-- Refrescar el progreso del backend solo tras un intento validado como correcto.
-- Ofrecer navegación anterior/siguiente y vuelta al curso.
+Envuelta en `CourseShell`:
 
-### Inicio de sesión
+1. **`ReadingProgress`:** Barra superior fina vinculada al desplazamiento de lectura (`role="progressbar"`).
+2. **Cabecera y navegación contextual:** Breadcrumb (`aria-current="page"` en la lección actual), nombre de unidad y posición (por ejemplo, “Lección 3 de 40”). Si la lección aún está bloqueada, la vista muestra **`LockedGate`** en lugar del editor con el motivo de bloqueo y acceso directo a la lección o examen requerido.
+3. **`ConceptVisualizer`:** Recorrido interactivo en 3 pasos (**Código → Runtime → Salida**) que ilustra paso a paso cómo se transforma el código en resultado.
+4. **Artículo y `LessonOutline`:** Columna de lectura de `760px` máximo con teoría enriquecida (objetivo, contexto, comparativas y errores comunes cuando aplican, tablas, bloques de código y ejemplos ejecutables aislados en `RunnableExample` que no alteran el avance) acompañada por un `LessonOutline` sticky a la derecha con anclas a las secciones de concepto y a `#practica`.
+5. **`LessonWorkbench`:** Práctica progresiva con **al menos 4 ejercicios interactivos** por lección (siempre editables y ejecutables; las demos de solo lectura permanecen en `RunnableExample`), editor CodeMirror con resaltado y sangría para los ocho lenguajes, salida esperada cuando aplica y consola terminal `#131110`.
+   - Stepper de ejercicios con barra de progreso, estado aprobado/activo por ejercicio y botón de pista opcional desplegable.
+   - Acciones: ejecutar, restablecer código inicial y atajo `Ctrl/⌘ + Enter`.
+   - Anunciar el resultado de ejecución en una región de estado accesible.
+   - Mostrar por separado el `status` de ejecución y si el intento actual es `correct`; un progreso completado en el pasado nunca marca como correcto un intento nuevo fallido.
+   - Refrescar el progreso del backend únicamente tras un intento validado como `correct`, y mostrar un banner de desbloqueo al aprobar todos los ejercicios de la lección.
+6. **Paginación:** Enlaces claros a lección anterior, siguiente lección (o examen de cierre de unidad, con nota de bloqueo cuando corresponde) y regreso a la portada del curso.
 
-- Explicar qué se guarda: avance, XP, nivel y racha.
-- Presentar GitHub y Google como acciones separadas.
-- Mantener un enlace claro para volver a explorar sin cuenta.
-- Mostrar fallas de autenticación o configuración del proveedor en la página.
+### Examen de unidad (`/aprender/[language]/examen/[unitSlug]`)
 
-### Perfil
+Envuelta en `CourseShell`:
 
-- Mostrar nombre y avatar cuando estén disponibles.
-- Resumir nivel, XP, racha actual y lecciones completadas.
-- Mostrar progreso por lenguaje con enlaces directos a cursos.
-- Como invitado, explicar el valor de iniciar sesión; si falla el backend, ofrecer un mensaje de recuperación.
+1. **Control de acceso (`LockedGate`):** Si aún quedan lecciones de la unidad sin aprobar, muestra `LockedGate` con enlace al siguiente paso pendiente.
+2. **`UnitExamWorkbench`:** Evaluación integradora al final de cada unidad con dos partes:
+   - **Banner de puntaje y estado:** Resume el puntaje de la parte teórica, la cantidad de retos prácticos resueltos y el estado del examen (aprobado o pendiente), sin emitir certificados ni diplomas.
+   - **Pestañas de examen (`Teoría` y `Práctica`):** Preguntas teóricas de opción múltiple con retroalimentación y explicación por pregunta tras evaluar, más retos prácticos ejecutables en CodeMirror con consola terminal.
+   - Al aprobar la parte teórica y la práctica, el examen otorga XP y desbloquea la siguiente unidad del curso.
+
+### Inicio de sesión (`/login`)
+
+- Diseño en tarjeta dividida (*split card*): bloque informativo con la lista de beneficios reales (guardar avance, XP, nivel y racha; sin certificados) y bloque de acceso con GitHub y Google como botones separados.
+- Mantener un enlace claro para volver a explorar como invitado sin cuenta.
+- Mostrar fallas de autenticación o configuración del proveedor dentro de la propia página y conservar el `locale` elegido durante todo el flujo OAuth.
+
+### Perfil (`/perfil`)
+
+- **Banner de identidad:** Nombre y avatar cuando estén disponibles, barra de XP del nivel actual e indicador global de progreso ASCII.
+- **4 tarjetas KPI:** Nivel, XP total, racha actual y lecciones completadas.
+- **Tarjeta destacada para retomar:** Acceso directo a la siguiente lección pendiente del lenguaje con actividad más reciente.
+- **Progreso por lenguaje:** Rejilla de 2 columnas con tarjetas ordenadas por actividad reciente y enlace directo a cada curso.
+- **Estados explícitos:** Como invitado, explicar qué se sincroniza al iniciar sesión; si el backend falla o la sesión caducó, mostrar un mensaje claro de recuperación.
 
 ## Reglas de interacción y accesibilidad
 
-- No comunicar el progreso solo mediante color; acompañarlo con texto, iconos y etiquetas.
-- Usar enlaces semánticos para navegación y botones para acciones. No usar roles ARIA de menú en la navegación del sitio.
-- Toda acción interactiva debe tener foco de teclado visible y nombre accesible.
-- Apuntar a controles táctiles de al menos 44 × 44 CSS px.
-- Respetar `prefers-reduced-motion`.
-- Usar `aria-current` en la página/breadcrumb actual y roles/valores de progressbar en indicadores de avance.
+- No comunicar el progreso ni los resultados solo mediante color; acompañarlos siempre con texto, iconos o barras ASCII/etiquetas.
+- Usar enlaces semánticos (`<a href>`) para navegación y botones (`<button>`) para acciones. No usar roles ARIA de menú (`role="menu"`) en la navegación del sitio.
+- Toda acción interactiva debe tener foco de teclado visible (`:focus-visible`) y nombre accesible.
+- Apuntar a controles táctiles de al menos `44 × 44 CSS px`.
+- Respetar `prefers-reduced-motion` en carrusel, `ReadingProgress`, glifos flotantes, drawer y transiciones.
+- Usar `aria-current` en la página/lección/breadcrumb actual y `role="progressbar"` con atributos `aria-valuenow`/`aria-valuemax` en indicadores de avance.
 - Mantener rutas compartibles e historial nativo del navegador.
 - Los estados de carga, vacío, sesión, éxito y error deben ser explícitos.
 
 ## Contenido e idiomas
 
 - La interfaz admite español e inglés en rutas con locale (`/es/...`, `/en/...`); español es el valor por defecto.
-- Los mensajes de interfaz se centralizan en `web/lib/i18n.ts`; el selector conserva la ruta y persiste la preferencia en una cookie.
-- Las rutas previas sin locale redirigen a español. Los flujos de login con GitHub y Google conservan el locale elegido.
+- Los mensajes de interfaz se centralizan en `web/lib/i18n.ts` con paridad estricta de claves entre `es` y `en`; el selector conserva la ruta y persiste la preferencia en una cookie.
+- Las rutas previas sin locale (`/` y `/aprender/**`) redirigen a español. Los flujos de login con GitHub y Google conservan el locale elegido.
 - Las traducciones del currículo deben añadirse como contenido localizado asociado a la misma lección; nunca duplicar lecciones ni alterar IDs, código, keywords o progreso.
-- Las primeras cinco lecciones de cada lenguaje tienen títulos, teoría e instrucciones en inglés en `web/lib/lesson-localization.ts`; el código, keywords y salidas ejecutables permanecen intactos.
-- Las lecciones posteriores usan español hasta que se agreguen sus traducciones; la ruta inglesa muestra un aviso explícito sobre esta cobertura parcial.
-- Para sumar una etiqueta de interfaz, añadir la misma clave a los catálogos `es` y `en` de `web/lib/i18n.ts`. Para sumar una lección, añadir título, teoría e instrucciones en la posición correspondiente de `web/lib/lesson-localization.ts`; no duplicar registros ni traducir código, keywords o salida evaluada.
+- Los nombres de las unidades y los títulos de las primeras cinco lecciones se localizan en `web/lib/lesson-localization.ts`.
+- La ruta inglesa muestra un aviso cuando una lección o sus prácticas contienen material en español. El código y las salidas ejecutables se conservan al cambiar de idioma.
+- Para sumar una etiqueta de interfaz, añadir la misma clave a los catálogos `es` y `en` de `web/lib/i18n.ts`. Para sumar una lección, añadir título, teoría e instrucciones en la posición correspondiente de `web/lib/lesson-localization.ts`.
 - La traducción no cambia código, palabras clave ni nombres de lenguajes.
-- Las ocho rutas cuentan con 40 lecciones revisadas y organizadas desde fundamentos hasta temas avanzados; la validación de cada runtime queda pendiente para la Fase 7.
+- Cada uno de los ocho cursos se estructura en **7 unidades progresivas** desde fundamentos hasta dominio avanzado; la validación integral de cada runtime se completa en la Fase 7.
 - Usar explicaciones directas y ejemplos cotidianos. Evitar metáforas de infiltración/ciberseguridad cuando no enseñan el concepto.
-- Cada práctica ejecutable debe indicar qué cambiar, dónde hacerlo y qué salida se espera. Mantener demos de observación separadas de retos que requieren editar código.
+- Cada lección incluye teoría enriquecida, contexto, comparativa/errores comunes cuando aplican, recorrido en `ConceptVisualizer`, ejemplos ejecutables en `RunnableExample` y **al menos 4 ejercicios progresivos interactivos** en `LessonWorkbench`. Cada práctica ejecutable debe indicar qué cambiar, dónde hacerlo y qué salida se espera; las demos de solo lectura viven en `RunnableExample` y no sustituyen los retos interactivos de `LessonWorkbench`.
+- Cada unidad culmina con un examen teórico + práctico (`/aprender/[language]/examen/[unitSlug]`) que desbloquea la siguiente unidad y otorga XP sin emitir certificados ni diplomas.
 - El backend devuelve `correct` por intento, separado de `status` de ejecución y del progreso histórico. Una salida esperada vacía no constituye una pauta suficiente; se requiere salida comparable o un harness de validación.
-- Los harnesses y casos ocultos viven dentro del JSON de la lección, pero no se exponen en GraphQL ni al navegador. Se usan para probar funciones con entradas variadas; SQL compara encabezados, cantidad de filas y valores de cada celda del CSV.
-- La estructura objetivo de lección es: objetivo, explicación corta, ejemplo comentado, práctica guiada, reto independiente y resumen. No mostrar secciones hasta que el currículo tenga ese contenido.
-
-## Hoja de ruta de temas
-
-- Temas disponibles: claro y oscuro.
-- El valor inicial sigue la preferencia del sistema operativo; el selector permite volver a ese valor o fijar temporalmente el opuesto.
-- La preferencia manual se guarda localmente, se sincroniza entre pestañas y se aplica antes del primer pintado.
-- La revisión visual final de contraste y foco se completa en la Fase 7.
+- Los harnesses y casos ocultos viven dentro del JSON de la lección o examen, sin exponerse en GraphQL ni al navegador. Se usan para probar funciones con entradas variadas; SQL compara encabezados, cantidad de filas y valores de cada celda del CSV.
+- La estructura de lección es: objetivo, teoría enriquecida con contexto y comparativas/errores comunes cuando aplican, ejemplo comentado (`RunnableExample`), recorrido visual (`ConceptVisualizer`), práctica guiada progresiva de al menos 4 ejercicios (`LessonWorkbench`) y resumen. No mostrar secciones vacías hasta que el currículo tenga ese contenido.
 
 ## Mapa del código
 
-La página de lección organiza el recorrido en tres áreas: ruta del lenguaje, lectura con ejemplos ejecutables de solo lectura e índice de secciones. La práctica queda al final en una tarjeta con resultado esperado y consola. CodeMirror aporta sintaxis y sangría en los ocho lenguajes. Los ejemplos de lectura usan el sandbox sin guardar avance, mientras que la práctica mantiene la corrección y el progreso de la lección.
+La arquitectura web separa tokens y layout puro CSS en `web/app/globals.css`, resolución de rutas e idioma en `web/proxy.ts` y `web/lib/i18n.ts`, y vistas modulares sin dependencias de Tailwind. El inicio combina un carrusel interactivo de lenguajes con `CourseCatalogGrid`. Las rutas de curso, lección y examen comparten `CourseShell` (`300px` sidebar desktop + drawer móvil con filtro terminal y árbol de unidades, lecciones y exámenes). La portada del curso abre con `LanguageCourseHero`, cada lección integra `ReadingProgress`, `ConceptVisualizer`, artículo con `RunnableExample` y `LessonOutline` sticky, y `LessonWorkbench` multi-ejercicio (o `LockedGate`), y cada cierre de unidad ofrece `UnitExamWorkbench` en `/aprender/[language]/examen/[unitSlug]`.
 
-El inicio presenta un carrusel manual de los ocho lenguajes con navegación táctil, botones, teclado y una terminal con ejemplos propios. La paleta usa índigo para navegación y acciones, azul pizarra como base y menta para los resultados de la terminal. El curso y sus lecciones comparten un índice por unidades que identifica la lección activa y el progreso. La teoría y las consignas admiten Markdown con tablas y fragmentos de código. El perfil ofrece un acceso directo a la siguiente lección pendiente de un lenguaje ya iniciado y mantiene el desglose del avance por lenguaje.
-
-La revisión pública de [AprenderRust](https://aprenderust.dev) incluyó el menú de la portada, lecciones de fundamentos y avanzadas, playground, progreso y acceso. La portada agrupa el temario en unidades. Las lecciones combinan un artículo con secciones, bloques de código y navegación lateral. El playground tiene un espacio dedicado y el acceso tiene su propia ruta. CodeNexus usa estos patrones con un carrusel multilenguaje y una práctica integrada en cada lección.
-
-- Tokens globales y reglas responsive: `web/app/globals.css`
-- Selector principal de lenguajes: `web/app/[locale]/page.tsx`
+- Guía operativa para agentes: `AGENTS.md`
+- Fuente raíz y fuentes/meta/script pre-pintado de tema: `web/app/layout.tsx`
+- Tokens globales **Tactile Editorial Terminal**, layout `CourseShell` y responsive: `web/app/globals.css`
+- Inicio y selector de lenguajes: `web/app/[locale]/page.tsx`
+- Catálogo filtrable de cursos: `web/app/components/course-catalog-grid.tsx`
 - Portada del curso: `web/app/[locale]/aprender/[language]/page.tsx`
+- Shell persistente de curso, lección y examen (sidebar + drawer móvil): `web/app/components/course-shell.tsx`
+- Hero de portada de curso: `web/app/components/language-course-hero.tsx`
 - Índice/búsqueda de curso: `web/app/components/course-navigator.tsx`
 - Vista de lección: `web/app/[locale]/aprender/[language]/[lessonId]/page.tsx`
-- Editor de práctica: `web/app/components/lesson-workbench.tsx`
+- Vista de examen de unidad: `web/app/[locale]/aprender/[language]/examen/[unitSlug]/page.tsx`
+- Barra de progreso de lectura: `web/app/components/reading-progress.tsx`
+- Visualizador interactivo de 3 pasos: `web/app/components/concept-visualizer.tsx`
+- Ejemplos ejecutables aislados en artículo: `web/app/components/runnable-example.tsx`
+- Editor de práctica multi-ejercicio y consola: `web/app/components/lesson-workbench.tsx`
+- Workbench de examen teórico + práctico de unidad: `web/app/components/unit-exam-workbench.tsx`
+- Puerta de bloqueo progresivo para lecciones y exámenes: `web/app/components/locked-gate.tsx`
 - Acceso y perfil: `web/app/[locale]/login/page.tsx`, `web/app/[locale]/perfil/page.tsx`
 - Catálogo de interfaz y rutas localizadas: `web/lib/i18n.ts`
 - Traducción de las primeras cinco lecciones por lenguaje: `web/lib/lesson-localization.ts`
-- Nombres, acentos y resúmenes de lenguajes: `web/lib/catalog.ts`
-- Seguimiento y criterios de aceptación: `PLAN_MEJORAS_WEB.md`
+- Nombres, acentos (`--lang-accent-*`) y resúmenes de lenguajes: `web/lib/catalog.ts`
+- Seguimiento de fases y criterios de aceptación: `PLAN_MEJORAS_WEB.md`
 
 ## Checklist de cambios de diseño
 
-Actualizar este documento cuando cambie alguna decisión:
+Actualizar este documento y `AGENTS.md` cuando cambie alguna decisión:
 
 - [ ] Navegación, rutas o recorrido de aprendizaje
 - [ ] Nuevo token, componente o comportamiento responsive

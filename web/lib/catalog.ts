@@ -1,20 +1,26 @@
+export type LanguageCategory = "web" | "systems" | "data";
+
 export type Language = {
   slug: string;
   name: string;
   mark: string;
   color: string;
+  accentDark: string;
+  category: LanguageCategory;
+  runtime: string;
+  extension: string;
   summary: string;
 };
 
 export const languages: Language[] = [
-  { slug: "python", name: "Python", mark: "Py", color: "#3776ab", summary: "Empieza con una sintaxis clara y resuelve problemas paso a paso." },
-  { slug: "javascript", name: "JavaScript", mark: "JS", color: "#a57b00", summary: "Aprende el lenguaje que da vida a la web." },
-  { slug: "typescript", name: "TypeScript", mark: "TS", color: "#3178c6", summary: "Escribe JavaScript con tipos que te ayudan a pensar." },
-  { slug: "java", name: "Java", mark: "Jv", color: "#b45b32", summary: "Construye programas sólidos con clases y objetos." },
-  { slug: "c", name: "C", mark: "C", color: "#566e9e", summary: "Entiende memoria, funciones y los fundamentos de bajo nivel." },
-  { slug: "cpp", name: "C++", mark: "C+", color: "#435ca8", summary: "Combina control preciso con herramientas modernas." },
-  { slug: "rust", name: "Rust", mark: "Rs", color: "#aa6038", summary: "Aprende seguridad de memoria desde el primer ejercicio." },
-  { slug: "sql", name: "SQL", mark: "SQL", color: "#287f8b", summary: "Haz preguntas a los datos y encuentra respuestas." },
+  { slug: "python", name: "Python", mark: "Py", color: "#2f6ea5", accentDark: "#5ca4e6", category: "data", runtime: "python3", extension: "py", summary: "Empieza con una sintaxis clara y resuelve problemas paso a paso." },
+  { slug: "javascript", name: "JavaScript", mark: "JS", color: "#a87600", accentDark: "#f5c542", category: "web", runtime: "node", extension: "js", summary: "Aprende el lenguaje que da vida a la web." },
+  { slug: "typescript", name: "TypeScript", mark: "TS", color: "#2968b3", accentDark: "#5ea1f2", category: "web", runtime: "tsc + node", extension: "ts", summary: "Escribe JavaScript con tipos que te ayudan a pensar." },
+  { slug: "java", name: "Java", mark: "Jv", color: "#b94c24", accentDark: "#f07c51", category: "systems", runtime: "javac", extension: "java", summary: "Construye programas sólidos con clases y objetos." },
+  { slug: "c", name: "C", mark: "C", color: "#4c6594", accentDark: "#82a0d9", category: "systems", runtime: "gcc", extension: "c", summary: "Entiende memoria, funciones y los fundamentos de bajo nivel." },
+  { slug: "cpp", name: "C++", mark: "C+", color: "#3e54a3", accentDark: "#7b93eb", category: "systems", runtime: "g++", extension: "cpp", summary: "Combina control preciso con herramientas modernas." },
+  { slug: "rust", name: "Rust", mark: "Rs", color: "#d4440c", accentDark: "#ff7847", category: "systems", runtime: "rustc", extension: "rs", summary: "Aprende seguridad de memoria desde el primer ejercicio." },
+  { slug: "sql", name: "SQL", mark: "SQL", color: "#1c7985", accentDark: "#43c1d1", category: "data", runtime: "psql", extension: "sql", summary: "Haz preguntas a los datos y encuentra respuestas." },
 ];
 
 export function getLanguage(slug: string) {
@@ -33,4 +39,10 @@ export function englishLanguageSummary(slug: string) {
     sql: "Ask questions of data and find answers.",
   };
   return summaries[slug] ?? "Learn programming through practical lessons.";
+}
+
+export function getLanguageCategoryLabel(category: LanguageCategory, locale: "es" | "en"): string {
+  if (category === "web") return "Web";
+  if (category === "systems") return locale === "es" ? "Sistemas" : "Systems";
+  return locale === "es" ? "Datos" : "Data";
 }

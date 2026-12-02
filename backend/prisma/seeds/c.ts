@@ -1,8 +1,9 @@
 import { PrismaClient, LessonType } from '@prisma/client';
+import { enrichNativeLanguageSeed } from './native-language-curriculum';
 import { SeederFunction, LanguageSeed } from './types';
 
 export const getCSeed: SeederFunction = async (prisma: PrismaClient): Promise<LanguageSeed> => {
-  return {
+  const seed: LanguageSeed = {
     slug: "c",
     name: "C",
     version: "11",
@@ -565,4 +566,5 @@ export const getCSeed: SeederFunction = async (prisma: PrismaClient): Promise<La
       }
     ]
   };
+  return enrichNativeLanguageSeed(seed, 'c');
 };

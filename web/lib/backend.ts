@@ -1,4 +1,49 @@
 import "server-only";
+import type { SignInProfile } from "./session";
+
+export type LessonExample = {
+  id: string;
+  title: string;
+  explanation: string;
+  code: string;
+  expectedOutput: string;
+};
+
+export type LessonExercise = {
+  id: string;
+  title: string;
+  prompt: string;
+  hint: string;
+  initialCode: string;
+  expectedOutput: string;
+};
+
+export type UnitExamQuestion = {
+  id: string;
+  prompt: string;
+  codeSnippet?: string | null;
+  options: string[];
+};
+
+export type UnitExamPracticalTask = {
+  id: string;
+  title: string;
+  prompt: string;
+  hint: string;
+  initialCode: string;
+  expectedOutput: string;
+};
+
+export type UnitExam = {
+  id: string;
+  conceptId: string;
+  title: string;
+  description: string;
+  passingScore: number;
+  xpReward: number;
+  theoryQuestions: UnitExamQuestion[];
+  practicalTasks: UnitExamPracticalTask[];
+};
 
 export type Lesson = {
   id: string;
@@ -9,8 +54,12 @@ export type Lesson = {
   content?: {
     instructions?: string | null;
     theory?: string | null;
+    context?: string | null;
+    comparison?: string | null;
     initialCode?: string | null;
     expectedOutput?: string | null;
+    examples?: LessonExample[] | null;
+    exercises?: LessonExercise[] | null;
   } | null;
   language?: { slug: string; name?: string } | null;
 };
@@ -22,6 +71,46 @@ export type Concept = {
   description: string;
   orderIndex: number;
   lessons: Lesson[];
+  exam?: UnitExam | null;
+};
+
+export type LessonExerciseProgress = {
+  lessonId: string;
+  status: string;
+  completedExercises: string[];
+};
+
+export type UnitExamProgress = {
+  examId: string;
+  passed: boolean;
+  theoryScore: number;
+  theoryPassed: boolean;
+  passedPracticals: string[];
+  attemptsCount: number;
+};
+
+export type LearningProgress = {
+  completedLessons: string[];
+  lessonProgress: LessonExerciseProgress[];
+  examProgress: UnitExamProgress[];
+};
+
+export type UnitExamQuestionFeedback = {
+  questionId: string;
+  correct: boolean;
+  selectedIndex: number;
+  correctIndex: number;
+  explanation: string;
+};
+
+export type UnitExamTheoryResult = {
+  examId: string;
+  theoryScore: number;
+  passingScore: number;
+  theoryPassed: boolean;
+  examPassed: boolean;
+  xpAwarded: number;
+  questionResults: UnitExamQuestionFeedback[];
 };
 
 export type Profile = {
@@ -29,7 +118,7 @@ export type Profile = {
   xp: number;
   currentStreak: number;
   completedLessons: string[];
-  user: { id: string; username: string; avatarUrl?: string | null } | null;
+  user: { id: string; username: string; displayName?: string | null; defaultDisplayName?: string; avatarUrl?: string | null } | null;
 };
 
 const endpoint = process.env.BACKEND_GRAPHQL_URL ?? "http://localhost:3000/graphql";
@@ -56,17 +145,26 @@ export async function queryBackend<T>(query: string, variables?: Record<string, 
   return payload.data;
 }
 
-export async function getCurriculum() {
-  const data = await queryBackend<{ concepts: Concept[] }>(`query WebCurriculum {
-    concepts {
-      id title description orderIndex
+export async function getCurriculum(languageSlug?: string) {
+  const data = await queryBackend<{ concepts: Concept[] }>(`query WebCurriculum($languageSlug: String) {
+    concepts(languageSlug: $languageSlug) {
+      id slug title description orderIndex
       lessons {
         id title type xpReward orderIndex
-        content { instructions theory initialCode expectedOutput }
+        ${languageSlug ? `content {
+          instructions theory context comparison initialCode expectedOutput
+          examples { id title explanation code expectedOutput }
+          exercises { id title prompt hint initialCode expectedOutput }
+        }` : ''}
         language { slug name }
       }
+      exam {
+        id conceptId title description passingScore xpReward
+        ${languageSlug ? `theoryQuestions { id prompt codeSnippet options }
+        practicalTasks { id title prompt hint initialCode expectedOutput }` : ''}
+      }
     }
-  }`);
+  }`, { languageSlug });
   return data.concepts;
 }
 
@@ -77,13 +175,68 @@ export async function validateWebSession(userId: string, token: string) {
   return data.validateWebSession;
 }
 
-export async function getProfile(userId: string, token: string) {
+export async function getProfile(userId: string, token: string, signInProfile?: SignInProfile | null) {
   if (!(await validateWebSession(userId, token))) throw new SessionExpiredError();
   const data = await queryBackend<{ gamificationProfile: Profile }>(`query WebProfile($userId: String!) {
     gamificationProfile(userId: $userId) {
       level xp currentStreak completedLessons
-      user { id username avatarUrl }
+      user { id username displayName avatarUrl }
     }
   }`, { userId }, token);
-  return data.gamificationProfile;
+  const profile = data.gamificationProfile;
+  if (!profile.user) return profile;
+  const defaultDisplayName = signInProfile?.displayName || profile.user.username;
+  return {
+    ...profile,
+    user: {
+      ...profile.user,
+      username: profile.user.displayName || defaultDisplayName,
+      defaultDisplayName,
+      avatarUrl: signInProfile ? signInProfile.avatarUrl : profile.user.avatarUrl,
+    },
+  };
+}
+
+export async function updateDisplayName(userId: string, displayName: string | null, token: string) {
+  const data = await queryBackend<{ updateUser: { id: string; displayName: string | null } }>(`mutation WebUpdateDisplayName($input: UpdateUserInput!) {
+    updateUser(input: $input) { id displayName }
+  }`, { input: { id: userId, displayName } }, token);
+  return data.updateUser;
+}
+
+export async function getLearningProgress(userId: string, token: string): Promise<LearningProgress> {
+  if (!(await validateWebSession(userId, token))) throw new SessionExpiredError();
+  const data = await queryBackend<{ learningProgress: LearningProgress }>(`query WebLearningProgress($userId: String!) {
+    learningProgress(userId: $userId) {
+      completedLessons
+      lessonProgress { lessonId status completedExercises }
+      examProgress { examId passed theoryScore theoryPassed passedPracticals attemptsCount }
+    }
+  }`, { userId }, token);
+  return data.learningProgress;
+}
+
+export async function submitUnitExamTheory(
+  examId: string,
+  answers: { questionId: string; selectedIndex: number }[],
+  token: string,
+): Promise<UnitExamTheoryResult> {
+  const data = await queryBackend<{ submitUnitExamTheory: UnitExamTheoryResult }>(`mutation WebSubmitUnitExamTheory($examId: String!, $answers: [ExamTheoryAnswerInput!]!) {
+    submitUnitExamTheory(input: { examId: $examId, answers: $answers }) {
+      examId
+      theoryScore
+      passingScore
+      theoryPassed
+      examPassed
+      xpAwarded
+      questionResults {
+        questionId
+        correct
+        selectedIndex
+        correctIndex
+        explanation
+      }
+    }
+  }`, { examId, answers }, token);
+  return data.submitUnitExamTheory;
 }

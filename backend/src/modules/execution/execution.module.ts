@@ -5,11 +5,13 @@ import { ExecutionResolver } from './execution.resolver';
 import { ExecutionGateway } from './execution.gateway';
 import { GamificationModule } from '../gamification/gamification.module';
 import { IamModule } from '../iam/iam.module';
+import { LearningModule } from '../learning/learning.module';
 
 @Module({
   imports: [
     GamificationModule,
     IamModule,
+    LearningModule,
     ClientsModule.register([
       {
         name: 'EXECUTION_QUEUE',

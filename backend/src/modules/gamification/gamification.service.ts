@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma/prisma.service';
 import { GamificationProfile } from './models/gamification-profile.model';
@@ -204,26 +205,63 @@ export class GamificationService {
       };
 
       // 2. DESBLOQUEO DE HITOS (Logros, Títulos y Objetos)
+      const countedLessons = await this.prisma.lesson.count({
+        where: { languageId: lesson.languageId, isArchived: false },
+      });
+      const totalLanguageLessons = countedLessons > 0 ? countedLessons : 40;
+      const threshold25 = Math.max(1, Math.ceil(totalLanguageLessons * 0.25));
+      const threshold50 = Math.max(2, Math.ceil(totalLanguageLessons * 0.5));
+      const threshold75 = Math.max(3, Math.ceil(totalLanguageLessons * 0.75));
+      const threshold100 = Math.max(4, totalLanguageLessons);
+
       const completedCount = skills[lang].completed;
-      if (completedCount === 10) {
-        if (!inventory.includes(`Póster Holográfico de ${lang}`)) inventory.push(`Póster Holográfico de ${lang}`);
-        await unlockAchievement(`primer-paso-${lang.toLowerCase()}`, `Primeros Pasos en ${lang}`, `Completa 10 lecciones de ${lang}.`);
-        await unlockTitle(`Novato de ${lang}`, `Comenzó su viaje en ${lang}.`);
-      }
-      if (completedCount === 20) {
-        if (!inventory.includes(`Tema Hacker ${lang}`)) inventory.push(`Tema Hacker ${lang}`);
-        await unlockAchievement(`explorador-${lang.toLowerCase()}`, `Explorador de ${lang}`, `Completa 20 lecciones de ${lang}.`);
-        await unlockTitle(`Explorador de ${lang}`, `Superó la mitad del entrenamiento de ${lang}.`);
-      }
-      if (completedCount === 30) {
-        if (!inventory.includes(`Servidor Dedicado ${lang}`)) inventory.push(`Servidor Dedicado ${lang}`);
-        await unlockAchievement(`experto-${lang.toLowerCase()}`, `Experto en ${lang}`, `Completa 30 lecciones de ${lang}.`);
-        await unlockTitle(`Arquitecto de ${lang}`, `Dominó los conceptos avanzados de ${lang}.`);
-      }
-      if (completedCount === 40) {
-        if (!inventory.includes(`Trofeo de Maestría en ${lang}`)) inventory.push(`Trofeo de Maestría en ${lang}`);
-        await unlockAchievement(`maestro-${lang.toLowerCase()}`, `Maestro de ${lang}`, `Completa el 100% del currículum de ${lang}.`);
-        await unlockTitle(`Dios de ${lang}`, `Alcanzó la maestría total en ${lang}.`);
+      const milestones = [
+        {
+          threshold: threshold25,
+          item: `Póster Holográfico de ${lang}`,
+          slug: `primer-paso-${lang.toLowerCase()}`,
+          achName: `Primeros Pasos en ${lang}`,
+          achDesc: `Completa ${threshold25} lecciones de ${lang}.`,
+          titleName: `Novato de ${lang}`,
+          titleDesc: `Comenzó su viaje en ${lang}.`,
+        },
+        {
+          threshold: threshold50,
+          item: `Tema Hacker ${lang}`,
+          slug: `explorador-${lang.toLowerCase()}`,
+          achName: `Explorador de ${lang}`,
+          achDesc: `Completa ${threshold50} lecciones de ${lang}.`,
+          titleName: `Explorador de ${lang}`,
+          titleDesc: `Superó la mitad del entrenamiento de ${lang}.`,
+        },
+        {
+          threshold: threshold75,
+          item: `Servidor Dedicado ${lang}`,
+          slug: `experto-${lang.toLowerCase()}`,
+          achName: `Experto en ${lang}`,
+          achDesc: `Completa ${threshold75} lecciones de ${lang}.`,
+          titleName: `Arquitecto de ${lang}`,
+          titleDesc: `Dominó los conceptos avanzados de ${lang}.`,
+        },
+        {
+          threshold: threshold100,
+          item: `Trofeo de Maestría en ${lang}`,
+          slug: `maestro-${lang.toLowerCase()}`,
+          achName: `Maestro de ${lang}`,
+          achDesc: `Completa el 100% del currículum de ${lang}.`,
+          titleName: `Dios de ${lang}`,
+          titleDesc: `Alcanzó la maestría total en ${lang}.`,
+        },
+      ];
+
+      for (const milestone of milestones) {
+        if (completedCount >= milestone.threshold) {
+          if (!inventory.includes(milestone.item)) {
+            inventory.push(milestone.item);
+          }
+          await unlockAchievement(milestone.slug, milestone.achName, milestone.achDesc);
+          await unlockTitle(milestone.titleName, milestone.titleDesc);
+        }
       }
     }
 
@@ -235,6 +273,22 @@ export class GamificationService {
     await this.incrementDailyQuestProgress(userId, 'LESSON_COMPLETED');
 
     return true;
+  }
+
+  async addXpForExam(userId: string, xpToAdd: number, tx: Prisma.TransactionClient): Promise<number> {
+    const user = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { plan: true } });
+    const xpAwarded = user.plan === 'PREMIUM' ? xpToAdd * 2 : xpToAdd;
+    const profile = await tx.gamificationProfile.upsert({
+      where: { userId },
+      create: { userId, xp: xpAwarded },
+      update: { xp: { increment: xpAwarded } },
+      select: { xp: true },
+    });
+    await tx.gamificationProfile.update({
+      where: { userId },
+      data: { level: Math.floor(Math.sqrt(profile.xp / 100)) + 1 },
+    });
+    return xpAwarded;
   }
 
   async equipTitle(userId: string, titleId: string): Promise<boolean> {

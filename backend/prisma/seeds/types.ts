@@ -7,18 +7,46 @@ export interface ConceptSeed {
   orderIndex: number;
 }
 
+export interface HiddenValidation {
+  prefixCode?: string;
+  sampleHarness?: string;
+  hiddenHarness: string;
+  hiddenExpectedOutput: string;
+}
+
+export interface LessonExample {
+  id: string;
+  title: string;
+  explanation: string;
+  code: string;
+  expectedOutput: string;
+}
+
+export interface LessonExerciseSeed {
+  id: string;
+  title: string;
+  prompt: string;
+  hint: string;
+  initialCode: string;
+  expectedOutput: string;
+  referenceSolution: string;
+  mustContain?: string[];
+  mustNotContain?: string[];
+  /** Server-only harness. GraphQL deliberately does not expose this field. */
+  hiddenValidation?: HiddenValidation;
+}
+
 export interface LessonContent {
   theory?: string; // Optional for missions
+  context?: string;
+  comparison?: string;
   instructions: string;
   initialCode: string;
   expectedOutput?: string; // For execution validation
   /** Server-only harness. GraphQL deliberately does not expose this field. */
-  hiddenValidation?: {
-    prefixCode?: string;
-    sampleHarness?: string;
-    hiddenHarness: string;
-    hiddenExpectedOutput: string;
-  };
+  hiddenValidation?: HiddenValidation;
+  examples?: LessonExample[];
+  exercises?: LessonExerciseSeed[];
   quizOptions?: string[]; // For quiz missions
   correctOptionIndex?: number; // Index of the correct answer
 }
@@ -27,14 +55,49 @@ export interface LessonSeed {
   title: string;
   /** Existing title used to update the same lesson row without losing its ID/progress. */
   previousTitle?: string;
+  /** Additional legacy titles used to reconcile renamed lessons safely. */
+  previousTitles?: string[];
   type: LessonType;
   xpReward: number;
   content: LessonContent;
 }
 
+export interface ExamTheoryQuestionSeed {
+  id: string;
+  prompt: string;
+  codeSnippet?: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface ExamPracticalTaskSeed {
+  id: string;
+  title: string;
+  prompt: string;
+  hint: string;
+  initialCode: string;
+  expectedOutput: string;
+  referenceSolution: string;
+  mustContain?: string[];
+  mustNotContain?: string[];
+  /** Server-only harness. GraphQL deliberately does not expose this field. */
+  hiddenValidation?: HiddenValidation;
+}
+
+export interface UnitExamSeed {
+  title: string;
+  description: string;
+  passingScore?: number;
+  xpReward?: number;
+  theoryQuestions: ExamTheoryQuestionSeed[];
+  practicalTasks: ExamPracticalTaskSeed[];
+}
+
 export interface SectionSeed {
   concept: ConceptSeed;
   lessons: LessonSeed[]; // Lessons and missions for this concept
+  exam?: UnitExamSeed;
 }
 
 export interface LanguageSeed {

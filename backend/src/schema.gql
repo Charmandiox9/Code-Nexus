@@ -13,6 +13,7 @@ type Achievement {
 type AuthResponse {
   """Token JWT para enviar en el header de autorización"""
   accessToken: String!
+  signInProfile: SignInProfile
   user: User!
 }
 
@@ -31,9 +32,11 @@ type CodePet {
 
 type Concept {
   description: String!
+  exam: UnitExam
   id: ID!
   lessons: [Lesson!]
   orderIndex: Int!
+  slug: String!
   title: String!
 }
 
@@ -58,14 +61,26 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+input ExamTheoryAnswerInput {
+  questionId: String!
+  selectedIndex: Int!
+}
+
 type ExecutionResult {
   correct: Boolean
+  examPassed: Boolean
   executionTimeMs: Int!
+  exerciseId: String
   feedback: String
+  lessonCompleted: Boolean
   memoryDump: String
+  passedExercises: [String!]
+  passedPracticals: [String!]
   status: String!
   stderr: String!
   stdout: String!
+  totalExercises: Int
+  totalPracticals: Int
 }
 
 type GamificationProfile {
@@ -114,6 +129,12 @@ type Language {
   slug: String!
 }
 
+type LearningProgress {
+  completedLessons: [String!]!
+  examProgress: [UnitExamProgress!]!
+  lessonProgress: [LessonExerciseProgress!]!
+}
+
 type Lesson {
   content: LessonContent
   id: ID!
@@ -125,10 +146,37 @@ type Lesson {
 }
 
 type LessonContent {
+  comparison: String
+  context: String
+  examples: [LessonExampleModel!]
+  exercises: [LessonExerciseModel!]
   expectedOutput: String
   initialCode: String
   instructions: String
   theory: String
+}
+
+type LessonExampleModel {
+  code: String!
+  expectedOutput: String!
+  explanation: String!
+  id: String!
+  title: String!
+}
+
+type LessonExerciseModel {
+  expectedOutput: String!
+  hint: String!
+  id: String!
+  initialCode: String!
+  prompt: String!
+  title: String!
+}
+
+type LessonExerciseProgress {
+  completedExercises: [String!]!
+  lessonId: String!
+  status: String!
 }
 
 input LoginInput {
@@ -136,13 +184,13 @@ input LoginInput {
   password: String!
 }
 
-input LoginWithGoogleInput {
-  idToken: String!
-}
-
 input LoginWithGitHubInput {
   code: String!
   redirectUri: String!
+}
+
+input LoginWithGoogleInput {
+  idToken: String!
 }
 
 type Mutation {
@@ -175,18 +223,18 @@ type Mutation {
   """Inicia sesión y devuelve un JWT"""
   login(input: LoginInput!): AuthResponse!
 
-  """Inicia sesión o registra usuario con Google"""
-  loginWithGoogle(input: LoginWithGoogleInput!): AuthResponse!
   """Inicia sesión o registra usuario con GitHub"""
   loginWithGitHub(input: LoginWithGitHubInput!): AuthResponse!
+
+  """Inicia sesión o registra usuario con Google"""
+  loginWithGoogle(input: LoginWithGoogleInput!): AuthResponse!
   markAllNotificationsAsRead(userId: String!): Boolean!
   markNotificationAsRead(id: String!, userId: String!): Notification!
   sendFriendRequest(targetUsername: String!, userId: String!): Boolean!
 
-  """Gasta cristales para comprar en la tienda"""
-
   """Envía un fragmento de código al motor de ejecución aislado"""
   submitCode(input: SubmitCodeInput!): ExecutionResult!
+  submitUnitExamTheory(input: SubmitUnitExamTheoryInput!): UnitExamTheoryResult!
 
   """Actualiza la disposición del laboratorio 3D del usuario"""
   updateLabLayout(positions: JSONObject!, rotations: JSONObject!, userId: String!): GamificationProfile!
@@ -218,7 +266,7 @@ enum PlanType {
 }
 
 type Query {
-  concepts: [Concept!]!
+  concepts(languageSlug: String): [Concept!]!
 
   """Obtiene el perfil de gamificación (niveles, xp, rachas) de un usuario"""
   gamificationProfile(userId: String!): GamificationProfile!
@@ -238,10 +286,16 @@ type Query {
   getNotifications(userId: String!): [Notification!]!
   getProMentorAnalysis(code: String!, errorMessage: String!, task: String!, userId: String!): String!
   getUnreadNotificationsCount(userId: String!): Int!
+  learningProgress(userId: String!): LearningProgress!
 
   """Obtiene la lista de todos los usuarios"""
   users: [User!]!
   validateWebSession(userId: String!): Boolean!
+}
+
+type SignInProfile {
+  avatarUrl: String
+  displayName: String!
 }
 
 type StoreItem {
@@ -257,9 +311,17 @@ type StoreItem {
 
 input SubmitCodeInput {
   code: String!
+  examId: String
+  exerciseId: String
   language: String!
   lessonId: String
+  taskId: String
   userId: ID
+}
+
+input SubmitUnitExamTheoryInput {
+  answers: [ExamTheoryAnswerInput!]!
+  examId: String!
 }
 
 type Title {
@@ -268,8 +330,63 @@ type Title {
   name: String!
 }
 
+type UnitExam {
+  conceptId: String!
+  description: String!
+  id: ID!
+  passingScore: Int!
+  practicalTasks: [UnitExamPracticalTaskModel!]!
+  theoryQuestions: [UnitExamQuestionModel!]!
+  title: String!
+  xpReward: Int!
+}
+
+type UnitExamPracticalTaskModel {
+  expectedOutput: String!
+  hint: String!
+  id: String!
+  initialCode: String!
+  prompt: String!
+  title: String!
+}
+
+type UnitExamProgress {
+  attemptsCount: Int!
+  examId: String!
+  passed: Boolean!
+  passedPracticals: [String!]!
+  theoryPassed: Boolean!
+  theoryScore: Int!
+}
+
+type UnitExamQuestionFeedback {
+  correct: Boolean!
+  correctIndex: Int!
+  explanation: String!
+  questionId: String!
+  selectedIndex: Int!
+}
+
+type UnitExamQuestionModel {
+  codeSnippet: String
+  id: String!
+  options: [String!]!
+  prompt: String!
+}
+
+type UnitExamTheoryResult {
+  examId: String!
+  examPassed: Boolean!
+  passingScore: Int!
+  questionResults: [UnitExamQuestionFeedback!]!
+  theoryPassed: Boolean!
+  theoryScore: Int!
+  xpAwarded: Int!
+}
+
 input UpdateUserInput {
   avatarUrl: String
+  displayName: String
   id: String!
   username: String
 }
@@ -278,6 +395,7 @@ input UpdateUserInput {
 type User {
   avatarUrl: String
   createdAt: DateTime!
+  displayName: String
   email: String!
   githubId: String
   googleId: String

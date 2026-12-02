@@ -1,8 +1,9 @@
 import { PrismaClient, LessonType } from '@prisma/client';
-import { SeederFunction } from './types';
+import { enrichNativeLanguageSeed } from './native-language-curriculum';
+import { SeederFunction, LanguageSeed } from './types';
 
 export const getJavaSeed: SeederFunction = async (prisma) => {
-  return {
+  const seed: LanguageSeed = {
     slug: 'java',
     name: 'Java',
     version: '21',
@@ -565,4 +566,5 @@ export const getJavaSeed: SeederFunction = async (prisma) => {
       }
     ]
   };
+  return enrichNativeLanguageSeed(seed, 'java');
 };
