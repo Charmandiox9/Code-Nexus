@@ -22,4 +22,25 @@ export class ExecutionResult {
 
   @Field(() => String, { nullable: true })
   feedback?: string;
+
+  @Field(() => String, { nullable: true })
+  exerciseId?: string;
+
+  @Field(() => [String], { nullable: true })
+  passedExercises?: string[];
+
+  @Field(() => Int, { nullable: true })
+  totalExercises?: number;
+
+  @Field(() => Boolean, { nullable: true })
+  lessonCompleted?: boolean;
+
+  @Field(() => Boolean, { nullable: true })
+  examPassed?: boolean;
+
+  @Field(() => [String], { nullable: true })
+  passedPracticals?: string[];
+
+  @Field(() => Int, { nullable: true })
+  totalPracticals?: number;
 }
