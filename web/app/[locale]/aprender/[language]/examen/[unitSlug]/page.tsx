@@ -15,8 +15,26 @@ import { isLocale, localizedPath, messages, type Locale } from "@/lib/i18n";
 import { localizeFirstConcept, localizeLesson } from "@/lib/lesson-localization";
 import { computeCourseProgression, matchesUnitExamSlug } from "@/lib/progression";
 import { readSession } from "@/lib/session";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; language: string; unitSlug: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const { locale: rawLocale, language: slug, unitSlug } = await params;
+  if (!isLocale(rawLocale)) return {};
+  const language = getLanguage(slug);
+  if (!language) return {};
+  const unitName = unitSlug.replace(/[-_]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return pageMetadata({
+    locale: rawLocale,
+    path: `/aprender/${slug}/examen/${unitSlug}`,
+    title: rawLocale === "es" ? `Examen de unidad: ${unitName} — ${language.name}` : `${unitName} unit exam — ${language.name}`,
+    description: rawLocale === "es"
+      ? `Evalúa lo aprendido en la unidad ${unitName} del curso de ${language.name}.`
+      : `Review what you learned in unit ${unitName} of the ${language.name} course.`,
+    index: false,
+  });
+}
 
 export default async function UnitExamPage({ params }: Props) {
   const { locale: rawLocale, language: slug, unitSlug } = await params;

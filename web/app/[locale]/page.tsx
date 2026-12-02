@@ -9,8 +9,22 @@ import { localizeLesson } from "@/lib/lesson-localization";
 import { languages } from "@/lib/catalog";
 import { readSession } from "@/lib/session";
 import { isLocale, localizedPath, messages } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ signin?: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const { locale: rawLocale } = await params;
+  const locale = isLocale(rawLocale) ? rawLocale : "es";
+  return pageMetadata({
+    locale,
+    path: "/",
+    title: locale === "es" ? "Aprende programación practicando" : "Learn programming by building",
+    description: locale === "es"
+      ? "Aprende Python, JavaScript, TypeScript, Java, C, C++, Rust y SQL con lecciones interactivas y código ejecutable."
+      : "Learn Python, JavaScript, TypeScript, Java, C, C++, Rust, and SQL with interactive lessons and runnable code.",
+  });
+}
 
 export default async function HomePage({ params, searchParams }: Props) {
   const { locale: rawLocale } = await params;

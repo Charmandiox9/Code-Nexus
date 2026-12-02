@@ -17,8 +17,25 @@ import { readSession } from "@/lib/session";
 import { isLocale, localizedPath, messages, type Locale } from "@/lib/i18n";
 import { localizeFirstConcept, localizeLesson } from "@/lib/lesson-localization";
 import { computeCourseProgression } from "@/lib/progression";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; language: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const { locale: rawLocale, language: slug } = await params;
+  if (!isLocale(rawLocale)) return {};
+  const language = getLanguage(slug);
+  if (!language) return {};
+  const name = language.name;
+  return pageMetadata({
+    locale: rawLocale,
+    path: `/aprender/${slug}`,
+    title: rawLocale === "es" ? `Curso de ${name}: aprende con práctica` : `${name} course: learn by practicing`,
+    description: rawLocale === "es"
+      ? `Aprende ${name} paso a paso con conceptos claros, ejemplos ejecutables y ejercicios interactivos.`
+      : `Learn ${name} step by step with clear concepts, runnable examples, and interactive exercises.`,
+  });
+}
 
 export default async function CoursePage({ params }: Props) {
   const { locale: rawLocale, language: slug } = await params;

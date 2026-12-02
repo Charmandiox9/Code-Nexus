@@ -4,6 +4,7 @@ import { languages } from "@/lib/catalog";
 import { localizedPath, messages, type Locale } from "@/lib/i18n";
 import { LocaleSwitcher } from "@/app/components/locale-switcher";
 import { ThemeToggle } from "@/app/components/theme-toggle";
+import { BrandIdentity } from "@/app/components/brand-identity";
 
 type Props = { username?: string | null; avatarUrl?: string | null; locale?: Locale };
 
@@ -14,8 +15,7 @@ export function SiteHeader({ username, avatarUrl, locale = "es" }: Props) {
     <header className="site-header">
       <div className="header-inner">
         <Link className="brand" href={localizedPath(locale)} aria-label={`CodeNexus, ${t.home}`}>
-          <span className="brand-mark" aria-hidden="true">cn</span>
-          <span>CodeNexus</span>
+          <BrandIdentity />
         </Link>
         <nav className="primary-nav" aria-label={t.mainNavigation}>
           <Link href={localizedPath(locale)}>{t.home}</Link>

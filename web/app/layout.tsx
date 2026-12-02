@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Alfa_Slab_One, Fira_Sans, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import Script from "next/script";
+import { publicSiteUrl } from "@/lib/seo";
 import { cookies, headers } from "next/headers";
 import "./globals.css";
 
@@ -34,8 +35,11 @@ const alfaSlabOne = Alfa_Slab_One({
 });
 
 export const metadata: Metadata = {
-  title: "CodeNexus — aprende programando",
+  metadataBase: publicSiteUrl(),
+  title: { default: "CodeNexus — aprende programando", template: "%s | CodeNexus" },
   description: "Lecciones breves y práctica de código para ocho lenguajes de programación.",
+  applicationName: "CodeNexus",
+  icons: { icon: "/brand/codenexus-icon.png", apple: "/brand/codenexus-icon.png" },
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

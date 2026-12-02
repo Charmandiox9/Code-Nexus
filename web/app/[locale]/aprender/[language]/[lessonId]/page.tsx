@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import Link from "next/link";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { ConceptVisualizer } from "@/app/components/concept-visualizer";
 import { CourseShell } from "@/app/components/course-shell";
@@ -24,8 +25,38 @@ import { readSession } from "@/lib/session";
 import { isLocale, localizedLessonType, localizedPath, messages, type Locale } from "@/lib/i18n";
 import { localizeFirstConcept, localizeLesson } from "@/lib/lesson-localization";
 import { computeCourseProgression, toUnitExamSlug } from "@/lib/progression";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; language: string; lessonId: string }> };
+const loadCourse = cache(getCurriculum);
+
+export async function generateMetadata({ params }: Props) {
+  const { locale: rawLocale, language: slug, lessonId } = await params;
+  if (!isLocale(rawLocale)) return {};
+  const language = getLanguage(slug);
+  if (!language) return {};
+  try {
+    const concepts = await loadCourse(slug);
+    const lesson = concepts.flatMap((concept) => concept.lessons).find((item) => item.id === lessonId && item.language?.slug === slug);
+    if (!lesson) return {};
+    const ordered = concepts.slice().sort((a, b) => a.orderIndex - b.orderIndex)
+      .flatMap((concept) => concept.lessons.slice().sort((a, b) => a.orderIndex - b.orderIndex))
+      .filter((item) => item.language?.slug === slug);
+    const firstFree = ordered[0]?.id === lessonId;
+    const localized = localizeLesson(rawLocale, slug, lesson);
+    return pageMetadata({
+      locale: rawLocale,
+      path: `/aprender/${slug}/${lessonId}`,
+      title: `${localized.title} — ${language.name}`,
+      description: rawLocale === "es"
+        ? `Aprende ${localized.title} en el curso de ${language.name} con una explicación y práctica interactiva.`
+        : `Learn ${localized.title} in the ${language.name} course with a clear explanation and interactive practice.`,
+      index: firstFree,
+    });
+  } catch {
+    return {};
+  }
+}
 
 export default async function LessonPage({ params }: Props) {
   const { locale: rawLocale, language: slug, lessonId } = await params;
@@ -35,7 +66,7 @@ export default async function LessonPage({ params }: Props) {
   const language = getLanguage(slug);
   if (!language) notFound();
   let concepts: Awaited<ReturnType<typeof getCurriculum>>;
-  try { concepts = await getCurriculum(slug); } catch { notFound(); }
+  try { concepts = await loadCourse(slug); } catch { notFound(); }
 
   const sourceConcept = concepts.find((item) => item.lessons.some((lesson) => lesson.id === lessonId && lesson.language?.slug === slug));
   const sourceLesson = sourceConcept?.lessons.find((item) => item.id === lessonId && item.language?.slug === slug);

@@ -14,6 +14,14 @@ import { languages } from "@/lib/catalog";
 import { computeCourseProgression } from "@/lib/progression";
 import { readSession } from "@/lib/session";
 import { isLocale, localizedPath, messages, type Locale } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const t = messages(locale);
+  return pageMetadata({ locale, path: "/perfil", title: t.profile, description: t.loginToSee, index: false });
+}
 
 export default async function ProfilePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: rawLocale } = await params;

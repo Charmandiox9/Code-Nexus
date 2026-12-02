@@ -1,11 +1,27 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteHeader } from "@/app/components/site-header";
+import { BrandIdentity } from "@/app/components/brand-identity";
 import { getProfile } from "@/lib/backend";
 import { readSession } from "@/lib/session";
 import { isLocale, localizedPath, messages, type Locale } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ signin?: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const { locale: rawLocale } = await params;
+  const locale = isLocale(rawLocale) ? rawLocale : "es";
+  return pageMetadata({
+    locale,
+    path: "/login",
+    title: locale === "es" ? "Iniciar sesión" : "Sign in",
+    description: locale === "es"
+      ? "Inicia sesión para guardar tu avance de aprendizaje y continuar desde cualquier dispositivo."
+      : "Sign in to save your learning progress and pick up from any device.",
+    index: false,
+  });
+}
 
 export default async function LoginPage({ params, searchParams }: Props) {
   const [{ locale: rawLocale }, { signin }, session] = await Promise.all([params, searchParams, readSession()]);
@@ -55,7 +71,7 @@ export default async function LoginPage({ params, searchParams }: Props) {
           </section>
 
           <section className="login-card" aria-label={t.login}>
-            <span className="brand-mark" aria-hidden="true">cn</span>
+            <BrandIdentity className="brand-identity-login" />
             {signin && (
               <div className="notice" role="status">
                 {signin === "google-setup"
