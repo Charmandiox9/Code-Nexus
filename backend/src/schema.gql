@@ -13,6 +13,7 @@ type Achievement {
 type AuthResponse {
   """Token JWT para enviar en el header de autorización"""
   accessToken: String!
+  signInProfile: SignInProfile
   user: User!
 }
 
@@ -292,6 +293,11 @@ type Query {
   validateWebSession(userId: String!): Boolean!
 }
 
+type SignInProfile {
+  avatarUrl: String
+  displayName: String!
+}
+
 type StoreItem {
   description: String!
   id: ID!
@@ -380,6 +386,7 @@ type UnitExamTheoryResult {
 
 input UpdateUserInput {
   avatarUrl: String
+  displayName: String
   id: String!
   username: String
 }
@@ -388,6 +395,7 @@ input UpdateUserInput {
 type User {
   avatarUrl: String
   createdAt: DateTime!
+  displayName: String
   email: String!
   githubId: String
   googleId: String

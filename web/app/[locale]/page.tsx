@@ -25,7 +25,7 @@ export default async function HomePage({ params, searchParams }: Props) {
 
   try {
     concepts = await getCurriculum();
-    if (session.userId && session.token) profile = await getProfile(session.userId, session.token);
+    if (session.userId && session.token) profile = await getProfile(session.userId, session.token, session.signInProfile);
   } catch (error) {
     if (!(error instanceof SessionExpiredError)) apiUnavailable = true;
   }

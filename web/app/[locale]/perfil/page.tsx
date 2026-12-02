@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { SiteHeader } from "@/app/components/site-header";
+import { ProfileNameEditor } from "@/app/components/profile-name-editor";
 import {
   getCurriculum,
   getLearningProgress,
@@ -28,7 +29,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
 
   if (session.userId && session.token) {
     const [profileRes, curriculumRes, progressRes] = await Promise.allSettled([
-      getProfile(session.userId, session.token),
+      getProfile(session.userId, session.token, session.signInProfile),
       getCurriculum(),
       getLearningProgress(session.userId, session.token),
     ]);
@@ -190,6 +191,19 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
                 </div>
               </div>
             </section>
+
+            {profile.user && session.userId && session.token && (
+              <ProfileNameEditor
+                displayName={profile.user.displayName ?? null}
+                providerName={profile.user.defaultDisplayName ?? profile.user.username}
+                label={t.profileNameLabel}
+                help={t.profileNameHelp}
+                saveLabel={t.saveProfileName}
+                providerLabel={t.useProviderName}
+                savedLabel={t.profileNameSaved}
+                errorLabel={t.profileNameError}
+              />
+            )}
 
             {unavailable && <div className="notice" role="status">{t.unavailable}</div>}
 

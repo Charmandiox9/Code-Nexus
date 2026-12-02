@@ -75,7 +75,7 @@ export default async function LessonPage({ params }: Props) {
   let sessionExpired = false;
   if (session.userId && session.token) {
     const [profileRes, progressRes] = await Promise.allSettled([
-      getProfile(session.userId, session.token),
+      getProfile(session.userId, session.token, session.signInProfile),
       getLearningProgress(session.userId, session.token),
     ]);
     if (profileRes.status === "fulfilled") {

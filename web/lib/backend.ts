@@ -1,4 +1,5 @@
 import "server-only";
+import type { SignInProfile } from "./session";
 
 export type LessonExample = {
   id: string;
@@ -117,7 +118,7 @@ export type Profile = {
   xp: number;
   currentStreak: number;
   completedLessons: string[];
-  user: { id: string; username: string; avatarUrl?: string | null } | null;
+  user: { id: string; username: string; displayName?: string | null; defaultDisplayName?: string; avatarUrl?: string | null } | null;
 };
 
 const endpoint = process.env.BACKEND_GRAPHQL_URL ?? "http://localhost:3000/graphql";
@@ -174,15 +175,33 @@ export async function validateWebSession(userId: string, token: string) {
   return data.validateWebSession;
 }
 
-export async function getProfile(userId: string, token: string) {
+export async function getProfile(userId: string, token: string, signInProfile?: SignInProfile | null) {
   if (!(await validateWebSession(userId, token))) throw new SessionExpiredError();
   const data = await queryBackend<{ gamificationProfile: Profile }>(`query WebProfile($userId: String!) {
     gamificationProfile(userId: $userId) {
       level xp currentStreak completedLessons
-      user { id username avatarUrl }
+      user { id username displayName avatarUrl }
     }
   }`, { userId }, token);
-  return data.gamificationProfile;
+  const profile = data.gamificationProfile;
+  if (!profile.user) return profile;
+  const defaultDisplayName = signInProfile?.displayName || profile.user.username;
+  return {
+    ...profile,
+    user: {
+      ...profile.user,
+      username: profile.user.displayName || defaultDisplayName,
+      defaultDisplayName,
+      avatarUrl: signInProfile ? signInProfile.avatarUrl : profile.user.avatarUrl,
+    },
+  };
+}
+
+export async function updateDisplayName(userId: string, displayName: string | null, token: string) {
+  const data = await queryBackend<{ updateUser: { id: string; displayName: string | null } }>(`mutation WebUpdateDisplayName($input: UpdateUserInput!) {
+    updateUser(input: $input) { id displayName }
+  }`, { input: { id: userId, displayName } }, token);
+  return data.updateUser;
 }
 
 export async function getLearningProgress(userId: string, token: string): Promise<LearningProgress> {

@@ -8,6 +8,9 @@ export class UpdateUserInput {
   @Field({ nullable: true })
   username?: string;
 
+  @Field(() => String, { nullable: true })
+  displayName?: string | null;
+
   @Field({ nullable: true })
   avatarUrl?: string;
 }

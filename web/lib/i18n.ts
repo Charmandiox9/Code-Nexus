@@ -12,6 +12,12 @@ export function localizedPath(locale: Locale, path = "") {
 
 const copy = {
   es: {
+    profileNameLabel: "Nombre visible",
+    profileNameHelp: "Este nombre se muestra en tu perfil y junto a tu avatar.",
+    saveProfileName: "Guardar nombre",
+    useProviderName: "Usar el nombre de la cuenta activa",
+    profileNameSaved: "Nombre actualizado.",
+    profileNameError: "No pudimos guardar el nombre. Inténtalo de nuevo.",
     home: "Inicio", languages: "Lenguajes", profile: "Mi perfil", logout: "Salir", login: "Iniciar sesión", mainNavigation: "Navegación principal", learningProgress: "Tu avance de aprendizaje", courseProgress: "Progreso del curso", unitNavigation: "Unidades del curso", themeToggle: "Cambiar tema de color",
     welcomeEyebrow: "TU ESPACIO PARA APRENDER", welcomeTitle: "¿Qué lenguaje", welcomeTitleAccent: "quieres aprender?",
     welcomeDescription: "Elige un lenguaje, recorre sus lecciones y practica cada concepto en un editor que puedes ejecutar desde el navegador.",
@@ -73,6 +79,12 @@ const copy = {
     unansweredQuestionsNotice: "Responde todas las preguntas antes de enviar tus respuestas.",
   },
   en: {
+    profileNameLabel: "Display name",
+    profileNameHelp: "This name appears on your profile and next to your avatar.",
+    saveProfileName: "Save name",
+    useProviderName: "Use the current account name",
+    profileNameSaved: "Name updated.",
+    profileNameError: "We couldn't save your name. Try again.",
     home: "Home", languages: "Languages", profile: "My profile", logout: "Sign out", login: "Sign in", mainNavigation: "Main navigation", learningProgress: "Your learning progress", courseProgress: "Course progress", unitNavigation: "Course units", themeToggle: "Change color theme",
     welcomeEyebrow: "YOUR PLACE TO LEARN", welcomeTitle: "Which language", welcomeTitleAccent: "do you want to learn?",
     welcomeDescription: "Choose a language, follow its lessons, and practice each concept in an editor you can run right in your browser.",

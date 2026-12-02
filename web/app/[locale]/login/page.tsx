@@ -16,7 +16,7 @@ export default async function LoginPage({ params, searchParams }: Props) {
 
   if (session.userId && session.token) {
     try {
-      const profile = await getProfile(session.userId, session.token);
+      const profile = await getProfile(session.userId, session.token, session.signInProfile);
       username = profile.user?.username ?? null;
     } catch { /* Keep the sign-in actions available if the stored session is stale. */ }
     if (username) redirect(localizedPath(locale, "/perfil"));

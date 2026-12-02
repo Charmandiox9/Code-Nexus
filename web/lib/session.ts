@@ -4,7 +4,9 @@ import { cookies } from "next/headers";
 
 export const SESSION_COOKIE = "codenexus_session";
 
-type SessionData = { token: string; userId: string };
+export type SignInProfile = { displayName: string; avatarUrl: string | null };
+
+type SessionData = { token: string; userId: string; signInProfile?: SignInProfile | null };
 
 function sessionKey() {
   const secret = process.env.SESSION_SECRET;
@@ -32,9 +34,14 @@ function openSession(value: string): SessionData | null {
     decipher.setAuthTag(tag);
     const payload = Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString("utf8");
     const session = JSON.parse(payload) as Partial<SessionData>;
-    return typeof session.token === "string" && typeof session.userId === "string"
-      ? { token: session.token, userId: session.userId }
-      : null;
+    if (typeof session.token !== "string" || typeof session.userId !== "string") return null;
+    const profile = session.signInProfile;
+    return {
+      token: session.token,
+      userId: session.userId,
+      signInProfile: profile && typeof profile.displayName === "string" &&
+        (typeof profile.avatarUrl === "string" || profile.avatarUrl === null) ? profile : null,
+    };
   } catch {
     return null;
   }
@@ -47,5 +54,6 @@ export async function readSession() {
   return {
     token: session?.token ?? null,
     userId: session?.userId ?? null,
+    signInProfile: session?.signInProfile ?? null,
   };
 }

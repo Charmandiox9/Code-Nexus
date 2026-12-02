@@ -59,7 +59,7 @@ export default async function CoursePage({ params }: Props) {
   let profileUnavailable = false;
   if (session.userId && session.token) {
     const [profileRes, progressRes] = await Promise.allSettled([
-      getProfile(session.userId, session.token),
+      getProfile(session.userId, session.token, session.signInProfile),
       getLearningProgress(session.userId, session.token),
     ]);
     if (profileRes.status === "fulfilled") {

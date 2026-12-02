@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma/prisma.service';
 import { User } from './models/user.model';
 import * as bcrypt from 'bcrypt';
@@ -7,7 +7,6 @@ import { JwtService } from '@nestjs/jwt';
 import { LoginInput } from './dto/login.input';
 import { LoginWithGoogleInput } from './dto/login-google.input';
 import { UpdateUserInput } from './dto/update-user.input';
-import { UnauthorizedException } from '@nestjs/common';
 import { OAuth2Client } from 'google-auth-library';
 import { LoginWithGitHubInput } from './dto/login-github.input';
 
@@ -106,7 +105,7 @@ export class IamService {
 
     const googleId = payloadGoogle.sub;
     const email = payloadGoogle.email;
-    const displayName = payloadGoogle.name ?? 'Usuario';
+    const displayName = payloadGoogle.name?.trim();
     const photoUrl = payloadGoogle.picture;
 
     // Buscar si existe por googleId o email
@@ -118,7 +117,7 @@ export class IamService {
 
     if (!user) {
       // Si no existe, crear usuario
-      let uniqueUsername = displayName.replace(/\s+/g, '').toLowerCase();
+      let uniqueUsername = (displayName || 'Usuario').replace(/\s+/g, '').toLowerCase();
       // Asegurar que el username sea unico (simplificado)
       const exists = await this.prisma.user.findUnique({ where: { username: uniqueUsername } });
       if (exists) uniqueUsername += Math.floor(Math.random() * 1000).toString();
@@ -158,6 +157,7 @@ export class IamService {
     return {
       accessToken,
       user,
+      signInProfile: { displayName: displayName || user.username, avatarUrl: photoUrl ?? null },
     };
   }
 
@@ -249,11 +249,19 @@ export class IamService {
     }
 
     const jwt = this.jwtService.sign({ sub: user.id, username: user.username });
-    return { accessToken: jwt, user };
+    return {
+      accessToken: jwt,
+      user,
+      signInProfile: { displayName: githubUser.name?.trim() || githubUser.login, avatarUrl: photoUrl },
+    };
   }
 
   async updateUser(input: UpdateUserInput) {
-    const { id, username, avatarUrl } = input;
+    const { id, username, displayName, avatarUrl } = input;
+    const normalizedName = typeof displayName === 'string' ? displayName.trim() : displayName;
+    if (typeof normalizedName === 'string' && (!normalizedName || normalizedName.length > 50 || /[\u0000-\u001f\u007f]/u.test(normalizedName))) {
+      throw new BadRequestException('El nombre visible debe tener entre 1 y 50 caracteres de texto');
+    }
     
     // Check if username is already taken
     if (username) {
@@ -269,6 +277,7 @@ export class IamService {
       where: { id },
       data: {
         ...(username && { username }),
+        ...(normalizedName !== undefined && { displayName: normalizedName }),
         ...(avatarUrl && { avatarUrl }),
       },
     });

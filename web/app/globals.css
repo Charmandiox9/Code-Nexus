@@ -1778,6 +1778,22 @@ p {
   font-size: 0.8125rem;
 }
 
+.sidebar-account .sidebar-wordmark,
+.sidebar-account .avatar {
+  flex-shrink: 0;
+}
+
+.sidebar-account .account-link {
+  min-width: 0;
+}
+
+.sidebar-user-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .sidebar-progress-card {
   margin: 0.8rem 0.9rem 0.4rem;
   padding: 0.85rem;
@@ -4125,6 +4141,56 @@ p {
   flex-wrap: wrap;
   align-items: center;
   gap: 1.15rem;
+}
+
+.profile-identity h1 {
+  overflow-wrap: anywhere;
+}
+
+.profile-name-editor {
+  width: 100%;
+  max-width: 40rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--ui-line-soft);
+}
+
+.profile-name-form {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.profile-name-form label {
+  color: var(--ui-heading);
+  font-weight: 700;
+}
+
+.profile-name-form p {
+  margin: 0;
+  color: var(--ui-muted);
+  font-size: 0.875rem;
+}
+
+.profile-name-input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--ui-line);
+  border-radius: 9px;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  background: var(--ui-bg);
+  color: var(--ui-heading);
+}
+
+.profile-name-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.profile-name-status {
+  min-height: 1.35em;
+  overflow-wrap: anywhere;
 }
 
 .profile-avatar {

@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         query: `mutation LoginWithGitHub($input: LoginWithGitHubInput!) {
-          loginWithGitHub(input: $input) { accessToken user { id username } }
+          loginWithGitHub(input: $input) { accessToken user { id } signInProfile { displayName avatarUrl } }
         }`,
         variables: { input: { code, redirectUri } },
       }),
@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
       path: "/",
       maxAge: 7 * 24 * 60 * 60,
     };
-    destination.cookies.set(SESSION_COOKIE, sealSession({ token: auth.accessToken, userId: auth.user.id }), cookieOptions);
+    destination.cookies.set(SESSION_COOKIE, sealSession({ token: auth.accessToken, userId: auth.user.id, signInProfile: auth.signInProfile }), cookieOptions);
     destination.cookies.set("codenexus_oauth_state", "", { path: "/api/auth/github/callback", maxAge: 0 });
     return destination;
   } catch {

@@ -182,6 +182,7 @@ export function CourseShell({
               className="account-link"
               href={localizedPath(locale, "/perfil")}
               aria-label={`${t.profile}: ${username}`}
+              title={username}
               onClick={() => setMenuOpen(false)}
             >
               {avatarUrl ? (
@@ -191,7 +192,7 @@ export function CourseShell({
                   {username.slice(0, 1).toUpperCase()}
                 </span>
               )}
-              <span>{username}</span>
+              <span className="sidebar-user-name">{username}</span>
             </Link>
           ) : (
             <Link
