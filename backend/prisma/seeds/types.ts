@@ -2,6 +2,8 @@ import { PrismaClient, LessonType } from '@prisma/client';
 
 export interface ConceptSeed {
   slug: string;
+  /** Legacy concept slugs used to reconcile renamed units without losing progress. */
+  previousSlugs?: string[];
   title: string;
   description: string;
   orderIndex: number;

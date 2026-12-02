@@ -1,0 +1,3 @@
+import type { SectionSeed } from '../types';
+import { buildCppUnit, type LegacySection } from './build-unit';
+export const buildUnit4 = (legacy: LegacySection[]): SectionSeed => buildCppUnit(4, legacy);

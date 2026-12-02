@@ -44,6 +44,10 @@ def run_limited(args, timeout, *, address_space=DEFAULT_ADDRESS_SPACE, **kwargs)
         "TOKIO_WORKER_THREADS": "1",
         "GOMAXPROCS": "1",
         "NODE_OPTIONS": "--v8-pool-size=1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
     }
     with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
         process = subprocess.Popen(
@@ -224,11 +228,23 @@ def execute_typescript(code_str, workspace, timeout_seconds=15):
 
     result = {"stdout": "", "stderr": "", "status": "SUCCESS", "executionTimeMs": 0, "memory_trace": []}
     try:
+        type_roots = [
+            path
+            for path in ("/usr/lib/node_modules/@types", "/usr/local/lib/node_modules/@types")
+            if os.path.isdir(path)
+        ]
+        compiler_options = {
+            "strict": True,
+            "skipLibCheck": True,
+            "target": "ES2022",
+            "module": "commonjs",
+            "moduleDetection": "force",
+            "noEmitOnError": True,
+        }
+        if type_roots:
+            compiler_options["typeRoots"] = type_roots
         write_source(workspace, "tsconfig.json", json.dumps({
-            "compilerOptions": {
-                "strict": True, "skipLibCheck": True, "target": "ES2022",
-                "module": "commonjs", "moduleDetection": "force", "noEmitOnError": True,
-            },
+            "compilerOptions": compiler_options,
             "files": ["main.ts"],
         }))
         compile_result = run_limited(

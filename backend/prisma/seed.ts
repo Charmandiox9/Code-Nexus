@@ -14,6 +14,7 @@ import { seedDailyQuests } from './seeds/quests';
 import { seedRewards } from './seeds/rewards';
 import { getStoreSeed } from './seeds/store';
 import {
+  ConceptSeed,
   HiddenValidation,
   LanguageSeed,
   LessonContent,
@@ -128,6 +129,39 @@ function sanitizeLessonContent(content: LessonContent): Record<string, unknown> 
   };
 }
 
+async function findExistingConcept(
+  languageSlug: string,
+  concept: ConceptSeed,
+  activeConceptIds: string[],
+) {
+  const excludeFilter =
+    activeConceptIds.length > 0 ? { id: { notIn: activeConceptIds } } : {};
+  const targetSlug = `${languageSlug}-${concept.slug}`;
+
+  const current = await prisma.concept.findFirst({
+    where: { slug: targetSlug, ...excludeFilter },
+  });
+  if (current) return current;
+
+  if (concept.previousSlugs?.length) {
+    const candidates = Array.from(
+      new Set([
+        ...concept.previousSlugs.map((s) => `${languageSlug}-${s}`),
+        ...concept.previousSlugs,
+      ]),
+    );
+    return prisma.concept.findFirst({
+      where: {
+        slug: { in: candidates },
+        ...excludeFilter,
+      },
+      orderBy: { orderIndex: 'asc' },
+    });
+  }
+
+  return null;
+}
+
 async function findExistingLesson(
   languageId: string,
   conceptId: string,
@@ -214,23 +248,40 @@ async function main() {
 
       // 2. Iterar por cada sección (Concepto)
       for (const section of langData.sections) {
-        const conceptSlug = `${langData.slug}-${section.concept.slug}`;
-        const concept = await prisma.concept.upsert({
-          where: { slug: conceptSlug },
-          update: {
-            title: section.concept.title,
-            description: section.concept.description,
-            orderIndex: section.concept.orderIndex,
-            isArchived: false,
-          },
-          create: {
-            slug: conceptSlug,
-            title: section.concept.title,
-            description: section.concept.description,
-            orderIndex: section.concept.orderIndex,
-            isArchived: false,
-          },
-        });
+        const targetSlug = `${langData.slug}-${section.concept.slug}`;
+        const existingConcept = await findExistingConcept(
+          langData.slug,
+          section.concept,
+          activeConceptIds,
+        );
+
+        let concept;
+        if (existingConcept) {
+          const canUpdateSlug =
+            existingConcept.slug === targetSlug ||
+            (await prisma.concept.findUnique({ where: { slug: targetSlug } })) === null;
+
+          concept = await prisma.concept.update({
+            where: { id: existingConcept.id },
+            data: {
+              ...(canUpdateSlug ? { slug: targetSlug } : {}),
+              title: section.concept.title,
+              description: section.concept.description,
+              orderIndex: section.concept.orderIndex,
+              isArchived: false,
+            },
+          });
+        } else {
+          concept = await prisma.concept.create({
+            data: {
+              slug: targetSlug,
+              title: section.concept.title,
+              description: section.concept.description,
+              orderIndex: section.concept.orderIndex,
+              isArchived: false,
+            },
+          });
+        }
         activeConceptIds.push(concept.id);
 
         // 3. Actualizar lecciones existentes conservando su ID, o crear las nuevas.
