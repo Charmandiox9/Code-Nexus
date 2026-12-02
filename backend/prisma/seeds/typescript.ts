@@ -1,8 +1,9 @@
-import { PrismaClient, LessonType } from '@prisma/client';
+import { LessonType } from '@prisma/client';
 import { SeederFunction, LanguageSeed } from './types';
+import { enrichTypescript } from './typescript-curriculum';
 
-export const getTypescriptSeed: SeederFunction = async (prisma) => {
-  return {
+export const getTypescriptSeed: SeederFunction = async () => {
+  const seed: LanguageSeed = {
     slug: 'typescript',
     name: 'TypeScript',
     version: '7.0',
@@ -529,4 +530,5 @@ export const getTypescriptSeed: SeederFunction = async (prisma) => {
       }
     ]
   };
+  return enrichTypescript(seed);
 };

@@ -1,8 +1,9 @@
 import { LessonType } from '@prisma/client';
-import { SeederFunction } from './types';
+import { enrichNativeLanguageSeed } from './native-language-curriculum';
+import { SeederFunction, LanguageSeed } from './types';
 
 export const getCppSeed: SeederFunction = async (prisma) => {
-  return {
+  const seed: LanguageSeed = {
     slug: 'cpp',
     name: 'C++',
     version: '17',
@@ -564,4 +565,5 @@ export const getCppSeed: SeederFunction = async (prisma) => {
       }
     ]
   };
+  return enrichNativeLanguageSeed(seed, 'cpp');
 };
