@@ -56,6 +56,7 @@ model GamificationProfile {
   currentStreak   Int      @default(0)
   bestStreak      Int      @default(0)
   lastActivityAt  DateTime @default(now())
+  timeZone        String   @default("UTC")
   completedLessons String[] @default([])
   skills          Json     @default("{}") // e.g. {"logic": 10, "syntax": 5}
   inventory       Json     @default("[]") // Nombres de los items comprados

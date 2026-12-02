@@ -97,6 +97,7 @@ type GamificationProfile {
   labPositions: JSONObject
   labRotations: JSONObject
   lastActivityAt: DateTime!
+  timeZone: String!
   level: Int!
   pets: [CodePet!]
   skills: JSONObject!

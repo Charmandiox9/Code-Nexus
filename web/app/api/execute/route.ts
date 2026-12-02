@@ -32,6 +32,7 @@ type ExecuteEmitPayload = {
   exerciseId?: string;
   examId?: string;
   taskId?: string;
+  timeZone?: string;
 };
 
 export async function POST(request: NextRequest) {
@@ -56,6 +57,7 @@ export async function POST(request: NextRequest) {
     exerciseId?: unknown;
     examId?: unknown;
     taskId?: unknown;
+    timeZone?: unknown;
   };
   try {
     body = await request.json();
@@ -181,6 +183,7 @@ export async function POST(request: NextRequest) {
           language: body.language,
           lessonId: lesson.id,
           ...(typeof body.exerciseId === "string" ? { exerciseId: body.exerciseId } : {}),
+          ...(typeof body.timeZone === "string" ? { timeZone: body.timeZone } : {}),
         };
       }
     }

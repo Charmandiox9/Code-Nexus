@@ -172,6 +172,7 @@ export function LessonWorkbench({
           language,
           lessonId,
           exerciseId: activeExercise.id,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         }),
       });
       const result = await response.json();

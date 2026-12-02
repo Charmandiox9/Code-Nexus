@@ -13,6 +13,7 @@ import '../../../../core/network/graphql_provider.dart';
 import '../../../gamification/providers/gamification_provider.dart';
 import '../../providers/editor_theme_provider.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import '../../../profile/presentation/screens/premium_screen.dart';
 import '../../../../core/services/local_notifications_service.dart';
 
@@ -260,20 +261,30 @@ class _IdeScreenState extends ConsumerState<IdeScreen> {
     } catch (_) {}
   }
 
-  void _runCode() {
+  Future<void> _runCode() async {
     setState(() {
       _isRunning = true;
       _terminalOutput = 'Conectando para ejecutar...';
       _memory = [];
     });
 
-    socket.emit('executeCode', {
+    String? timeZone;
+    try {
+      timeZone = (await FlutterTimezone.getLocalTimezone()).identifier;
+    } catch (_) {
+      // The backend falls back to the user's saved timezone or UTC.
+      timeZone = null;
+    }
+
+    final payload = <String, dynamic>{
       'code': _codeController.text,
       'language': widget.language,
       'lessonId': widget.lessonId,
       'userId': ref.read(authUserIdProvider),
       'expectedOutput': widget.expectedOutput,
-    });
+    };
+    if (timeZone != null) payload['timeZone'] = timeZone;
+    socket.emit('executeCode', payload);
   }
 
   void _submitQuizAnswer(int index) async {

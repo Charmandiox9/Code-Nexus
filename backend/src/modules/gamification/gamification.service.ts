@@ -3,6 +3,31 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma/prisma.service';
 import { GamificationProfile } from './models/gamification-profile.model';
 
+function isValidTimeZone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function localDay(date: Date, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function dayNumber(day: string): number {
+  const [year, month, date] = day.split('-').map(Number);
+  return Date.UTC(year, month - 1, date) / 86_400_000;
+}
+
 @Injectable()
 export class GamificationService {
   constructor(private prisma: PrismaService) {}
@@ -47,7 +72,13 @@ export class GamificationService {
       return { ...newProfile, labItems: [] };
     }
 
-    return { ...profile, labItems: profile.user?.labItems || [] };
+    const timeZone = isValidTimeZone(profile.timeZone) ? profile.timeZone : 'UTC';
+    const daysSinceActivity = dayNumber(localDay(new Date(), timeZone)) - dayNumber(localDay(profile.lastActivityAt, timeZone));
+    return {
+      ...profile,
+      currentStreak: daysSinceActivity > 1 ? 0 : profile.currentStreak,
+      labItems: profile.user?.labItems || [],
+    };
   }
 
   async addXp(userId: string, xpToAdd: number): Promise<GamificationProfile> {
@@ -69,56 +100,37 @@ export class GamificationService {
     });
   }
 
-  async recordActivity(userId: string): Promise<GamificationProfile> {
+  async recordActivity(userId: string, requestedTimeZone?: string): Promise<GamificationProfile> {
     const profile = await this.getProfile(userId);
     const now = new Date();
-    const lastActivity = new Date(profile.lastActivityAt);
-    
-    // Normalize to midnight to compare days
-    now.setHours(0, 0, 0, 0);
-    lastActivity.setHours(0, 0, 0, 0);
-    
-    const diffTime = Math.abs(now.getTime() - lastActivity.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+    const storedTimeZone = isValidTimeZone(profile.timeZone) ? profile.timeZone : 'UTC';
+    const timeZone = requestedTimeZone && isValidTimeZone(requestedTimeZone)
+      ? requestedTimeZone
+      : storedTimeZone;
+    const diffDays = dayNumber(localDay(now, timeZone)) - dayNumber(localDay(profile.lastActivityAt, timeZone));
 
-    let newStreak = profile.currentStreak;
-    let inventory: string[] = Array.isArray(profile.inventory) ? profile.inventory as string[] : [];
-    
-    if (diffDays === 1) {
-      newStreak += 1; // It was yesterday
-    } else if (diffDays > 1) {
-      const daysMissed = diffDays - 1;
-      let shields = inventory.filter(i => i === 'Escudo de Racha').length;
-      
-      if (shields >= daysMissed) {
-        // Has enough shields, consume them
-        for (let i = 0; i < daysMissed; i++) {
-          const index = inventory.indexOf('Escudo de Racha');
-          if (index > -1) inventory.splice(index, 1);
-        }
-        newStreak += 1; // Streak preserved and incremented for today
-      } else {
-        newStreak = 1; // Streak broken
-      }
-    } else if (diffDays === 0 && profile.currentStreak === 0) {
-      newStreak = 1; // First activity ever
-    }
+    // One completed lesson counts for the user's local calendar day. Further
+    // completions on that day are idempotent; a missed day breaks the streak.
+    let newStreak = diffDays <= 0
+      ? profile.currentStreak
+      : diffDays === 1
+        ? profile.currentStreak + 1
+        : 1;
+    if (profile.currentStreak === 0 && diffDays <= 1) newStreak = 1;
 
     const newBestStreak = Math.max(profile.bestStreak, newStreak);
-
-    await this.incrementDailyQuestProgress(userId, 'LOGIN');
     return this.prisma.gamificationProfile.update({
       where: { userId },
       data: {
         currentStreak: newStreak,
         bestStreak: newBestStreak,
-        lastActivityAt: new Date(),
-        inventory,
+        lastActivityAt: now,
+        timeZone,
       },
     });
   }
 
-  async addXpForLesson(userId: string, lessonId: string, xpToAdd: number): Promise<boolean> {
+  async addXpForLesson(userId: string, lessonId: string, xpToAdd: number, timeZone?: string): Promise<boolean> {
     const profile = await this.getProfile(userId);
     
     if (profile.completedLessons && profile.completedLessons.includes(lessonId)) {
@@ -269,7 +281,7 @@ export class GamificationService {
       where: { userId },
       data: { skills, inventory },
     });
-    await this.recordActivity(userId);
+    await this.recordActivity(userId, timeZone);
     await this.incrementDailyQuestProgress(userId, 'LESSON_COMPLETED');
 
     return true;

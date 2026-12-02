@@ -400,6 +400,7 @@ export class ExecutionService {
         lessonId,
         resolved.exerciseId,
         input.code,
+        input.timeZone,
       );
       return {
         stdout: evaluation.result.stdout,
