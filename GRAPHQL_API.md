@@ -45,6 +45,8 @@ Authenticates or registers a user using a Google OAuth ID Token.
 *   **Input**: `LoginWithGoogleInput { idToken: String! }`
 *   **Returns**: `AuthResponse!`
 
+Google and GitHub OAuth responses also expose `signInProfile { displayName, avatarUrl }` from the active provider. Web sessions use these fields for display and continue to identify the account by `user.id`.
+
 ---
 
 ## 👤 User Management
@@ -63,8 +65,8 @@ Registers a new user on the platform.
 *   **Returns**: `User!`
 
 #### `updateUser`
-Updates an existing user's profile information.
-*   **Input**: `UpdateUserInput { id, username?, avatarUrl? }`
+Updates an existing user's profile information. `displayName` is a nullable preference for the visible name; passing `null` clears it and restores the active OAuth provider name in the web profile.
+*   **Input**: `UpdateUserInput { id, username?, displayName?, avatarUrl? }`
 *   **Returns**: `User!`
 
 #### `upgradeToPremium`
@@ -115,8 +117,13 @@ Endpoints responsible for delivering content and validating user code.
 ### Queries
 
 #### `concepts`
-Retrieves the entire curriculum hierarchy (Concepts -> Lessons).
+Retrieves active units and their lessons and exams. Pass an optional `languageSlug: String` to retrieve a single course. An exam includes public theory questions and practical prompts.
 *   **Returns**: `[Concept!]!`
+
+#### `learningProgress`
+Returns completed lesson IDs, passed exercises by lesson, and theory and practical progress by exam for the authenticated account.
+*   **Input**: `userId: String!`
+*   **Returns**: `LearningProgress!`
 
 #### `getMentorHint` & `getProMentorAnalysis`
 Invokes the **AI Mentor Nexus**. `getProMentorAnalysis` provides an in-depth AST and Token-based breakdown of syntax errors without revealing the direct answer.
@@ -124,6 +131,11 @@ Invokes the **AI Mentor Nexus**. `getProMentorAnalysis` provides an in-depth AST
 *   **Returns**: `String!` (Markdown formatted explanation).
 
 ### Mutations
+
+#### `submitUnitExamTheory`
+Grades the selected answers for an unlocked unit exam. Passing both theory and all practical tasks awards XP and unlocks the next unit.
+*   **Input**: `SubmitUnitExamTheoryInput { examId, answers: [{ questionId, selectedIndex }] }`
+*   **Returns**: `UnitExamTheoryResult!`
 
 #### `submitCode`
 The core engine interaction. Sends source code to the RabbitMQ execution queue.
