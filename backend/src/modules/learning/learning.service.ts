@@ -433,6 +433,7 @@ export class LearningService {
     lessonId: string,
     exerciseId: string,
     code: string,
+    timeZone?: string,
   ): Promise<{ passedExercises: string[]; totalExercises: number; lessonCompleted: boolean }> {
     const lesson = await this.prisma.lesson.findUnique({
       where: { id: lessonId },
@@ -477,7 +478,7 @@ export class LearningService {
     });
 
     if (result.lessonCompleted) {
-      await this.gamificationService.addXpForLesson(userId, lessonId, lesson.xpReward);
+      await this.gamificationService.addXpForLesson(userId, lessonId, lesson.xpReward, timeZone);
     }
 
     return result;

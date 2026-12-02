@@ -43,6 +43,7 @@ dependencies:
   google_sign_in: ^6.2.1
   image_picker: ^1.2.3
   flutter_dotenv: ^6.0.1
+  flutter_timezone: ^5.1.1
   flutter_local_notifications: ^22.2.0
   timezone: ^0.11.1
 
@@ -106,5 +107,20 @@ flutter:
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "assets/logo.jpg"
+  remove_alpha_ios: true
+  image_path: "assets/logo.png"
+  adaptive_icon_background: "#07122e"
+  adaptive_icon_foreground: "assets/logo.png"
+  web:
+    generate: true
+    image_path: "assets/logo.png"
+    background_color: "#07122e"
+    theme_color: "#07122e"
+  windows:
+    generate: true
+    image_path: "assets/logo.png"
+    icon_size: 256
+  macos:
+    generate: true
+    image_path: "assets/logo.png"
 

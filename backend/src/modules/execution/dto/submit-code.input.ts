@@ -20,6 +20,9 @@ export class SubmitCodeInput {
   @Field(() => String, { nullable: true })
   taskId?: string;
 
+  @Field(() => String, { nullable: true })
+  timeZone?: string;
+
   @Field(() => ID, { nullable: true })
   userId?: string;
 }

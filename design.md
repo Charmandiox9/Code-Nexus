@@ -41,6 +41,8 @@ Las rutas localizadas viven bajo `/[locale]/...` (`es` predeterminado y `en` sec
 
 La identidad visual combina **papel cálido editorial** en modo claro con **carbón profundo** en modo oscuro, unificados por una terminal oscura constante y un acento de marca turquesa/menta de alto contraste, complementado por el acento propio de cada lenguaje.
 
+El icono de CodeNexus usa el pingüino programador con auriculares neón proporcionado para la plataforma. La web lo sirve desde `web/public/brand/codenexus-icon.png`; la app Flutter genera sus iconos de plataforma y PWA desde `app/assets/logo.png`. El acento turquesa/menta de la interfaz y los acentos por lenguaje permanecen como tokens independientes del cian y violeta del icono.
+
 ### Paleta y tokens de color
 
 | Token / rol | Claro (`--ui-*-light`) | Oscuro (`--ui-*-dark`) | Uso |

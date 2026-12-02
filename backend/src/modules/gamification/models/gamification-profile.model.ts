@@ -137,6 +137,9 @@ export class GamificationProfile {
   @Field(() => Date)
   lastActivityAt: Date;
 
+  @Field(() => String)
+  timeZone: string;
+
   @Field(() => GraphQLJSONObject)
   skills: any;
 

@@ -260,3 +260,10 @@ Fase 0 → Fase 1 → Fase 2 (piloto) → Fase 3 (currículo completo) → Fases
 - REA: https://github.com/morluto/rea
 - Vistas actuales de CodeNexus: `web/app/page.tsx`, `web/app/aprender/[language]/page.tsx`, `web/app/aprender/[language]/[lessonId]/page.tsx`
 - Contenido y esquema actuales: `backend/prisma/seeds/` y `backend/prisma/schema.prisma`
+
+## Regla de racha diaria
+
+- Una lecciÃ³n cuenta como actividad cuando se completa por primera vez; puede pertenecer a cualquier unidad o curso.
+- El dÃ­a se calcula con la zona IANA del navegador (por ejemplo, `America/Santiago`) enviada junto al intento correcto y guardada en el perfil. Si falta o no es vÃ¡lida, se usa la zona previamente guardada y, en Ãºltimo caso, UTC.
+- Varias lecciones completadas en el mismo dÃ­a local cuentan como una sola jornada. Una actividad en el dÃ­a local siguiente incrementa la racha; si se omite un dÃ­a, la siguiente lecciÃ³n completada inicia una racha de un dÃ­a.
+- El perfil muestra cero cuando la Ãºltima actividad quedÃ³ a mÃ¡s de un dÃ­a local, aunque la normalizaciÃ³n persistida ocurre en la siguiente lecciÃ³n completada.
