@@ -31,6 +31,15 @@ const rustMethods: { id: string; title: Bilingual; explanation: Bilingual; code:
 ];
 
 export function getLessonExamples(slug: string, lesson: Lesson, unitLessons: Lesson[], locale: Locale): Example[] {
+  if (lesson.content?.examples?.length) {
+    return lesson.content.examples.map((ex) => ({
+      id: ex.id,
+      title: ex.title,
+      explanation: ex.explanation,
+      code: ex.code,
+      expected: ex.expectedOutput,
+    }));
+  }
   const language = slug as keyof typeof examples;
   const index = locale === "es" ? 0 : 1;
   if (slug === "rust" && lesson.title === "Definir métodos con impl") {

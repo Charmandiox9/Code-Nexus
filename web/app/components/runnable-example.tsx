@@ -42,7 +42,13 @@ export function RunnableExample({ children, lessonId, exampleId, language, local
     {children}
     <div className="example-actions">
       <span>{es ? "Solo lectura" : "Read only"}</span>
-      <button type="button" onClick={run} disabled={running}>{running ? t.running : es ? "▶ Ejecutar ejemplo" : "▶ Run example"}</button>
+      <button type="button" onClick={run} disabled={running}>
+        {running ? t.running : (
+          <>
+            <span aria-hidden="true">▶</span> {es ? "Ejecutar ejemplo" : "Run example"}
+          </>
+        )}
+      </button>
     </div>
     <div aria-live="polite" aria-busy={running}>
       {result && <pre className={result.error ? "example-result is-error" : "example-result"}>{result.output}</pre>}

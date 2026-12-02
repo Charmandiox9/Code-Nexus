@@ -70,6 +70,7 @@ const englishConcepts: Record<string, { title: string; description: string }[]> 
     { title: "Functions", description: "Organize reusable code with functions, parameters, return values, and local scope." },
     { title: "Data collections", description: "Group items in lists, tuples, and sets, and represent related data with dictionaries." },
     { title: "Classes and objects", description: "Model related data and behavior with classes, instances, methods, and inheritance." },
+    { title: "Advanced Python and design", description: "Process data on demand, manage resources, and validate input." },
   ],
   javascript: [
     { title: "Getting started with JavaScript", description: "Display information, store values, and use basic data to solve small problems." },
@@ -123,6 +124,7 @@ const englishConcepts: Record<string, { title: string; description: string }[]> 
     { title: "Enums and pattern matching", description: "Represent alternatives with enums and handle each case exhaustively with `match`." },
     { title: "Recoverable errors", description: "Represent failures with `Result` and `Option`, and propagate errors without unexpected stops." },
     { title: "Concurrency with the standard library", description: "Run tasks simultaneously with threads, channels, and safe shared-state types." },
+    { title: "Abstractions and advanced Rust", description: "Build safe abstractions with iterators, generics, lifetimes, and tests." },
   ],
   sql: [
     { title: "SQL query fundamentals", description: "Read data, choose columns, and filter rows in a relational database." },
@@ -131,7 +133,7 @@ const englishConcepts: Record<string, { title: string; description: string }[]> 
     { title: "Relationships between tables", description: "Combine related rows with `INNER JOIN` and `LEFT JOIN` across multiple tables." },
     { title: "Aggregate functions", description: "Calculate over row groups to find totals, averages, and extremes." },
     { title: "Grouping and filtering summaries", description: "Summarize rows with `GROUP BY` and filter resulting groups with `HAVING`." },
-    { title: "Subqueries and classification", description: "Nest queries to filter or calculate values, and classify rows with `CASE`." },
+    { title: "Subqueries and analytical SQL", description: "Combine subqueries, CTEs, and window functions to rank rows and compute running totals." },
   ],
 };
 
@@ -142,7 +144,9 @@ export function localizeLesson(locale: Locale, language: string, lesson: Lesson)
   return {
     ...lesson,
     title: copy.title,
-    content: lesson.content ? { ...lesson.content, theory: copy.theory, instructions: copy.instructions } : lesson.content,
+    content: lesson.content?.exercises?.length || !lesson.content
+      ? lesson.content
+      : { ...lesson.content, theory: copy.theory, instructions: copy.instructions },
   };
 }
 
