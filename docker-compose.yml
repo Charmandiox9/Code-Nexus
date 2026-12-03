@@ -7,13 +7,14 @@ services:
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in the root .env}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in the root .env}
       SANDBOX_DB_PASSWORD: ${SANDBOX_DB_PASSWORD:?Set SANDBOX_DB_PASSWORD in the root .env}
+      SANDBOX_RUNNER_PASSWORD: ${SANDBOX_RUNNER_PASSWORD:?Set SANDBOX_RUNNER_PASSWORD in the root .env}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the root .env}
       SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in the root .env}
     command:
       - node
       - -e
       - >-
-        const keys=['POSTGRES_PASSWORD','RABBITMQ_DEFAULT_PASS','MINIO_ROOT_PASSWORD','SANDBOX_DB_PASSWORD','JWT_SECRET','SESSION_SECRET'];
+        const keys=['POSTGRES_PASSWORD','RABBITMQ_DEFAULT_PASS','MINIO_ROOT_PASSWORD','SANDBOX_DB_PASSWORD','SANDBOX_RUNNER_PASSWORD','JWT_SECRET','SESSION_SECRET'];
         const bad=keys.filter(k=>{const v=process.env[k]||'';return v.length<32||! /^[a-fA-F0-9]+$/.test(v)});
         if(bad.length){console.error('Configure estos secretos como hexadecimal aleatorio (mínimo 32 caracteres): '+bad.join(', '));process.exit(1)}
         if(new Set(keys.map(k=>process.env[k])).size!==keys.length){console.error('Cada servicio debe tener un secreto distinto.');process.exit(1)}
@@ -142,6 +143,7 @@ services:
     container_name: codenexus-python-worker
     environment:
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-nexus}:${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in the root .env}@rabbitmq:5672/
+      SANDBOX_RUNNER_PASSWORD: ${SANDBOX_RUNNER_PASSWORD:?Set SANDBOX_RUNNER_PASSWORD in the root .env}
       PYTHONDONTWRITEBYTECODE: "1"
     depends_on:
       configcheck:
@@ -200,9 +202,16 @@ services:
     container_name: codenexus-sandbox-init
     environment:
       PGPASSWORD: ${SANDBOX_DB_PASSWORD:?Set SANDBOX_DB_PASSWORD in the root .env}
+      SANDBOX_RUNNER_PASSWORD: ${SANDBOX_RUNNER_PASSWORD:?Set SANDBOX_RUNNER_PASSWORD in the root .env}
     volumes:
       - ./backend/workers/python-sandbox/init-db/03-runner-readonly.sql:/runner.sql:ro
-    command: ["psql", "-h", "sandbox-db", "-U", "sandbox", "-d", "pagila", "-v", "ON_ERROR_STOP=1", "-f", "/runner.sql"]
+      - ./backend/workers/python-sandbox/sandbox-isolated-init.sql:/sandbox-isolated.sql:ro
+    command:
+      - sh
+      - -c
+      - >-
+        psql -h sandbox-db -U sandbox -d pagila -v ON_ERROR_STOP=1 -f /runner.sql &&
+        psql -h sandbox-db -U sandbox -d pagila -v ON_ERROR_STOP=1 -v runner_password="$$SANDBOX_RUNNER_PASSWORD" -f /sandbox-isolated.sql
     depends_on:
       sandbox-db:
         condition: service_healthy

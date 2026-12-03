@@ -138,18 +138,50 @@ Grades the selected answers for an unlocked unit exam. Passing both theory and a
 *   **Returns**: `UnitExamTheoryResult!`
 
 #### `submitCode`
-The core engine interaction. Sends source code to the RabbitMQ execution queue.
+The core engine interaction. Sends source code (or multi-file sandbox projects) to the RabbitMQ execution queue.
 ```graphql
 mutation {
   submitCode(input: {
     code: "print('Hello Matrix')"
     language: "python"
     lessonId: "uuid-lesson-123"
+    # Optional fields for lessons/exams/sandbox:
+    # exerciseId: "ex-1"
+    # examId: "exam-1"
+    # taskId: "task-1"
+    # timeZone: "America/Santiago"
+    # files: [{ path: "main.py", content: "import helper\nprint(helper.greet())" }, { path: "helper.py", content: "def greet(): return 'hi'" }]
+    # entryFile: "main.py"
+    # sqlScope: "sandbox"
+    # sandboxSessionId: "guest-session-uuid"
   }) {
     status
     stdout
     stderr
     executionTimeMs
+    correct
+    feedback
+  }
+}
+```
+*   **Optional Sandbox / Practice Input Fields (`SubmitCodeInput`)**:
+    *   `files`: `[SandboxFileInput!]` (`{ path: String!, content: String! }`) for multi-file sandbox runs.
+    *   `entryFile`: `String` identifying the entry file inside `files`.
+    *   `sqlScope`: `String` (pass `"sandbox"` when running SQL in the isolated editable sandbox schema; omit for read-only Pagila or lesson runs).
+    *   `sandboxSessionId`: `String` identifying a guest sandbox session when isolating SQL without an authenticated user.
+    *   `timeZone`: `String` (IANA timezone, e.g. `"America/Santiago"`) used for daily streak calculation on verified practice/exam runs.
+*   **Note**: Multi-file `files` and `sqlScope: "sandbox"` are rejected on graded `lessonId`/`examId` submissions.
+*   **Returns**: `ExecutionResult!`
+
+#### `resetSandboxSql`
+Resets (drops and recreates) the isolated editable SQL sandbox schema for the authenticated user. Protected by `JwtAuthGuard`. (Guest sandbox sessions dispatch `resetSandboxSql` via the execution WebSocket gateway with `{ sandboxSessionId }`.)
+```graphql
+mutation {
+  resetSandboxSql {
+    status
+    stdout
+    stderr
+    feedback
   }
 }
 ```

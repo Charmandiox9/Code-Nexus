@@ -5,6 +5,14 @@ import { languages } from "@/lib/catalog";
 import { readSession, SESSION_COOKIE } from "@/lib/session";
 import { appUrl } from "@/lib/app-url";
 import { getLessonExamples } from "@/lib/lesson-examples";
+import { attachSandboxCookie, resolveGuestSandboxId } from "@/lib/sandbox-session";
+import {
+  SANDBOX_MAX_FILE_CHARS,
+  type SandboxFile,
+  type SandboxSqlMode,
+  validateSandboxFiles,
+  validateSandboxPath,
+} from "@/lib/sandbox-templates";
 
 export const runtime = "nodejs";
 export const maxDuration = 110;
@@ -33,6 +41,10 @@ type ExecuteEmitPayload = {
   examId?: string;
   taskId?: string;
   timeZone?: string;
+  files?: SandboxFile[];
+  entryFile?: string;
+  sqlScope?: SandboxSqlMode;
+  sandboxSessionId?: string;
 };
 
 export async function POST(request: NextRequest) {
@@ -50,6 +62,7 @@ export async function POST(request: NextRequest) {
   }
 
   let body: {
+    mode?: unknown;
     code?: unknown;
     language?: unknown;
     lessonId?: unknown;
@@ -58,6 +71,9 @@ export async function POST(request: NextRequest) {
     examId?: unknown;
     taskId?: unknown;
     timeZone?: unknown;
+    files?: unknown;
+    entryFile?: unknown;
+    sqlScope?: unknown;
   };
   try {
     body = await request.json();
@@ -72,12 +88,22 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: "Ese lenguaje no está disponible." }, { status: 400 });
   }
 
+  if (body.mode !== undefined && body.mode !== "sandbox") {
+    return NextResponse.json({ message: "Modo de ejecución no válido." }, { status: 400 });
+  }
+
   const isExample = body.exampleId !== undefined;
   const isExamPractical = body.examId !== undefined || body.taskId !== undefined;
+  const isSandbox = body.mode === "sandbox" || body.lessonId === "sandbox";
 
-  if (isExample && isExamPractical) {
+  if ((isExample && isExamPractical) || (isSandbox && (isExample || isExamPractical))) {
     return NextResponse.json({ message: "La solicitud combina parámetros incompatibles." }, { status: 400 });
   }
+
+  let validatedFiles: SandboxFile[] | undefined;
+  let validatedEntryFile: string | undefined;
+  let validatedCode: string | undefined;
+  let sqlScope: SandboxSqlMode | undefined;
 
   if (isExample) {
     if (
@@ -98,6 +124,56 @@ export async function POST(request: NextRequest) {
       body.code.length > 20_000
     ) {
       return NextResponse.json({ message: "Revisa el código y vuelve a intentarlo." }, { status: 400 });
+    }
+  } else if (isSandbox) {
+    if (body.sqlScope !== undefined) {
+      if (body.language !== "sql" || (body.sqlScope !== "pagila" && body.sqlScope !== "sandbox")) {
+        return NextResponse.json({ message: "El modo SQL indicado no es válido." }, { status: 400 });
+      }
+      sqlScope = body.sqlScope;
+    } else if (body.language === "sql") {
+      sqlScope = "pagila";
+    }
+
+    if (body.files !== undefined) {
+      const filesValidation = validateSandboxFiles(body.files, body.entryFile, body.language);
+      if (!filesValidation.valid) {
+        return NextResponse.json(
+          { message: filesValidation.message, code: filesValidation.code },
+          { status: 400 },
+        );
+      }
+      validatedFiles = filesValidation.files;
+      validatedEntryFile = filesValidation.entryFile;
+
+      if (body.code !== undefined) {
+        if (
+          typeof body.code !== "string" ||
+          body.code.length > SANDBOX_MAX_FILE_CHARS ||
+          body.code.includes("\0")
+        ) {
+          return NextResponse.json({ message: "Revisa el código y vuelve a intentarlo." }, { status: 400 });
+        }
+        validatedCode = body.code;
+      } else {
+        validatedCode =
+          validatedFiles.find((file) => file.path === validatedEntryFile)?.content ?? "";
+      }
+    } else {
+      if (
+        typeof body.code !== "string" ||
+        body.code.length > SANDBOX_MAX_FILE_CHARS ||
+        body.code.includes("\0")
+      ) {
+        return NextResponse.json({ message: "Revisa el código y vuelve a intentarlo." }, { status: 400 });
+      }
+      validatedCode = body.code;
+      if (body.entryFile !== undefined) {
+        if (typeof body.entryFile !== "string" || !validateSandboxPath(body.entryFile).valid) {
+          return NextResponse.json({ message: "La ruta del archivo de entrada no es válida." }, { status: 400 });
+        }
+        validatedEntryFile = body.entryFile;
+      }
     }
   } else if (
     typeof body.lessonId !== "string" ||
@@ -134,57 +210,79 @@ export async function POST(request: NextRequest) {
       return response;
     }
 
-    const concepts = await getCurriculum(body.language);
     let emitPayload: ExecuteEmitPayload;
+    let sandboxSetCookieValue: string | undefined;
 
-    if (isExamPractical) {
-      const examId = body.examId as string;
-      const taskId = body.taskId as string;
-      const unit = concepts.find(
-        (concept) =>
-          concept.exam?.id === examId &&
-          concept.lessons.some((item) => item.language?.slug === body.language),
-      );
-      const exam = unit?.exam;
-      const task = exam?.practicalTasks.find((candidate) => candidate.id === taskId);
-      if (!exam || !task) {
-        return NextResponse.json({ message: "No encontramos ese reto de examen." }, { status: 404 });
+    if (isSandbox) {
+      let sandboxSessionId: string | undefined;
+      if (body.language === "sql" && sqlScope === "sandbox" && !session.userId) {
+        const guestSandbox = resolveGuestSandboxId(request);
+        sandboxSessionId = guestSandbox.guestId;
+        sandboxSetCookieValue = guestSandbox.setCookieValue;
       }
+
       emitPayload = {
-        code: body.code as string,
+        code: validatedCode ?? "",
         language: body.language,
-        examId: exam.id,
-        taskId: task.id,
+        lessonId: "sandbox",
+        ...(validatedFiles ? { files: validatedFiles } : {}),
+        ...(validatedEntryFile ? { entryFile: validatedEntryFile } : {}),
+        ...(sqlScope ? { sqlScope } : {}),
+        ...(sandboxSessionId ? { sandboxSessionId } : {}),
       };
     } else {
-      const matchesLesson = (item: { id: string; language?: { slug: string } | null }) =>
-        item.id === body.lessonId && item.language?.slug === body.language;
-      const unit = concepts.find((concept) => concept.lessons.some(matchesLesson));
-      const lesson = unit?.lessons.find(matchesLesson);
-      if (!lesson || !unit) {
-        return NextResponse.json({ message: "No encontramos esa lección." }, { status: 404 });
-      }
+      const concepts = await getCurriculum(body.language);
 
-      if (isExample) {
-        const example = getLessonExamples(body.language, lesson, unit.lessons, "es").find(
-          (candidate) => candidate.id === body.exampleId,
+      if (isExamPractical) {
+        const examId = body.examId as string;
+        const taskId = body.taskId as string;
+        const unit = concepts.find(
+          (concept) =>
+            concept.exam?.id === examId &&
+            concept.lessons.some((item) => item.language?.slug === body.language),
         );
-        if (!example) {
-          return NextResponse.json({ message: "No encontramos ese ejemplo." }, { status: 404 });
+        const exam = unit?.exam;
+        const task = exam?.practicalTasks.find((candidate) => candidate.id === taskId);
+        if (!exam || !task) {
+          return NextResponse.json({ message: "No encontramos ese reto de examen." }, { status: 404 });
         }
-        emitPayload = {
-          code: example.code,
-          language: body.language,
-          lessonId: "sandbox",
-        };
-      } else {
         emitPayload = {
           code: body.code as string,
           language: body.language,
-          lessonId: lesson.id,
-          ...(typeof body.exerciseId === "string" ? { exerciseId: body.exerciseId } : {}),
+          examId: exam.id,
+          taskId: task.id,
           ...(typeof body.timeZone === "string" ? { timeZone: body.timeZone } : {}),
         };
+      } else {
+        const matchesLesson = (item: { id: string; language?: { slug: string } | null }) =>
+          item.id === body.lessonId && item.language?.slug === body.language;
+        const unit = concepts.find((concept) => concept.lessons.some(matchesLesson));
+        const lesson = unit?.lessons.find(matchesLesson);
+        if (!lesson || !unit) {
+          return NextResponse.json({ message: "No encontramos esa lección." }, { status: 404 });
+        }
+
+        if (isExample) {
+          const example = getLessonExamples(body.language, lesson, unit.lessons, "es").find(
+            (candidate) => candidate.id === body.exampleId,
+          );
+          if (!example) {
+            return NextResponse.json({ message: "No encontramos ese ejemplo." }, { status: 404 });
+          }
+          emitPayload = {
+            code: example.code,
+            language: body.language,
+            lessonId: "sandbox",
+          };
+        } else {
+          emitPayload = {
+            code: body.code as string,
+            language: body.language,
+            lessonId: lesson.id,
+            ...(typeof body.exerciseId === "string" ? { exerciseId: body.exerciseId } : {}),
+            ...(typeof body.timeZone === "string" ? { timeZone: body.timeZone } : {}),
+          };
+        }
       }
     }
 
@@ -203,6 +301,7 @@ export async function POST(request: NextRequest) {
         settled = true;
         clearTimeout(timeout);
         socket.disconnect();
+        attachSandboxCookie(response, sandboxSetCookieValue, request.nextUrl.origin);
         resolve(response);
       };
       const timeout = setTimeout(

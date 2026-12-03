@@ -16,14 +16,15 @@ Lenguajes soportados: Python, JavaScript, TypeScript, Java, C, C++, Rust y SQL.
 
 | Ruta | Propósito | Contenido principal |
 | --- | --- | --- |
-| `/` | Inicio y selector de lenguaje | Hero editorial a ancho completo con terminal de comando/salida y dock inferior de lenguajes, banner para retomar con sesión, catálogo filtrable con barras ASCII, banda de 3 pasos y aviso de invitado |
+| `/` | Inicio y selector de lenguaje | Hero editorial a ancho completo con terminal de comando/salida y dock inferior de lenguajes, banner para retomar con sesión, catálogo filtrable con barras ASCII, chips de nivel y racha actual, banda de acceso al Sandbox libre, banda de 3 pasos y aviso de invitado |
+| `/sandbox` | Sandbox libre multi-lenguaje | `SandboxWorkbench` con selector de los 8 lenguajes, árbol multi-archivo con importación/renombrado/duplicación, selector de archivo de entrada, editor CodeMirror por pestañas, modos SQL (Pagila de solo lectura y esquema aislado editable) y consola/tabla CSV |
 | `/aprender/[language]` | Portada del curso | `CourseShell` con sidebar persistente + `LanguageCourseHero`, avisos contextuales, flujo de 3 pasos con ejemplo resuelto y temario `#temario` de 7 unidades con filas de examen |
 | `/aprender/[language]/[lessonId]` | Lección | `CourseShell` + `ReadingProgress`, breadcrumb y posición, `ConceptVisualizer`, columna de lectura de `760px` + `LessonOutline` sticky, `RunnableExample`, `LessonWorkbench` multi-ejercicio (o `LockedGate` si está bloqueada) y paginación |
 | `/aprender/[language]/examen/[unitSlug]` | Examen de unidad | `CourseShell` con `UnitExamWorkbench` (preguntas teóricas de opción múltiple + retos prácticos ejecutables) o `LockedGate` cuando la unidad aún no está desbloqueada |
 | `/login` | Autenticación | Tarjeta dividida con lista de beneficios, acceso separado con GitHub o Google y enlace para explorar como invitado |
 | `/perfil` | Progreso personal | Banner de identidad con barra de nivel XP y progreso global ASCII, 4 KPIs, tarjeta destacada para retomar y tarjetas por lenguaje |
 
-Las rutas localizadas viven bajo `/[locale]/...` (`es` predeterminado y `en` secundario), conservando redirecciones desde las rutas sin locale (`/` y `/aprender/**`). La cabecera flotante en píldora (`SiteHeader`) ofrece **Inicio**, **Lenguajes**, **Mi perfil** cuando hay sesión (o píldora de **Iniciar sesión** cuando no la hay) y selectores circulares de tema e idioma. Con sesión, el área de cuenta muestra el nombre/avatar y la acción para cerrar sesión.
+Las rutas localizadas viven bajo `/[locale]/...` (`es` predeterminado y `en` secundario), conservando redirecciones desde las rutas sin locale (`/` y `/aprender/**`). La cabecera flotante en píldora (`SiteHeader`) ofrece **Inicio**, **Cursos**, **Sandbox**, **Mi perfil** cuando hay sesión (o píldora de **Iniciar sesión** cuando no la hay) y selectores circulares de tema e idioma. Con sesión, el área de cuenta muestra una píldora de racha actual enlazada al perfil, el nombre/avatar y la acción para cerrar sesión.
 
 ### Reglas de navegación y sesión
 
@@ -87,9 +88,17 @@ Los pares `--ui-*-light` / `--ui-*-dark` en `web/app/globals.css` definen todas 
 
 1. **Hero editorial (`LanguageHero`):** Lienzo a ancho completo con rejilla arquitectónica y brillo ambiental sutil en ambos temas (claro/oscuro), titular en `Alfa Slab One`, píldora CTA con `--course-accent`, terminal siempre oscura con barra de archivo, comando y salida en consola con cursor, y dock inferior de selección para los ocho lenguajes con navegación por botones, teclado y gestos táctiles.
 2. **Banner de retomar sesión:** Si hay sesión activa y lecciones pendientes, ofrece acceso directo a la próxima lección recomendada junto al resumen de nivel, racha, XP y lecciones completadas.
-3. **Catálogo filtrable (`course-catalog-grid`):** Permite filtrar los cursos por categoría (`Todos`, `Web`, `Sistemas`, `Datos`, `En curso`). Anatomía de cada tarjeta: marca y acento del lenguaje, nombre, descripción corta, barra ASCII de progreso, conteo completado/total y porcentaje.
-4. **Banda "Cómo funciona" (3 pasos):** Explica el ciclo completo —elegir lenguaje, comprender con visualizador y practicar en el editor— sin menciones ni promesas de certificados.
-5. **Banner de invitado:** Sin sesión, explica que iniciar sesión sincroniza el progreso, manteniendo abierta la exploración y ejecución inmediata.
+3. **Catálogo filtrable (`course-catalog-grid`):** Permite filtrar los cursos por categoría (`Todos`, `Web`, `Sistemas`, `Datos`, `En curso`). Cuando hay sesión activa, la cabecera de la sección muestra los chips de nivel y racha actual (`.home-meta-chips`). Anatomía de cada tarjeta: marca y acento del lenguaje, nombre, descripción corta, barra ASCII de progreso, conteo completado/total y porcentaje.
+4. **Banda de Sandbox libre (`.home-sandbox-band`):** Invita a abrir `/sandbox` para experimentar con proyectos multi-archivo en los 8 lenguajes o consultar SQL sin modificar el progreso ni XP.
+5. **Banda "Cómo funciona" (3 pasos):** Explica el ciclo completo —elegir lenguaje, comprender con visualizador y practicar en el editor— sin menciones ni promesas de certificados.
+6. **Banner de invitado:** Sin sesión, explica que iniciar sesión sincroniza el progreso, manteniendo abierta la exploración y ejecución inmediata.
+
+### Sandbox libre (`/sandbox`)
+
+1. **Cabecera y selector de lenguaje:** Permite cambiar entre los 8 lenguajes con barra de selección (`.sandbox-lang-bar`) y acento dinámico `--course-accent`, conservando borradores locales en el navegador.
+2. **Espacio de trabajo multi-archivo (`SandboxWorkbench`):** Barra lateral de archivos (`.sandbox-sidebar`) con creación, renombrado, duplicación, eliminación, selección de archivo de entrada e importación por selector o arrastrar y soltar.
+3. **Modos SQL:** En SQL permite alternar entre la base de datos de muestra **Pagila (solo lectura)** y un **esquema aislado editable** por sesión o cuenta, con botón para reiniciar la base aislada y alternancia entre vista de tabla y salida CSV/texto.
+4. **Aislamiento de progreso:** Las ejecuciones en `/sandbox` nunca otorgan XP ni modifican lecciones o exámenes completados.
 
 ### Portada del curso (`/aprender/[language]`)
 
@@ -179,6 +188,7 @@ La arquitectura web separa tokens y layout puro CSS en `web/app/globals.css`, re
 - Fuente raíz y fuentes/meta/script pre-pintado de tema: `web/app/layout.tsx`
 - Tokens globales **Tactile Editorial Terminal**, layout `CourseShell` y responsive: `web/app/globals.css`
 - Inicio y selector de lenguajes: `web/app/[locale]/page.tsx`
+- Sandbox libre multi-lenguaje y SQL: `web/app/[locale]/sandbox/page.tsx`, `web/app/components/sandbox-workbench.tsx`
 - Catálogo filtrable de cursos: `web/app/components/course-catalog-grid.tsx`
 - Portada del curso: `web/app/[locale]/aprender/[language]/page.tsx`
 - Shell persistente de curso, lección y examen (sidebar + drawer móvil): `web/app/components/course-shell.tsx`

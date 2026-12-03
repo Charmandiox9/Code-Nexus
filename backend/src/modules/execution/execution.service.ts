@@ -1,4 +1,5 @@
 import { Injectable, Inject, Logger } from '@nestjs/common';
+import { createHmac } from 'node:crypto';
 import { ClientProxy } from '@nestjs/microservices';
 import { SubmitCodeInput } from './dto/submit-code.input';
 import { ExecutionResult } from './models/execution-result.model';
@@ -29,6 +30,161 @@ type WorkerRunResult = {
   executionTimeMs?: number;
   memory_trace?: Array<{ locals?: Record<string, unknown> }>;
 };
+
+export type SandboxFilePayload = {
+  path: string;
+  content: string;
+};
+
+type SandboxWorkerPayload = {
+  language: string;
+  code: string;
+  files?: SandboxFilePayload[];
+  entryFile?: string;
+  sqlScope?: 'sandbox';
+  sandboxSchema?: string;
+  sandboxAction?: 'query' | 'reset';
+};
+
+export const SANDBOX_MAX_FILES = 15;
+export const SANDBOX_MAX_FILE_CHARS = 20_000;
+export const SANDBOX_MAX_TOTAL_BYTES = 102_400;
+export const SANDBOX_ALLOWED_EXTENSIONS = new Set([
+  '.py',
+  '.js',
+  '.ts',
+  '.java',
+  '.c',
+  '.cpp',
+  '.h',
+  '.hpp',
+  '.rs',
+  '.go',
+  '.sql',
+  '.txt',
+  '.json',
+  '.csv',
+  '.md',
+]);
+export const SANDBOX_ENTRY_EXTENSIONS: Record<string, string[]> = {
+  python: ['.py'],
+  javascript: ['.js'],
+  typescript: ['.ts'],
+  java: ['.java'],
+  c: ['.c'],
+  cpp: ['.cpp'],
+  rust: ['.rs'],
+  sql: ['.sql'],
+};
+
+const SANDBOX_PATH_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,119}$/;
+const SANDBOX_SESSION_PATTERN = /^[a-f0-9]{16,64}$/;
+
+export function sanitizeSandboxFiles(
+  files: Array<{ path: string; content: string }>,
+  entryFile: string | undefined,
+  language: string,
+):
+  | { ok: true; files: SandboxFilePayload[]; entryFile: string; entryContent: string }
+  | { ok: false; error: string } {
+  if (!Array.isArray(files) || files.length < 1 || files.length > SANDBOX_MAX_FILES) {
+    return {
+      ok: false,
+      error: `El proyecto debe incluir entre 1 y ${SANDBOX_MAX_FILES} archivos.`,
+    };
+  }
+
+  const seenPaths = new Set<string>();
+  const sanitized: SandboxFilePayload[] = [];
+  let totalBytes = 0;
+
+  for (const file of files) {
+    if (!file || typeof file.path !== 'string' || typeof file.content !== 'string') {
+      return { ok: false, error: 'Cada archivo debe incluir ruta y contenido válidos.' };
+    }
+
+    const { path, content } = file;
+    if (
+      path.length === 0 ||
+      path.length > 120 ||
+      path.includes('\\') ||
+      path.includes('//') ||
+      path.includes('\0') ||
+      !SANDBOX_PATH_PATTERN.test(path)
+    ) {
+      return { ok: false, error: `Ruta de archivo inválida: ${path || '(vacía)'}` };
+    }
+
+    const segments = path.split('/');
+    if (segments.some((segment) => segment === '' || segment === '.' || segment === '..' || segment.startsWith('.'))) {
+      return { ok: false, error: `Ruta de archivo no permitida: ${path}` };
+    }
+
+    const baseName = segments[segments.length - 1];
+    const dotIndex = baseName.lastIndexOf('.');
+    const ext = dotIndex > 0 ? baseName.slice(dotIndex).toLowerCase() : '';
+    if (!ext || !SANDBOX_ALLOWED_EXTENSIONS.has(ext)) {
+      return { ok: false, error: `Extensión de archivo no permitida en: ${path}` };
+    }
+
+    const normalizedPath = path.toLowerCase();
+    if (seenPaths.has(normalizedPath)) {
+      return { ok: false, error: `Archivo duplicado en el proyecto: ${path}` };
+    }
+    seenPaths.add(normalizedPath);
+
+    if (content.includes('\0') || content.length > SANDBOX_MAX_FILE_CHARS) {
+      return {
+        ok: false,
+        error: `El contenido de ${path} supera los límites permitidos (${SANDBOX_MAX_FILE_CHARS} caracteres).`,
+      };
+    }
+
+    totalBytes += Buffer.byteLength(content, 'utf8');
+    if (totalBytes > SANDBOX_MAX_TOTAL_BYTES) {
+      return {
+        ok: false,
+        error: `El tamaño total del proyecto supera el máximo permitido (${SANDBOX_MAX_TOTAL_BYTES} bytes).`,
+      };
+    }
+
+    sanitized.push({ path, content });
+  }
+
+  if (typeof entryFile !== 'string' || entryFile.length === 0) {
+    return { ok: false, error: 'Debes indicar un archivo de entrada válido.' };
+  }
+
+  const entry = sanitized.find((file) => file.path === entryFile);
+  if (!entry) {
+    return { ok: false, error: `El archivo de entrada "${entryFile}" no existe en el proyecto.` };
+  }
+
+  const allowedEntryExtensions = SANDBOX_ENTRY_EXTENSIONS[language] ?? [];
+  const entryDotIndex = entry.path.lastIndexOf('.');
+  const entryExtension = entryDotIndex >= 0 ? entry.path.slice(entryDotIndex).toLowerCase() : '';
+  if (!allowedEntryExtensions.includes(entryExtension)) {
+    return {
+      ok: false,
+      error: `El archivo de entrada "${entryFile}" no coincide con el lenguaje ${language}.`,
+    };
+  }
+
+  return {
+    ok: true,
+    files: sanitized,
+    entryFile: entry.path,
+    entryContent: entry.content,
+  };
+}
+
+export function deriveSandboxSchema(
+  scopeKey: string,
+  secret = process.env.SANDBOX_SCHEMA_SECRET || process.env.JWT_SECRET || 'codenexus-dev-sandbox',
+): string {
+  const hex = createHmac('sha256', secret).update(scopeKey).digest('hex').slice(0, 16);
+  return `sbx_${hex}`;
+}
 
 function parseCsv(raw: string): (string | null)[][] | null {
   const rows: (string | null)[][] = [];
@@ -430,9 +586,77 @@ export class ExecutionService {
     };
   }
 
+  private resolveSandboxScopeKey(userId?: string, sandboxSessionId?: string): string | null {
+    if (userId) return `user:${userId}`;
+    if (typeof sandboxSessionId === 'string' && SANDBOX_SESSION_PATTERN.test(sandboxSessionId)) {
+      return `guest:${sandboxSessionId}`;
+    }
+    return null;
+  }
+
+  async resetSandboxSql(params: { userId?: string; sandboxSessionId?: string }): Promise<ExecutionResult> {
+    const scopeKey = this.resolveSandboxScopeKey(params.userId, params.sandboxSessionId);
+    if (!scopeKey) {
+      return {
+        stdout: '',
+        stderr: 'No se pudo identificar tu sesión aislada de SQL.',
+        status: 'ERROR',
+        executionTimeMs: 0,
+        correct: null,
+        feedback: 'No se pudo reiniciar la base de datos del sandbox.',
+      };
+    }
+
+    const sandboxSchema = deriveSandboxSchema(scopeKey);
+    const startedAt = Date.now();
+
+    try {
+      const result = await firstValueFrom(
+        this.client
+          .send<WorkerRunResult>('execute_code', {
+            language: 'sql',
+            code: '',
+            sqlScope: 'sandbox',
+            sandboxSchema,
+            sandboxAction: 'reset',
+          })
+          .pipe(timeout(15000)),
+      );
+      const executionTimeMs = Math.max(result.executionTimeMs ?? 0, Date.now() - startedAt);
+      return {
+        stdout: result.stdout,
+        stderr: result.stderr,
+        status: result.status,
+        executionTimeMs,
+        correct: null,
+        feedback:
+          result.status === 'SUCCESS'
+            ? 'Base de datos del sandbox reiniciada correctamente.'
+            : 'No se pudo reiniciar la base de datos del sandbox.',
+      };
+    } catch (error) {
+      this.logger.error(`Error reiniciando sandbox SQL: ${error.message}`);
+      const timedOut = error.name === 'TimeoutError';
+      return {
+        stdout: '',
+        stderr: timedOut
+          ? 'Error: El reinicio del sandbox ha excedido el tiempo límite.'
+          : 'Error interno al reiniciar la base de datos del sandbox.',
+        status: timedOut ? 'TIMEOUT' : 'ERROR',
+        executionTimeMs: Date.now() - startedAt,
+        correct: null,
+        feedback: 'No se pudo reiniciar la base de datos del sandbox.',
+      };
+    }
+  }
+
   async executeCode(input: SubmitCodeInput): Promise<ExecutionResult> {
     const allowedLanguages = new Set(['c', 'cpp', 'java', 'javascript', 'python', 'rust', 'sql', 'typescript']);
-    if (!input || typeof input.code !== 'string' || input.code.length > 20_000 || !allowedLanguages.has(input.language)) {
+    const hasFiles = Array.isArray(input?.files) && input.files.length > 0;
+    const validSingleCode =
+      typeof input?.code === 'string' && input.code.length <= SANDBOX_MAX_FILE_CHARS && !input.code.includes('\0');
+
+    if (!input || !allowedLanguages.has(input.language) || (!hasFiles && !validSingleCode)) {
       return {
         stdout: '',
         stderr: 'La solicitud supera los límites o usa un lenguaje no disponible.',
@@ -441,11 +665,19 @@ export class ExecutionService {
         correct: false,
       };
     }
+
+    const isGraded = Boolean(input.examId || input.taskId || (input.lessonId && input.lessonId !== 'sandbox'));
+    if (isGraded && (hasFiles || input.sqlScope === 'sandbox')) {
+      return this.errorResult(
+        'El modo multi-archivo o SQL editable solo está disponible en el Sandbox libre.',
+        'El modo multi-archivo o SQL editable solo está disponible en el Sandbox libre.',
+      );
+    }
+
     this.logger.log(`Enviando código a ejecutar en ${input.language}...`);
 
     const startedAt = Date.now();
     let totalExecutionTimeMs = 0;
-    const isGraded = Boolean(input.examId || input.taskId || (input.lessonId && input.lessonId !== 'sandbox'));
 
     try {
       // Timeout extendido: Rust y C++ necesitan tiempo de compilación
@@ -470,7 +702,49 @@ export class ExecutionService {
         return await this.executeLessonExercise(input, run, getTotalTimeMs);
       }
 
-      const result = await run(input.code);
+      const workerPayload: SandboxWorkerPayload = {
+        language: input.language,
+        code: input.code,
+      };
+
+      if (hasFiles) {
+        const check = sanitizeSandboxFiles(input.files!, input.entryFile, input.language);
+        if (!check.ok) {
+          return {
+            stdout: '',
+            stderr: check.error,
+            status: 'ERROR',
+            executionTimeMs: 0,
+            correct: null,
+          };
+        }
+        workerPayload.files = check.files;
+        workerPayload.entryFile = check.entryFile;
+        workerPayload.code = check.entryContent;
+      }
+
+      if (input.language === 'sql' && input.sqlScope === 'sandbox') {
+        const scopeKey = this.resolveSandboxScopeKey(input.userId, input.sandboxSessionId);
+        if (!scopeKey) {
+          return {
+            stdout: '',
+            stderr: 'No se pudo identificar tu sesión aislada de SQL.',
+            status: 'ERROR',
+            executionTimeMs: 0,
+            correct: null,
+          };
+        }
+        workerPayload.sqlScope = 'sandbox';
+        workerPayload.sandboxSchema = deriveSandboxSchema(scopeKey);
+        workerPayload.sandboxAction = 'query';
+      }
+
+      const runStartedAt = Date.now();
+      const result = await firstValueFrom(
+        this.client.send<WorkerRunResult>('execute_code', workerPayload).pipe(timeout(TIMEOUT_MS)),
+      );
+      totalExecutionTimeMs += Math.max(result.executionTimeMs ?? 0, Date.now() - runStartedAt);
+
       return {
         stdout: result.stdout,
         stderr: result.stderr,

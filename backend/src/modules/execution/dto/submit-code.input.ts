@@ -1,6 +1,15 @@
 import { InputType, Field, ID } from '@nestjs/graphql';
 
 @InputType()
+export class SandboxFileInput {
+  @Field(() => String)
+  path: string;
+
+  @Field(() => String)
+  content: string;
+}
+
+@InputType()
 export class SubmitCodeInput {
   @Field(() => String)
   code: string;
@@ -25,4 +34,16 @@ export class SubmitCodeInput {
 
   @Field(() => ID, { nullable: true })
   userId?: string;
+
+  @Field(() => [SandboxFileInput], { nullable: true })
+  files?: SandboxFileInput[];
+
+  @Field(() => String, { nullable: true })
+  entryFile?: string;
+
+  @Field(() => String, { nullable: true })
+  sqlScope?: string;
+
+  @Field(() => String, { nullable: true })
+  sandboxSessionId?: string;
 }

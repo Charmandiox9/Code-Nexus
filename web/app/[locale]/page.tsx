@@ -77,7 +77,12 @@ export default async function HomePage({ params, searchParams }: Props) {
 
   return (
     <>
-      <SiteHeader username={profile?.user?.username} avatarUrl={profile?.user?.avatarUrl} locale={locale} />
+      <SiteHeader
+        username={profile?.user?.username}
+        avatarUrl={profile?.user?.avatarUrl}
+        currentStreak={profile?.currentStreak ?? null}
+        locale={locale}
+      />
       <main className="home-main">
         {(apiUnavailable || query.signin) && (
           <div className="page-shell home-notices">
@@ -124,9 +129,42 @@ export default async function HomePage({ params, searchParams }: Props) {
                 <h2 id="courses-title">{t.whatLearn}</h2>
                 <p className="section-description">{t.courseDescription}</p>
               </div>
-              {profile && <span className="level-chip">{t.level} {profile.level}</span>}
+              {profile && (
+                <div className="home-meta-chips">
+                  <span className="level-chip">{t.level} {profile.level}</span>
+                  <span className="home-streak-chip">
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+                    </svg>
+                    <span>
+                      {profile.currentStreak} {profile.currentStreak === 1 ? t.streakDaySingular : t.streakDayPlural}
+                    </span>
+                  </span>
+                </div>
+              )}
             </div>
             <CourseCatalogGrid items={catalogItems} locale={locale} signedIn={Boolean(profile)} />
+          </section>
+
+          <section className="home-sandbox-band" aria-labelledby="home-sandbox-title">
+            <div>
+              <p className="eyebrow">{t.sandboxHomeEyebrow}</p>
+              <h2 id="home-sandbox-title">{t.sandboxHomeTitle}</h2>
+              <p>{t.sandboxHomeDesc}</p>
+            </div>
+            <Link className="primary-button" href={localizedPath(locale, "/sandbox")}>
+              {t.openSandbox} <span aria-hidden="true">→</span>
+            </Link>
           </section>
 
           <section className="how-band" aria-labelledby="how-title">

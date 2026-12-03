@@ -144,7 +144,12 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
 
   return (
     <>
-      <SiteHeader username={profile?.user?.username} avatarUrl={profile?.user?.avatarUrl} locale={locale} />
+      <SiteHeader
+        username={profile?.user?.username}
+        avatarUrl={profile?.user?.avatarUrl}
+        currentStreak={profile?.currentStreak ?? null}
+        locale={locale}
+      />
       <main className="page-shell profile-page">
         <div className="breadcrumbs">
           <Link href={localizedPath(locale)}>{t.home}</Link>
