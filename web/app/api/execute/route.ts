@@ -45,6 +45,7 @@ type ExecuteEmitPayload = {
   entryFile?: string;
   sqlScope?: SandboxSqlMode;
   sandboxSessionId?: string;
+  previewHtml?: string;
 };
 
 export async function POST(request: NextRequest) {
@@ -74,6 +75,7 @@ export async function POST(request: NextRequest) {
     files?: unknown;
     entryFile?: unknown;
     sqlScope?: unknown;
+    previewHtml?: unknown;
   };
   try {
     body = await request.json();
@@ -104,6 +106,7 @@ export async function POST(request: NextRequest) {
   let validatedEntryFile: string | undefined;
   let validatedCode: string | undefined;
   let sqlScope: SandboxSqlMode | undefined;
+  let previewHtml: string | undefined;
 
   if (isExample) {
     if (
@@ -126,6 +129,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Revisa el código y vuelve a intentarlo." }, { status: 400 });
     }
   } else if (isSandbox) {
+    if (body.previewHtml !== undefined) {
+      if (typeof body.previewHtml !== "string" || body.previewHtml.length > SANDBOX_MAX_FILE_CHARS || body.previewHtml.includes("\0")) {
+        return NextResponse.json({ message: "El HTML de referencia supera el límite permitido." }, { status: 400 });
+      }
+      previewHtml = body.previewHtml;
+    }
     if (body.sqlScope !== undefined) {
       if (body.language !== "sql" || (body.sqlScope !== "pagila" && body.sqlScope !== "sandbox")) {
         return NextResponse.json({ message: "El modo SQL indicado no es válido." }, { status: 400 });
@@ -229,6 +238,7 @@ export async function POST(request: NextRequest) {
         ...(validatedEntryFile ? { entryFile: validatedEntryFile } : {}),
         ...(sqlScope ? { sqlScope } : {}),
         ...(sandboxSessionId ? { sandboxSessionId } : {}),
+        ...(previewHtml ? { previewHtml } : {}),
       };
     } else {
       const concepts = await getCurriculum(body.language);
@@ -273,6 +283,7 @@ export async function POST(request: NextRequest) {
             code: example.code,
             language: body.language,
             lessonId: "sandbox",
+            ...(example.previewHtml ? { previewHtml: example.previewHtml } : {}),
           };
         } else {
           emitPayload = {

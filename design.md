@@ -218,3 +218,7 @@ Actualizar este documento y `AGENTS.md` cuando cambie alguna decisión:
 - [ ] Validación del intento actual separada del progreso histórico
 - [ ] Comportamiento de tema o idioma
 - [ ] Regla de accesibilidad o estructura de contenido
+
+### BrowserPreview para HTML y CSS
+
+Los cursos HTML y CSS usan el evaluador determinista de DOM/hoja de estilos y una vista previa en `<iframe sandbox="" srcDoc>` sin permisos de scripts. El documento del iframe aplica una Content Security Policy restrictiva; el contenido activo y los manejadores inline se eliminan antes de renderizar. En CSS, el fragmento HTML de laboratorio se muestra como fixture de solo lectura. Los acentos de curso son HTML `#c2410c` / `#fb923c` y CSS `#1d4ed8` / `#60a5fa`.

@@ -279,7 +279,7 @@ Incorporar los dos primeros nuevos cursos del catálogo web —**HTML (`html`)**
   - Inspector mínimo integrado debajo o al lado del viewport: árbol simplificado de nodos DOM / advertencias de etiquetas sin cerrar o atributos inválidos y resumen de estilos aplicados, además de selector de ancho de vista previa (`Móvil 360px` / `Escritorio`).
 - **Estrategia de validación determinista sin `worker.py`**:
   - Los cursos `html` y `css` no necesitan contenedor Linux ni RabbitMQ para compilar código: el cliente muestra la vista previa instantánea y, al pulsar **Comprobar / Ejecutar**, envía el código a `/api/execute` → `ExecutionService`.
-  - `ExecutionService` evalúa `html` y `css` de forma **síncrona y determinista en Node.js** usando librerías AST ligeras (`parse5` + `css-tree`, instaladas en `backend/package.json`), comprobando la rúbrica del ejercicio/examen mediante un nuevo tipo de validación declarativa (`domAssertions` / `cssAssertions`) y `mustContain` / `mustNotContain` sin ejecutar scripts no confiables.
+  - `ExecutionService` evalúa `html` y `css` de forma **síncrona y determinista en Node.js** usando librerías AST ligeras (`parse5` + `css-tree`, instaladas en `backend/package.json`), comprobando la rúbrica del ejercicio/examen mediante un nuevo tipo de validación declarativa (`domChecks` / `cssChecks`) y `mustContain` / `mustNotContain` sin ejecutar scripts no confiables.
   - De este modo se conserva la autoridad del servidor para marcar `correct: true`, otorgar XP, actualizar rachas en `recordExercisePass` y desbloquear lecciones/exámenes, sin consumir slots de `python-sandbox`.
 - **Currículo completo**: 7 unidades para `html` y 7 unidades para `css`, siguiendo el estándar de `docs/curriculum/README.md` (mínimo 2 `RunnableExample` con vista previa reactiva, mínimo 4 ejercicios en `LessonWorkbench`, examen teórico + práctico por unidad).
 
@@ -786,7 +786,7 @@ Todos los cursos nuevos mantienen el estándar estricto definido en [`./curricul
 
 - [ ] **Fase 0 cerrada**: `gamification.service.spec.ts` en verde, racha visible en header/home, `.github/workflows/ci.yml` actualizado, secretos rotados con `.\scripts\sync-env.ps1` y los 8 cursos actuales validados al 100 % en Docker.
 - [ ] **Fase 1 cerrada**: `/[locale]/sandbox` multi-archivo operativo para invitados y sesiones autenticadas, importación local sanitizada, `files[]`/`entryFile` en API/worker y mini-DB PostgreSQL aislada en `codenexus_sandbox` con botón de reinicio en 1 clic.
-- [ ] **Fase 2 cerrada**: cursos `html` y `css` activos con `BrowserPreview` (`iframe sandbox` + CSP) y validación determinista en servidor sin sobrecargar `worker.py`.
+- [x] **Fase 2 cerrada**: cursos `html` y `css` activos con `BrowserPreview` (`iframe sandbox` + CSP) y validación determinista en servidor sin sobrecargar `worker.py`; `validate-seeds.ts --lang=html,css` aprobado al 100 % y pruebas web/API en Kiri aprobadas.
 - [ ] **Fase 3 cerrada**: Go 1.23+ instalado por tarball verificado con SHA-256 en `worker.py`, `execute_go` operativo y curso `go` validado al 100 %.
 - [ ] **Fase 4 cerrada**: `pandas`, `scipy` y `matplotlib` operativos con 1 hilo BLAS/OMP, captura segura de figuras PNG sin symlinks y curso `python-cientifico` validado al 100 %.
 - [ ] **Fase 5 cerrada**: `express` preinstalado vía `NODE_PATH`, patrón loopback `127.0.0.1:0` con cierre en `finally` y curso `express-node` validado al 100 %.

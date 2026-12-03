@@ -34,6 +34,9 @@ export class UnitExamPracticalTaskModel {
 
   @Field(() => String)
   expectedOutput: string;
+
+  @Field(() => String, { nullable: true })
+  previewHtml?: string;
 }
 
 @ObjectType()

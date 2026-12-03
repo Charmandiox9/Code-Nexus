@@ -9,11 +9,34 @@ export interface ConceptSeed {
   orderIndex: number;
 }
 
+export interface DomCheckRule {
+  selector: string;
+  minCount?: number;
+  maxCount?: number;
+  textIncludes?: string;
+  /** A null value checks for the attribute's presence. */
+  attr?: Record<string, string | null>;
+  attrIncludes?: Record<string, string>;
+}
+
+export interface CssCheckRule {
+  selector?: string;
+  property: string;
+  valueIncludes?: string;
+  valueRegex?: string;
+  media?: string;
+  keyframes?: string;
+  atRule?: string;
+  atRulePrelude?: string;
+}
+
 export interface HiddenValidation {
   prefixCode?: string;
   sampleHarness?: string;
-  hiddenHarness: string;
-  hiddenExpectedOutput: string;
+  hiddenHarness?: string;
+  hiddenExpectedOutput?: string;
+  domChecks?: DomCheckRule[];
+  cssChecks?: CssCheckRule[];
 }
 
 export interface LessonExample {
@@ -22,6 +45,7 @@ export interface LessonExample {
   explanation: string;
   code: string;
   expectedOutput: string;
+  previewHtml?: string;
 }
 
 export interface LessonExerciseSeed {
@@ -31,6 +55,7 @@ export interface LessonExerciseSeed {
   hint: string;
   initialCode: string;
   expectedOutput: string;
+  previewHtml?: string;
   referenceSolution: string;
   mustContain?: string[];
   mustNotContain?: string[];
@@ -45,6 +70,7 @@ export interface LessonContent {
   instructions: string;
   initialCode: string;
   expectedOutput?: string; // For execution validation
+  previewHtml?: string;
   /** Server-only harness. GraphQL deliberately does not expose this field. */
   hiddenValidation?: HiddenValidation;
   examples?: LessonExample[];
@@ -80,6 +106,7 @@ export interface ExamPracticalTaskSeed {
   hint: string;
   initialCode: string;
   expectedOutput: string;
+  previewHtml?: string;
   referenceSolution: string;
   mustContain?: string[];
   mustNotContain?: string[];

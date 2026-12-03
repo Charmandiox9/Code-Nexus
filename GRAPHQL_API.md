@@ -117,7 +117,7 @@ Endpoints responsible for delivering content and validating user code.
 ### Queries
 
 #### `concepts`
-Retrieves active units and their lessons and exams. Pass an optional `languageSlug: String` to retrieve a single course. An exam includes public theory questions and practical prompts.
+Retrieves active units and their lessons and exams. Pass an optional `languageSlug: String` to retrieve a single course. An exam includes public theory questions and practical prompts. HTML/CSS examples, exercises and exam tasks may include the public `previewHtml` fixture used by the isolated browser preview; hidden DOM/CSS grading rules and reference solutions are never returned.
 *   **Returns**: `[Concept!]!`
 
 #### `learningProgress`
@@ -138,7 +138,7 @@ Grades the selected answers for an unlocked unit exam. Passing both theory and a
 *   **Returns**: `UnitExamTheoryResult!`
 
 #### `submitCode`
-The core engine interaction. Sends source code (or multi-file sandbox projects) to the RabbitMQ execution queue.
+The core execution interaction. Sends source code (or multi-file sandbox projects) to the execution service. HTML and CSS are parsed and graded synchronously with deterministic DOM/CSS rules; they do not enter the language worker queue.
 ```graphql
 mutation {
   submitCode(input: {
@@ -154,6 +154,7 @@ mutation {
     # entryFile: "main.py"
     # sqlScope: "sandbox"
     # sandboxSessionId: "guest-session-uuid"
+    # previewHtml: "<main><h1>Reference fixture</h1></main>" (CSS sandbox only)
   }) {
     status
     stdout
@@ -170,7 +171,9 @@ mutation {
     *   `sqlScope`: `String` (pass `"sandbox"` when running SQL in the isolated editable sandbox schema; omit for read-only Pagila or lesson runs).
     *   `sandboxSessionId`: `String` identifying a guest sandbox session when isolating SQL without an authenticated user.
     *   `timeZone`: `String` (IANA timezone, e.g. `"America/Santiago"`) used for daily streak calculation on verified practice/exam runs.
+    *   `previewHtml`: `String` (optional read-only HTML fixture for CSS evaluation in the free sandbox; graded tasks use their server-stored fixture).
 *   **Note**: Multi-file `files` and `sqlScope: "sandbox"` are rejected on graded `lessonId`/`examId` submissions.
+*   **HTML/CSS validation**: `html` rejects executable scripts (except JSON-LD), inline event handlers and `javascript:` URLs. `css` rejects unsafe constructs and syntax errors. Graded tasks use server-side DOM/CSS checks; free runs return `correct: null` and do not affect learning progress or XP.
 *   **Returns**: `ExecutionResult!`
 
 #### `resetSandboxSql`

@@ -11,8 +11,66 @@ import {
   deriveSandboxSchema,
   sanitizeSandboxFiles,
 } from './execution.service';
+import { evaluateBrowserCode } from './browser-evaluator';
 
 describe('ExecutionService', () => {
+  describe('browser evaluator', () => {
+    it('validates HTML structure and blocks executable markup', async () => {
+      const valid = await evaluateBrowserCode({
+        language: 'html',
+        code: '<main><h1>Hola</h1><a href="/curso">Curso</a></main>',
+        domChecks: [{ selector: 'main > h1', textIncludes: 'Hola' }, { selector: 'a', attr: { href: '/curso' } }],
+      });
+      expect(valid.status).toBe('SUCCESS');
+      expect(valid.correct).toBe(true);
+      const positional = await evaluateBrowserCode({
+        language: 'html',
+        code: '<details><summary>Resumen</summary><p>Texto</p></details><ul><li>A</li><li class="current">B</li></ul><a rel="noopener noreferrer" aria-label="Más, ayuda">Enlace</a>',
+        domChecks: [{ selector: 'details > summary:first-child', textIncludes: 'Resumen' }, { selector: 'li:nth-child(2).current', textIncludes: 'B' }, { selector: 'a[rel="noopener noreferrer"][aria-label="Más, ayuda"]' }],
+      });
+      expect(positional.correct).toBe(true);
+      const incomplete = await evaluateBrowserCode({ language: 'html', code: '<main></main>', domChecks: [{ selector: 'h1' }] });
+      expect(incomplete.status).toBe('SUCCESS');
+      expect(incomplete.correct).toBe(false);
+      expect((await evaluateBrowserCode({ language: 'html', code: '<script>alert(1)</script>' })).status).toBe('ERROR');
+      expect((await evaluateBrowserCode({ language: 'html', code: '<img onclick="x()">' })).status).toBe('ERROR');
+      expect((await evaluateBrowserCode({ language: 'html', code: '<script type="application/ld+json">{"@type":"Thing"}</script>' })).status).toBe('SUCCESS');
+      const commentCannotSatisfyRubric = await evaluateBrowserCode({
+        language: 'html',
+        code: '<!-- <h1>Required heading</h1> --><main></main>',
+        mustContain: ['<h1>Required heading</h1>'],
+        domChecks: [{ selector: 'h1', textIncludes: 'Required heading' }],
+      });
+      expect(commentCannotSatisfyRubric.correct).toBe(false);
+    });
+
+    it('validates CSS rule declarations and reports parse errors', async () => {
+      const valid = await evaluateBrowserCode({
+        language: 'css',
+        code: ':root { --brand: teal; } .card { display: grid; } @media (max-width: 600px) { .card { display: block; } }',
+        cssChecks: [
+          { selector: ':root', property: '--brand', valueIncludes: 'teal' },
+          { selector: '.card', property: 'display', valueIncludes: 'block', media: 'max-width' },
+        ],
+      });
+      expect(valid.status).toBe('SUCCESS');
+      expect(valid.correct).toBe(true);
+      const normalizedSelector = await evaluateBrowserCode({
+        language: 'css',
+        code: 'h3+p { color: red; } @media (prefers-color-scheme: dark) { .card { display: grid; } }',
+        cssChecks: [{ selector: 'h3 + p', property: 'color', valueIncludes: 'red' }, { selector: '.card', property: 'display', valueIncludes: 'grid', media: 'prefers-color-scheme: dark' }],
+      });
+      expect(normalizedSelector.correct).toBe(true);
+      const normalizedColor = await evaluateBrowserCode({
+        language: 'css',
+        code: 'p { color: rgb(51, 65, 85); }',
+        cssChecks: [{ selector: 'p', property: 'color', valueIncludes: 'rgb(51, 65, 85)' }],
+      });
+      expect(normalizedColor.correct).toBe(true);
+      expect((await evaluateBrowserCode({ language: 'css', code: '.card { color: red' })).status).toBe('ERROR');
+    });
+  });
+
   let service: ExecutionService;
   let client: { send: jest.Mock };
   let prisma: {
@@ -156,6 +214,29 @@ describe('ExecutionService', () => {
     expect(client.send).not.toHaveBeenCalled();
   });
 
+  it('evaluates free HTML and CSS sandbox requests without sending them to the worker', async () => {
+    const htmlResult = await service.executeCode({
+      code: '<main><h1>Sandbox HTML</h1></main>',
+      language: 'html',
+      lessonId: 'sandbox',
+    });
+    const cssResult = await service.executeCode({
+      code: '.card { color: teal; }',
+      language: 'css',
+      lessonId: 'sandbox',
+      previewHtml: '<main class="card">Sandbox CSS</main>',
+    });
+
+    expect(htmlResult.status).toBe('SUCCESS');
+    expect(htmlResult.correct).toBeNull();
+    expect(cssResult.status).toBe('SUCCESS');
+    expect(cssResult.correct).toBeNull();
+    expect(client.send).not.toHaveBeenCalled();
+    expect(prisma.lesson.findUnique).not.toHaveBeenCalled();
+    expect(learningService.recordExercisePass).not.toHaveBeenCalled();
+    expect(gamificationService.addXpForLesson).not.toHaveBeenCalled();
+  });
+
   it('executes free sandbox multi-file and SQL editable payloads without touching Prisma/Learning/Gamification or leaking sandboxSessionId', async () => {
     client.send.mockReturnValueOnce(
       of({ stdout: 'hello from pkg\n', stderr: '', status: 'SUCCESS', executionTimeMs: 15 }),
@@ -226,6 +307,18 @@ describe('ExecutionService', () => {
     expect(result.correct).toBe(false);
     expect(result.feedback).toBe('El modo multi-archivo o SQL editable solo está disponible en el Sandbox libre.');
     expect(client.send).not.toHaveBeenCalled();
+  });
+
+  it('grades HTML lessons synchronously and records progress only after DOM checks pass', async () => {
+    prisma.lesson.findUnique.mockResolvedValue({
+      id: 'html-lesson', isArchived: false, language: { slug: 'html' },
+      content: { exercises: [{ id: 'dom-1', previewHtml: '<main></main>', hiddenValidation: { domChecks: [{ selector: 'main > h1', textIncludes: 'Hola' }] } }] },
+    });
+    const result = await service.executeCode({ code: '<main><h1>Hola</h1></main>', language: 'html', lessonId: 'html-lesson', exerciseId: 'dom-1', userId: 'user-1' });
+    expect(result.status).toBe('SUCCESS');
+    expect(result.correct).toBe(true);
+    expect(client.send).not.toHaveBeenCalled();
+    expect(learningService.recordExercisePass).toHaveBeenCalled();
   });
 
   describe('sanitizeSandboxFiles', () => {

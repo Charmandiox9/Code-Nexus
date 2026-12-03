@@ -12,6 +12,7 @@ import {
 } from "react";
 import { getLanguage, languages } from "@/lib/catalog";
 import { localizeBackendMessage, messages, type Locale } from "@/lib/i18n";
+import { BrowserPreview } from "./browser-preview";
 import {
   editorLanguageForFile,
   executableExtensionsForLanguage,
@@ -754,6 +755,9 @@ export function SandboxWorkbench({
           code: entryContent,
           files: validation.files,
           entryFile: validation.entryFile,
+          ...(language === "css" ? {
+            previewHtml: validation.files.find((file) => getFileExtension(file.path) === ".html")?.content,
+          } : {}),
           ...(language === "sql" ? { sqlScope: sqlMode } : {}),
         }),
       });
@@ -1216,6 +1220,17 @@ export function SandboxWorkbench({
               </button>
             </div>
           </section>
+
+          {(language === "html" || language === "css") && (() => {
+            const previewFile = language === "html"
+              ? files.find((file) => getFileExtension(file.path) === ".html")
+              : files.find((file) => file.path === currentFile?.path && getFileExtension(file.path) === ".css")
+                ?? files.find((file) => getFileExtension(file.path) === ".css");
+            const fixture = language === "css" ? files.find((file) => getFileExtension(file.path) === ".html")?.content : undefined;
+            return previewFile ? (
+              <BrowserPreview language={language} code={previewFile.content} previewHtml={fixture} locale={locale} />
+            ) : null;
+          })()}
 
           <div className="sandbox-console-wrap">
             <div

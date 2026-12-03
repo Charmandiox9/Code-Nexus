@@ -2,14 +2,17 @@
 
 import { useState, type ReactNode } from "react";
 import { localizeBackendMessage, messages, type Locale } from "@/lib/i18n";
+import { BrowserPreview } from "./browser-preview";
 
-export function RunnableExample({ children, lessonId, exampleId, language, locale, expected }: {
+export function RunnableExample({ children, lessonId, exampleId, language, locale, expected, code, previewHtml }: {
   children: ReactNode;
   lessonId: string;
   exampleId: string;
   language: string;
   locale: Locale;
   expected?: string;
+  code?: string;
+  previewHtml?: string | null;
 }) {
   const t = messages(locale);
   const es = locale === "es";
@@ -40,6 +43,9 @@ export function RunnableExample({ children, lessonId, exampleId, language, local
 
   return <div className="runnable-example">
     {children}
+    {(language === "html" || language === "css") && code !== undefined && (
+      <BrowserPreview language={language} code={code} previewHtml={previewHtml} locale={locale} />
+    )}
     <div className="example-actions">
       <span>{es ? "Solo lectura" : "Read only"}</span>
       <button type="button" onClick={run} disabled={running}>

@@ -90,6 +90,19 @@ function LanguageDockIcon({ slug }: { slug: string }) {
           <path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1" />
         </svg>
       );
+    case "html":
+      return (
+        <svg {...common}>
+          <path d="m5 4 3 4-3 4M11 12h3" />
+        </svg>
+      );
+    case "css":
+      return (
+        <svg {...common}>
+          <path d="M4 4h8l-1 8-4 2-4-2-1-8Z" />
+          <path d="M6 7h4M6.5 9.5h3" />
+        </svg>
+      );
     case "sql":
     default:
       return (

@@ -171,6 +171,7 @@ export default async function LessonPage({ params }: Props) {
         explanation: item.explanation,
         code: item.code,
         expected: item.expectedOutput,
+        previewHtml: item.previewHtml,
       }))
     : null;
   const examples = contentExamples ?? getLessonExamples(slug, sourceLesson, sourceConcept.lessons, locale);
@@ -291,7 +292,7 @@ export default async function LessonPage({ params }: Props) {
                     <p className="eyebrow">{es ? "Ejemplo" : "Example"} {index + 1}</p>
                     <h2>{example.title}</h2>
                     {example.explanation && <RichContent source={example.explanation} />}
-                    <RunnableExample lessonId={lesson.id} exampleId={example.id} language={slug} locale={locale} expected={example.expected}>
+                    <RunnableExample lessonId={lesson.id} exampleId={example.id} language={slug} locale={locale} expected={example.expected} code={example.code} previewHtml={example.previewHtml}>
                       <CodeBlock code={example.code} language={slug} />
                     </RunnableExample>
                   </section>

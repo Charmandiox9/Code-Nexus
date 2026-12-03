@@ -10,6 +10,8 @@ import { getCSeed } from './seeds/c';
 import { getCppSeed } from './seeds/cpp';
 import { getJavaSeed } from './seeds/java';
 import { getSqlSeed } from './seeds/sql';
+import { getHtmlSeed } from './seeds/html';
+import { getCssSeed } from './seeds/css';
 import { seedDailyQuests } from './seeds/quests';
 import { seedRewards } from './seeds/rewards';
 import { getStoreSeed } from './seeds/store';
@@ -37,6 +39,8 @@ const SEEDER_MAP: Record<string, SeederFunction> = {
   cpp: getCppSeed,
   java: getJavaSeed,
   sql: getSqlSeed,
+  html: async () => getHtmlSeed(),
+  css: async () => getCssSeed(),
 };
 
 type PracticalItemWithSolution = {
@@ -46,6 +50,7 @@ type PracticalItemWithSolution = {
   hint: string;
   initialCode: string;
   expectedOutput: string;
+  previewHtml?: string;
   referenceSolution: string;
   mustContain?: string[];
   mustNotContain?: string[];
@@ -56,6 +61,12 @@ function cloneHiddenValidation(
   hiddenValidation?: HiddenValidation,
 ): HiddenValidation | undefined {
   if (!hiddenValidation) return undefined;
+  if ('domChecks' in hiddenValidation || 'cssChecks' in hiddenValidation) {
+    return {
+      ...('domChecks' in hiddenValidation && hiddenValidation.domChecks ? { domChecks: hiddenValidation.domChecks.map((check) => ({ ...check, attr: check.attr ? { ...check.attr } : undefined, attrIncludes: check.attrIncludes ? { ...check.attrIncludes } : undefined })) } : {}),
+      ...('cssChecks' in hiddenValidation && hiddenValidation.cssChecks ? { cssChecks: hiddenValidation.cssChecks.map((check) => ({ ...check })) } : {}),
+    };
+  }
   return {
     ...(hiddenValidation.prefixCode !== undefined
       ? { prefixCode: hiddenValidation.prefixCode }
@@ -110,6 +121,7 @@ function sanitizeLessonContent(content: LessonContent): Record<string, unknown> 
     ...(content.theory !== undefined ? { theory: content.theory } : {}),
     ...(content.context !== undefined ? { context: content.context } : {}),
     ...(content.comparison !== undefined ? { comparison: content.comparison } : {}),
+    ...(content.previewHtml !== undefined ? { previewHtml: content.previewHtml } : {}),
     instructions: firstExercise
       ? content.instructions || firstExercise.prompt
       : content.instructions,

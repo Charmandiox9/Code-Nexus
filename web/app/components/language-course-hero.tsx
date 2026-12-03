@@ -30,6 +30,8 @@ const LANGUAGE_SYMBOLS: Record<string, readonly [string, string, string, string,
   cpp: ["std::", "<T>", "&", "->", "{}", "//"],
   rust: ["fn", "&mut", "->", "Ok()", "impl", "::"],
   sql: ["SELECT", "AS", "FROM", "*", "WHERE", "JOIN"],
+  html: ["<main>", "<h1>", "alt", "<form>", "<nav>", "<footer>"],
+  css: [".class", "display", "grid", "@media", "clamp()", ":focus"],
 };
 
 const FALLBACK_SYMBOLS: readonly [string, string, string, string, string, string] = ["{}", "fn", "=>", "[]", "01", "//"];
@@ -45,7 +47,7 @@ export function LanguageCourseHero({ language, locale, lessonCount, doneCount, e
   }));
 
   return (
-    <section className="course-hero" aria-labelledby="course-hero-title">
+    <section className="course-hero" data-language={language.slug} aria-labelledby="course-hero-title">
       <div className="course-hero-grid" aria-hidden="true" />
       <div className="course-hero-glyphs" aria-hidden="true">
         {floatingGlyphs.map((glyph) => (

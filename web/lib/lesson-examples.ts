@@ -4,7 +4,7 @@ import { examples, exampleWalkthroughs } from "./language-examples";
 import { localizeLesson } from "./lesson-localization";
 
 type Bilingual = [string, string];
-type Example = { id: string; title: string; explanation: string; code: string; expected?: string };
+type Example = { id: string; title: string; explanation: string; code: string; expected?: string; previewHtml?: string | null };
 
 const rustMethods: { id: string; title: Bilingual; explanation: Bilingual; code: string; expected: string }[] = [
   {
@@ -38,6 +38,7 @@ export function getLessonExamples(slug: string, lesson: Lesson, unitLessons: Les
       explanation: ex.explanation,
       code: ex.code,
       expected: ex.expectedOutput,
+      previewHtml: ex.previewHtml,
     }));
   }
   const language = slug as keyof typeof examples;
@@ -60,6 +61,7 @@ export function getLessonExamples(slug: string, lesson: Lesson, unitLessons: Les
         code: example.content!.initialCode!,
         explanation: example.content?.theory ?? "",
         expected: example.content?.expectedOutput ?? undefined,
+        previewHtml: example.content?.previewHtml,
       };
     });
   }

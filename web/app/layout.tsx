@@ -37,7 +37,7 @@ const alfaSlabOne = Alfa_Slab_One({
 export const metadata: Metadata = {
   metadataBase: publicSiteUrl(),
   title: { default: "CodeNexus — aprende programando", template: "%s | CodeNexus" },
-  description: "Lecciones breves y práctica de código para ocho lenguajes de programación.",
+  description: "Lecciones breves y práctica de código para diez lenguajes de programación.",
   applicationName: "CodeNexus",
 };
 

@@ -86,7 +86,7 @@ const copy = {
     openSandbox: "Abrir Sandbox",
     sandboxHomeEyebrow: "PRÁCTICA LIBRE EN EL NAVEGADOR",
     sandboxHomeTitle: "Prueba ideas en el Sandbox libre",
-    sandboxHomeDesc: "Crea proyectos multi-archivo en los 8 lenguajes o consulta SQL en modo Pagila de solo lectura y tu propio esquema aislado, sin alterar tus lecciones ni XP.",
+    sandboxHomeDesc: "Crea proyectos multi-archivo en los 10 lenguajes o consulta SQL en modo Pagila de solo lectura y tu propio esquema aislado, sin alterar tus lecciones ni XP.",
     sandboxFilesHeading: "Archivos",
     newFile: "Nuevo archivo",
     newFilePlaceholder: "ruta/archivo.py",
@@ -118,6 +118,20 @@ const copy = {
     sandboxDuplicateError: "Ya existe un archivo con esa ruta.",
     sandboxRuntimeLabel: "Runtime",
     closeTabLabel: "Cerrar pestaña",
+    browserPreview: {
+      title: "Vista previa del navegador",
+      mobileViewport: "Móvil · 360 px",
+      desktopViewport: "Escritorio · 100 %",
+      inspectorToggle: "Inspeccionar DOM y estilos",
+      inspectorEmpty: "No hay elementos para mostrar.",
+      domTab: "DOM",
+      stylesTab: "Estilos",
+      elementsCount: "{count} elementos",
+      rulesCount: "{count} reglas",
+      unsafeBlocked: "Se retiró contenido activo o inseguro antes de mostrar la vista previa.",
+      previewLabel: "Vista previa aislada",
+      fixtureTitle: "HTML de referencia",
+    },
   },
   en: {
     profileNameLabel: "Display name",
@@ -194,7 +208,7 @@ const copy = {
     openSandbox: "Open Sandbox",
     sandboxHomeEyebrow: "FREE PRACTICE IN THE BROWSER",
     sandboxHomeTitle: "Try ideas in the open Sandbox",
-    sandboxHomeDesc: "Create multi-file projects across all 8 languages or run SQL against read-only Pagila and your own isolated schema, without changing your lessons or XP.",
+    sandboxHomeDesc: "Create multi-file projects across all 10 languages or run SQL against read-only Pagila and your own isolated schema, without changing your lessons or XP.",
     sandboxFilesHeading: "Files",
     newFile: "New file",
     newFilePlaceholder: "path/file.py",
@@ -226,17 +240,32 @@ const copy = {
     sandboxDuplicateError: "A file with that path already exists.",
     sandboxRuntimeLabel: "Runtime",
     closeTabLabel: "Close tab",
+    browserPreview: {
+      title: "Browser preview",
+      mobileViewport: "Mobile · 360 px",
+      desktopViewport: "Desktop · 100%",
+      inspectorToggle: "Inspect DOM and styles",
+      inspectorEmpty: "There are no elements to show.",
+      domTab: "DOM",
+      stylesTab: "Styles",
+      elementsCount: "{count} elements",
+      rulesCount: "{count} rules",
+      unsafeBlocked: "Active or unsafe content was removed before showing the preview.",
+      previewLabel: "Isolated preview",
+      fixtureTitle: "Reference HTML",
+    },
   },
 } as const;
 
-const _esEnParity: Record<keyof typeof copy.es, string> = copy.en;
-const _enEsParity: Record<keyof typeof copy.en, string> = copy.es;
+type CatalogShape = { [K in keyof typeof copy.es]: typeof copy.es[K] extends object ? { [P in keyof typeof copy.es[K]]: string } : string };
+const _esEnParity: CatalogShape = copy.en;
+const _enEsParity: { [K in keyof typeof copy.en]: typeof copy.en[K] extends object ? { [P in keyof typeof copy.en[K]]: string } : string } = copy.es;
 void _esEnParity;
 void _enEsParity;
 
 export type MessageKey = keyof typeof copy.es;
 export function messages(locale: Locale) {
-  return copy[locale] as Record<MessageKey, string>;
+  return copy[locale];
 }
 
 export function localizedLessonType(type: string, locale: Locale) {

@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getLanguage } from "@/lib/catalog";
 import { localizedPath, localizeBackendMessage, messages, type Locale } from "@/lib/i18n";
 import { RichContent } from "./rich-content";
+import { BrowserPreview } from "./browser-preview";
 
 const PracticeEditor = dynamic(() => import("./practice-editor").then((module) => module.PracticeEditor), { ssr: false });
 
@@ -17,6 +18,7 @@ export type LessonExercise = {
   hint: string;
   initialCode: string;
   expectedOutput: string;
+  previewHtml?: string | null;
 };
 
 type Props = {
@@ -89,7 +91,7 @@ export function LessonWorkbench({
   const [code, setCode] = useState(activeExercise.initialCode);
   const [hasSession, setHasSession] = useState(signedIn);
   const [draftLoaded, setDraftLoaded] = useState(false);
-  const [output, setOutput] = useState(t.outputPlaceholder);
+  const [output, setOutput] = useState<string>(t.outputPlaceholder);
   const [running, setRunning] = useState(false);
   const [resultState, setResultState] = useState<"idle" | "success" | "incorrect" | "error">("idle");
   const [feedback, setFeedback] = useState("");
@@ -333,6 +335,9 @@ export function LessonWorkbench({
           onChange={setCode}
           onRun={runCode}
         />
+        {(language === "html" || language === "css") && (
+          <BrowserPreview language={language} code={code} previewHtml={activeExercise.previewHtml} locale={locale} />
+        )}
         <p className="editor-hint" id="editor-hint">
           {locale === "es"
             ? "Tab sangra · Mayús + Tab reduce sangría · Esc y luego Tab sale del editor · Ctrl o ⌘ + Enter ejecuta."

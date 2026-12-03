@@ -89,6 +89,7 @@ export class LearningService {
             explanation: this.asString(item.explanation),
             code: this.asString(item.code),
             expectedOutput: this.asString(item.expectedOutput),
+            previewHtml: this.asOptionalString(item.previewHtml),
           }))
       : undefined;
 
@@ -104,6 +105,7 @@ export class LearningService {
             hint: this.asString(item.hint),
             initialCode: this.asString(item.initialCode),
             expectedOutput: this.asString(item.expectedOutput),
+            previewHtml: this.asOptionalString(item.previewHtml),
           }))
       : undefined;
 
@@ -111,6 +113,7 @@ export class LearningService {
       instructions: this.asOptionalString(raw.instructions),
       initialCode: this.asOptionalString(raw.initialCode),
       expectedOutput: this.asOptionalString(raw.expectedOutput),
+      previewHtml: this.asOptionalString(raw.previewHtml),
       theory: this.asOptionalString(raw.theory),
       context: this.asOptionalString(raw.context),
       comparison: this.asOptionalString(raw.comparison),
@@ -158,6 +161,7 @@ export class LearningService {
             hint: this.asString(item.hint),
             initialCode: this.asString(item.initialCode),
             expectedOutput: this.asString(item.expectedOutput),
+            previewHtml: this.asOptionalString(item.previewHtml),
           }))
       : [];
 

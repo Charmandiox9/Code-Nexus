@@ -2264,6 +2264,73 @@ p {
   line-height: 1.6;
 }
 
+/* Browser-only HTML/CSS lesson preview */
+.browser-preview-card {
+  overflow: hidden;
+  border: 1px solid var(--ui-line);
+  border-radius: 14px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}
+.browser-preview-toolbar,
+.browser-preview-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.browser-preview-toolbar {
+  justify-content: space-between;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--ui-line);
+}
+.browser-preview-title { color: var(--ui-muted); font-size: 0.8125rem; font-weight: 650; }
+.browser-preview-controls { gap: 0.375rem; }
+.browser-preview-btn {
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  background: var(--ui-surface-raised, var(--ui-surface));
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.browser-preview-btn[aria-pressed="true"] {
+  border-color: var(--course-accent, var(--ui-brand));
+  color: var(--course-accent, var(--ui-brand-text));
+  box-shadow: inset 0 0 0 1px var(--course-accent, var(--ui-brand));
+}
+.browser-preview-btn:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
+.browser-preview-stage {
+  display: flex;
+  justify-content: center;
+  overflow: auto;
+  padding: 0.75rem;
+  background: var(--ui-terminal);
+}
+.browser-preview-frame {
+  display: block;
+  width: 100%;
+  min-height: 240px;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  background: #fff;
+  transition: width 180ms ease;
+}
+.browser-preview-frame[data-viewport="mobile"] { width: min(360px, 100%); }
+.browser-preview-inspector { padding: 0.75rem; border-top: 1px solid var(--ui-line); font-size: 0.8125rem; }
+.browser-preview-inspector-tabs { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; font-family: var(--font-mono); font-size: 0.75rem; }
+.browser-preview-inspector p { margin: 0.35rem 0; overflow-wrap: anywhere; }
+.browser-preview-fixture { margin: 0; padding: 0.35rem 0.75rem; color: var(--ui-muted); font-size: 0.75rem; }
+.browser-preview-warning { margin: 0.5rem 0; color: var(--ui-notice-text, var(--ui-muted)); font-size: 0.8125rem; }
+.course-hero[data-language="html"] { --course-accent: var(--lang-accent-light, #c2410c); }
+.course-hero[data-language="css"] { --course-accent: var(--lang-accent-light, #1d4ed8); }
+html.dark .course-hero[data-language="html"] { --course-accent: var(--lang-accent-dark, #fb923c); }
+html.dark .course-hero[data-language="css"] { --course-accent: var(--lang-accent-dark, #60a5fa); }
+@media (prefers-reduced-motion: reduce) { .browser-preview-frame { transition: none; } }
+
 /* 6. Course Landing & CourseNavigator */
 .course-hero {
   position: relative;

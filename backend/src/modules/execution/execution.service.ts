@@ -8,12 +8,22 @@ import { timeout } from 'rxjs/operators';
 import { GamificationService } from '../gamification/gamification.service';
 import { PrismaService } from '../../database/prisma/prisma.service';
 import { LearningService } from '../learning/learning.service';
+import { evaluateBrowserCode } from './browser-evaluator';
 
 type HiddenValidation = {
   prefixCode?: string;
   sampleHarness?: string;
   hiddenHarness: string;
   hiddenExpectedOutput: string;
+  domChecks?: import('../../../prisma/seeds/types').DomCheckRule[];
+  cssChecks?: import('../../../prisma/seeds/types').CssCheckRule[];
+} | {
+  prefixCode?: string;
+  sampleHarness?: string;
+  hiddenHarness?: string;
+  hiddenExpectedOutput?: string;
+  domChecks?: import('../../../prisma/seeds/types').DomCheckRule[];
+  cssChecks?: import('../../../prisma/seeds/types').CssCheckRule[];
 };
 
 type ValidationRubric = {
@@ -21,6 +31,9 @@ type ValidationRubric = {
   mustContain: string[];
   mustNotContain: string[];
   hiddenValidation: HiddenValidation | null;
+  previewHtml?: string;
+  domChecks: import('../../../prisma/seeds/types').DomCheckRule[];
+  cssChecks: import('../../../prisma/seeds/types').CssCheckRule[];
 };
 
 type WorkerRunResult = {
@@ -65,6 +78,8 @@ export const SANDBOX_ALLOWED_EXTENSIONS = new Set([
   '.json',
   '.csv',
   '.md',
+  '.html',
+  '.css',
 ]);
 export const SANDBOX_ENTRY_EXTENSIONS: Record<string, string[]> = {
   python: ['.py'],
@@ -75,6 +90,8 @@ export const SANDBOX_ENTRY_EXTENSIONS: Record<string, string[]> = {
   cpp: ['.cpp'],
   rust: ['.rs'],
   sql: ['.sql'],
+  html: ['.html'],
+  css: ['.css'],
 };
 
 const SANDBOX_PATH_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,119}$/;
@@ -256,6 +273,12 @@ function readHiddenValidation(content: unknown): HiddenValidation | null {
   if (!validation || typeof validation !== 'object') return null;
 
   const value = validation as Record<string, unknown>;
+  if (Array.isArray(value.domChecks) || Array.isArray(value.cssChecks)) {
+    return {
+      ...(Array.isArray(value.domChecks) ? { domChecks: value.domChecks as import('../../../prisma/seeds/types').DomCheckRule[] } : {}),
+      ...(Array.isArray(value.cssChecks) ? { cssChecks: value.cssChecks as import('../../../prisma/seeds/types').CssCheckRule[] } : {}),
+    };
+  }
   if (typeof value.hiddenHarness !== 'string' || typeof value.hiddenExpectedOutput !== 'string') return null;
   return {
     prefixCode: typeof value.prefixCode === 'string' ? value.prefixCode : undefined,
@@ -308,6 +331,9 @@ export class ExecutionService {
       mustContain: this.readStringArray(record.mustContain),
       mustNotContain: this.readStringArray(record.mustNotContain),
       hiddenValidation: readHiddenValidation(record),
+      previewHtml: typeof record.previewHtml === 'string' ? record.previewHtml : undefined,
+      domChecks: (readHiddenValidation(record) as any)?.domChecks ?? [],
+      cssChecks: (readHiddenValidation(record) as any)?.cssChecks ?? [],
     };
   }
 
@@ -354,7 +380,7 @@ export class ExecutionService {
     return {
       exerciseId: 'default',
       totalExercises: 1,
-      rubric: lessonContent ? this.toValidationRubric(lessonContent) : { mustContain: [], mustNotContain: [], hiddenValidation: null },
+      rubric: lessonContent ? this.toValidationRubric(lessonContent) : { mustContain: [], mustNotContain: [], hiddenValidation: null, domChecks: [], cssChecks: [] },
     };
   }
 
@@ -363,6 +389,25 @@ export class ExecutionService {
     rubric: ValidationRubric,
     run: (code: string) => Promise<WorkerRunResult>,
   ): Promise<{ result: WorkerRunResult; memoryDump: string; correct: boolean; feedback: string }> {
+    if (input.language === 'html' || input.language === 'css') {
+      const validation = rubric.hiddenValidation;
+      const evaluated = await evaluateBrowserCode({
+        language: input.language,
+        code: input.code,
+        previewHtml: rubric.previewHtml,
+        domChecks: rubric.domChecks,
+        cssChecks: rubric.cssChecks,
+        mustContain: rubric.mustContain,
+        mustNotContain: rubric.mustNotContain,
+      });
+      const configured = rubric.domChecks.length > 0 || rubric.cssChecks.length > 0 || rubric.mustContain.length > 0 || rubric.mustNotContain.length > 0;
+      return {
+        result: { stdout: evaluated.output, stderr: evaluated.error ?? '', status: evaluated.status },
+        memoryDump: '',
+        correct: evaluated.status === 'SUCCESS' ? evaluated.correct && configured : false,
+        feedback: evaluated.status === 'SUCCESS' && !configured ? 'Esta práctica todavía no tiene comprobaciones configuradas.' : evaluated.feedback,
+      };
+    }
     const sampleCode = rubric.hiddenValidation
       ? assembleHarness(rubric.hiddenValidation.prefixCode, input.code, rubric.hiddenValidation.sampleHarness)
       : input.code;
@@ -426,7 +471,7 @@ export class ExecutionService {
       );
       const hiddenOk =
         hiddenResult.status === 'SUCCESS' &&
-        outputsMatch(input.language, hiddenResult.stdout ?? '', rubric.hiddenValidation.hiddenExpectedOutput);
+        outputsMatch(input.language, hiddenResult.stdout ?? '', rubric.hiddenValidation.hiddenExpectedOutput ?? '');
       if (!hiddenOk) {
         return {
           result,
@@ -651,7 +696,7 @@ export class ExecutionService {
   }
 
   async executeCode(input: SubmitCodeInput): Promise<ExecutionResult> {
-    const allowedLanguages = new Set(['c', 'cpp', 'java', 'javascript', 'python', 'rust', 'sql', 'typescript']);
+    const allowedLanguages = new Set(['c', 'cpp', 'html', 'css', 'java', 'javascript', 'python', 'rust', 'sql', 'typescript']);
     const hasFiles = Array.isArray(input?.files) && input.files.length > 0;
     const validSingleCode =
       typeof input?.code === 'string' && input.code.length <= SANDBOX_MAX_FILE_CHARS && !input.code.includes('\0');
@@ -680,6 +725,25 @@ export class ExecutionService {
     let totalExecutionTimeMs = 0;
 
     try {
+      if (
+        (input.language === 'html' || input.language === 'css') &&
+        !input.examId &&
+        !input.taskId &&
+        (!input.lessonId || input.lessonId === 'sandbox')
+      ) {
+        let browserCode = input.code;
+        let previewHtml = input.previewHtml;
+        if (hasFiles) {
+          const check = sanitizeSandboxFiles(input.files!, input.entryFile, input.language);
+          if (!check.ok) return { stdout: '', stderr: check.error, status: 'ERROR', executionTimeMs: 0, correct: null };
+          browserCode = check.entryContent;
+          if (!previewHtml && input.language === 'css') {
+            previewHtml = check.files.find((file) => file.path.toLowerCase().endsWith('.html'))?.content;
+          }
+        }
+        const evaluated = await evaluateBrowserCode({ language: input.language, code: browserCode, previewHtml });
+        return { stdout: evaluated.output, stderr: evaluated.error ?? '', status: evaluated.status, executionTimeMs: Date.now() - startedAt, correct: null, feedback: evaluated.feedback };
+      }
       // Timeout extendido: Rust y C++ necesitan tiempo de compilación
       // python/js: ~5s, typescript: ~15s, java: ~20s, c++: ~30s, rust: ~90s
       const TIMEOUT_MS =

@@ -7,6 +7,7 @@ import {
   LessonExerciseSeed,
   SeederFunction,
 } from './types';
+import { evaluateBrowserCode } from '../../src/modules/execution/browser-evaluator';
 
 const SUPPORTED_LANGUAGES = [
   'python',
@@ -17,6 +18,8 @@ const SUPPORTED_LANGUAGES = [
   'cpp',
   'rust',
   'sql',
+  'html',
+  'css',
 ] as const;
 
 type LanguageSlug = (typeof SUPPORTED_LANGUAGES)[number];
@@ -35,6 +38,8 @@ const SEEDERS: Record<LanguageSlug, () => SeederFunction> = {
   cpp: () => require('./cpp').getCppSeed,
   rust: () => require('./rust').getRustSeed,
   sql: () => require('./sql').getSqlSeed,
+  html: () => async () => require('./html').getHtmlSeed(),
+  css: () => async () => require('./css').getCssSeed(),
 };
 
 type PracticeTaskSpec = LessonExerciseSeed | ExamPracticalTaskSeed;
@@ -55,6 +60,10 @@ interface RunnableCheck {
   language: LanguageSlug;
   code: string;
   expectedOutput: string;
+  previewHtml?: string;
+  hiddenValidation?: unknown;
+  mustContain?: string[];
+  mustNotContain?: string[];
 }
 
 interface CheckResult {
@@ -222,6 +231,11 @@ function validateHiddenValidation(hv: unknown, label: string, errors: string[]):
     errors.push(`${label}: hiddenValidation must be an object`);
     return;
   }
+  if (Array.isArray(hv.domChecks) || Array.isArray(hv.cssChecks)) {
+    if (hv.domChecks !== undefined && (!Array.isArray(hv.domChecks) || hv.domChecks.some((rule) => !isRecord(rule) || !isNonEmptyString(rule.selector)))) errors.push(`${label}: hiddenValidation.domChecks must contain selector rules`);
+    if (hv.cssChecks !== undefined && (!Array.isArray(hv.cssChecks) || hv.cssChecks.some((rule) => !isRecord(rule) || !isNonEmptyString(rule.property)))) errors.push(`${label}: hiddenValidation.cssChecks must contain property rules`);
+    return;
+  }
   if (hv.prefixCode !== undefined && typeof hv.prefixCode !== 'string') {
     errors.push(`${label}: hiddenValidation.prefixCode must be a string`);
   }
@@ -275,8 +289,19 @@ function validatePracticeItem(
     if (item.referenceSolution.trim() === item.initialCode.trim()) {
       errors.push(`${itemLabel}: referenceSolution must differ from initialCode`);
     }
+    const validation = isRecord(item.hiddenValidation) ? item.hiddenValidation : {};
+    const hasBrowserChecks = Array.isArray(validation.domChecks) || Array.isArray(validation.cssChecks);
+    const genericBrowserCopy = /(?:Contenido semántico|Contenido accesible|Actividad validada|Ejercicio práctico completado|PLACEHOLDER)/i;
+    if (hasBrowserChecks && genericBrowserCopy.test(item.referenceSolution)) {
+      errors.push(`${itemLabel}: browser referenceSolution contains generic placeholder copy`);
+    }
+    const referenceWithoutComments = Array.isArray(validation.domChecks)
+      ? item.referenceSolution.replace(/<!--[\s\S]*?-->/g, '')
+      : Array.isArray(validation.cssChecks)
+        ? item.referenceSolution.replace(/\/\*[\s\S]*?\*\//g, '')
+        : item.referenceSolution;
     validateTokenConstraints(
-      item.referenceSolution,
+      referenceWithoutComments,
       item.mustContain,
       item.mustNotContain,
       itemLabel,
@@ -558,7 +583,8 @@ function pushPracticeChecks(
   task: PracticeTaskSpec,
 ): void {
   const hv = task.hiddenValidation;
-  const sampleCode = hv
+  const browserValidation = Boolean(hv && ('domChecks' in hv || 'cssChecks' in hv));
+  const sampleCode = hv && !browserValidation
     ? assembleHarness(hv.prefixCode, task.referenceSolution, hv.sampleHarness)
     : task.referenceSolution;
 
@@ -570,9 +596,13 @@ function pushPracticeChecks(
     language,
     code: sampleCode,
     expectedOutput: task.expectedOutput,
+    previewHtml: task.previewHtml,
+    hiddenValidation: hv,
+    mustContain: task.mustContain,
+    mustNotContain: task.mustNotContain,
   });
 
-  if (hv) {
+  if (hv && !browserValidation) {
     checks.push({
       index: checks.length,
       itemKey,
@@ -580,7 +610,7 @@ function pushPracticeChecks(
       label: `${baseLabel} (hidden)`,
       language,
       code: assembleHarness(hv.prefixCode, task.referenceSolution, hv.hiddenHarness),
-      expectedOutput: hv.hiddenExpectedOutput,
+      expectedOutput: hv.hiddenExpectedOutput ?? '',
     });
   }
 }
@@ -606,6 +636,7 @@ function collectRunnableChecks(seed: LanguageSeed, language: LanguageSlug): Runn
           language,
           code: example.code,
           expectedOutput: example.expectedOutput,
+          previewHtml: example.previewHtml ?? lesson.content?.previewHtml,
         });
       });
 
@@ -857,7 +888,23 @@ async function validateLanguage(
 
   let results: CheckResult[];
   try {
-    results = executeChecksInSandbox(language, checks);
+    if (language === 'html' || language === 'css') {
+      results = await Promise.all(checks.map(async (check) => {
+        const validation = isRecord(check.hiddenValidation) ? check.hiddenValidation : {};
+        const evaluated = await evaluateBrowserCode({
+          language,
+          code: check.code,
+          previewHtml: check.previewHtml,
+          domChecks: Array.isArray(validation.domChecks) ? validation.domChecks as any : [],
+          cssChecks: Array.isArray(validation.cssChecks) ? validation.cssChecks as any : [],
+          mustContain: check.mustContain,
+          mustNotContain: check.mustNotContain,
+        });
+        return { index: check.index, ok: evaluated.status === 'SUCCESS' && evaluated.correct, status: evaluated.status, expected: check.expectedOutput, actual: evaluated.output, stderr: evaluated.error };
+      }));
+    } else {
+      results = executeChecksInSandbox(language, checks);
+    }
   } catch (err) {
     console.error(`[${language}] Sandbox execution error: ${err instanceof Error ? err.message : String(err)}`);
     return false;

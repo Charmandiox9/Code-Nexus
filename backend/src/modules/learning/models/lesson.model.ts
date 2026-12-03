@@ -16,6 +16,9 @@ export class LessonExampleModel {
 
   @Field(() => String)
   expectedOutput: string;
+
+  @Field(() => String, { nullable: true })
+  previewHtml?: string;
 }
 
 @ObjectType()
@@ -37,6 +40,9 @@ export class LessonExerciseModel {
 
   @Field(() => String)
   expectedOutput: string;
+
+  @Field(() => String, { nullable: true })
+  previewHtml?: string;
 }
 
 @ObjectType()
@@ -49,6 +55,9 @@ export class LessonContent {
 
   @Field(() => String, { nullable: true })
   expectedOutput?: string;
+
+  @Field(() => String, { nullable: true })
+  previewHtml?: string;
 
   @Field(() => String, { nullable: true })
   theory?: string;

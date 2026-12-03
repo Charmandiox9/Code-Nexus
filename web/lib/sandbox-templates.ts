@@ -18,6 +18,8 @@ export const SANDBOX_ALLOWED_EXTENSIONS = [
   ".md",
   ".txt",
   ".csv",
+  ".html",
+  ".css",
 ] as const;
 
 export const SANDBOX_PATH_REGEX = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
@@ -43,6 +45,8 @@ const EXECUTABLE_EXTENSIONS_BY_LANGUAGE: Record<string, readonly string[]> = {
   cpp: [".cpp"],
   rust: [".rs"],
   sql: [".sql"],
+  html: [".html"],
+  css: [".css"],
 };
 
 const ALLOWED_EXTENSION_SET = new Set<string>(SANDBOX_ALLOWED_EXTENSIONS);
@@ -233,6 +237,10 @@ export function validateSandboxFiles(
 
 export function editorLanguageForFile(path: string, fallback: string): string {
   switch (getFileExtension(path)) {
+    case ".html":
+      return "html";
+    case ".css":
+      return "css";
     case ".py":
       return "python";
     case ".js":
@@ -267,6 +275,28 @@ export function getSandboxTemplate(
   sqlMode: SandboxSqlMode = "pagila",
 ): SandboxTemplate {
   switch (language) {
+    case "html":
+      return {
+        entryFile: "index.html",
+        files: [{
+          path: "index.html",
+          content: `<!doctype html>\n<html lang="es">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Mi página</title>\n</head>\n<body>\n  <header><h1>Mi primera página</h1></header>\n  <main><p>Estoy aprendiendo HTML semántico.</p><a href="#contenido">Leer más</a></main>\n</body>\n</html>\n`,
+        }],
+      };
+    case "css":
+      return {
+        entryFile: "styles.css",
+        files: [
+          {
+            path: "index.html",
+            content: `<main class="card">\n  <p class="eyebrow">DISEÑO WEB</p>\n  <h1>Una idea clara</h1>\n  <p>Prueba tus estilos sobre este contenido de referencia.</p>\n  <button type="button">Explorar</button>\n</main>\n`,
+          },
+          {
+            path: "styles.css",
+            content: `:root { color-scheme: light; font-family: system-ui, sans-serif; }\nbody { margin: 0; padding: 2rem; background: #f4f1eb; }\n.card { max-width: 34rem; padding: 2rem; border-radius: 1rem; background: white; }\nbutton { min-height: 44px; padding-inline: 1rem; }\n`,
+          },
+        ],
+      };
     case "python":
       return {
         entryFile: "main.py",

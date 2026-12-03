@@ -46,4 +46,7 @@ export class SubmitCodeInput {
 
   @Field(() => String, { nullable: true })
   sandboxSessionId?: string;
+
+  @Field(() => String, { nullable: true })
+  previewHtml?: string;
 }

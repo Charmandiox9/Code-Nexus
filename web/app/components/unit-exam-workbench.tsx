@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { getLanguage } from "@/lib/catalog";
 import { localizeBackendMessage, messages, type Locale } from "@/lib/i18n";
 import { CodeBlock, RichContent } from "./rich-content";
+import { BrowserPreview } from "./browser-preview";
 
 function InlineExamText({ source }: { source: string }) {
   return source.split(/(`[^`]+`)/g).map((part, index) =>
@@ -30,6 +31,7 @@ export type UnitExamPracticalTask = {
   hint: string;
   initialCode: string;
   expectedOutput: string;
+  previewHtml?: string | null;
 };
 
 export type UnitExam = {
@@ -116,7 +118,7 @@ export function UnitExamWorkbench({
   const [draftLoaded, setDraftLoaded] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [running, setRunning] = useState(false);
-  const [output, setOutput] = useState(t.outputPlaceholder);
+  const [output, setOutput] = useState<string>(t.outputPlaceholder);
   const [resultState, setResultState] = useState<"idle" | "success" | "incorrect" | "error">("idle");
   const [feedback, setFeedback] = useState("");
 
@@ -602,6 +604,9 @@ export function UnitExamWorkbench({
                   onChange={setCode}
                   onRun={runPractical}
                 />
+                {(language === "html" || language === "css") && (
+                  <BrowserPreview language={language} code={code} previewHtml={activeTask.previewHtml} locale={locale} />
+                )}
                 <p className="editor-hint" id="editor-hint">
                   {locale === "es"
                     ? "Tab sangra · Mayús + Tab reduce sangría · Esc y luego Tab sale del editor · Ctrl o ⌘ + Enter ejecuta."

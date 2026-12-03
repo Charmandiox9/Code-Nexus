@@ -7,6 +7,8 @@ export const examples = {
   cpp: { file: "main.cpp", command: "g++ main.cpp && ./a.out", code: '#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> scores{8, 9, 10};\n    std::cout << scores.back();\n}', output: "10", focus: ["Rendimiento con abstracciones modernas", "Performance with modern abstractions"] },
   rust: { file: "main.rs", command: "cargo run", code: 'fn main() {\n    let scores = [8, 9, 10];\n    let total: i32 = scores.iter().sum();\n    println!("Total: {total}");\n}', output: "Total: 27", focus: ["Seguridad de memoria sin recolector", "Memory safety without a garbage collector"] },
   sql: { file: "scores.sql", command: "psql -f scores.sql", code: 'SELECT name, points\nFROM (VALUES (\x27Ada\x27, 8), (\x27Grace\x27, 12)) AS scores(name, points)\nWHERE points >= 10;', output: "Grace | 12", focus: ["Consultas declarativas sobre datos", "Declarative queries over data"] },
+  html: { file: "index.html", command: "browser: index.html", code: '<main>\n  <h1>Aprende HTML</h1>\n  <p>Un documento con significado.</p>\n  <a href="/lecciones">Ver lecciones</a>\n</main>', output: "DOM: main → h1, p, a", focus: ["Estructura semántica accesible", "Accessible semantic structure"] },
+  css: { file: "styles.css", command: "browser: styles.css", code: '.card {\n  display: grid;\n  gap: 1rem;\n  padding: 1.5rem;\n  border-radius: 1rem;\n}', output: "CSS: 1 regla · 4 declaraciones", focus: ["Diseño adaptable con CSS moderno", "Responsive design with modern CSS"] },
 };
 
 export const exampleWalkthroughs: Record<keyof typeof examples, [string, string]> = {
@@ -18,4 +20,6 @@ export const exampleWalkthroughs: Record<keyof typeof examples, [string, string]
   cpp: ["El vector contiene tres enteros. `back()` permite leer el último sin escribir su índice. El vector debe contener al menos un elemento antes de llamar al método.", "The vector holds three integers. `back()` reads its last value without an explicit index. Make sure the vector has an element before calling this method."],
   rust: ["`iter()` recorre los valores por referencia y `sum()` los combina. La anotación `i32` fija el tipo del resultado, que el formato de `println!` inserta en el texto.", "`iter()` visits the values by reference, and `sum()` combines them. The `i32` annotation determines the result type, and `println!` formats it in the message."],
   sql: ["`VALUES` aporta dos filas y `AS` asigna nombres a sus columnas. El filtro deja solo las filas con 10 puntos o más. Con un límite de 8 aparecerían ambas.", "`VALUES` supplies two rows and `AS` names the columns. The filter keeps rows with 10 or more points. Changing the threshold to 8 would return both rows."],
+  html: ["`main` identifies the primary content. The heading states the document topic, and the link remains semantic navigation.", "`main` identifies primary content. The heading states the document topic, and the link remains semantic navigation."],
+  css: ["The `.card` rule uses Grid for layout, while `gap` sets space between its children.", "The `.card` rule uses Grid for layout, while `gap` sets space between its children."],
 };

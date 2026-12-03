@@ -12,11 +12,15 @@ import { rust } from "@codemirror/lang-rust";
 import { cpp } from "@codemirror/lang-cpp";
 import { java } from "@codemirror/lang-java";
 import { sql, PostgreSQL } from "@codemirror/lang-sql";
+import { html } from "@codemirror/lang-html";
+import { css } from "@codemirror/lang-css";
 import { oneDark } from "@codemirror/theme-one-dark";
 
 const grammars = {
   c: cpp,
   cpp,
+  css,
+  html,
   java,
   javascript,
   python,

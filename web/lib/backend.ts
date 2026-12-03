@@ -7,6 +7,7 @@ export type LessonExample = {
   explanation: string;
   code: string;
   expectedOutput: string;
+  previewHtml?: string | null;
 };
 
 export type LessonExercise = {
@@ -16,6 +17,7 @@ export type LessonExercise = {
   hint: string;
   initialCode: string;
   expectedOutput: string;
+  previewHtml?: string | null;
 };
 
 export type UnitExamQuestion = {
@@ -32,6 +34,7 @@ export type UnitExamPracticalTask = {
   hint: string;
   initialCode: string;
   expectedOutput: string;
+  previewHtml?: string | null;
 };
 
 export type UnitExam = {
@@ -56,6 +59,7 @@ export type Lesson = {
     theory?: string | null;
     context?: string | null;
     comparison?: string | null;
+    previewHtml?: string | null;
     initialCode?: string | null;
     expectedOutput?: string | null;
     examples?: LessonExample[] | null;
@@ -152,16 +156,16 @@ export async function getCurriculum(languageSlug?: string) {
       lessons {
         id title type xpReward orderIndex
         ${languageSlug ? `content {
-          instructions theory context comparison initialCode expectedOutput
-          examples { id title explanation code expectedOutput }
-          exercises { id title prompt hint initialCode expectedOutput }
+          instructions theory context comparison initialCode expectedOutput previewHtml
+          examples { id title explanation code expectedOutput previewHtml }
+          exercises { id title prompt hint initialCode expectedOutput previewHtml }
         }` : ''}
         language { slug name }
       }
       exam {
         id conceptId title description passingScore xpReward
         ${languageSlug ? `theoryQuestions { id prompt codeSnippet options }
-        practicalTasks { id title prompt hint initialCode expectedOutput }` : ''}
+        practicalTasks { id title prompt hint initialCode expectedOutput previewHtml }` : ''}
       }
     }
   }`, { languageSlug });
