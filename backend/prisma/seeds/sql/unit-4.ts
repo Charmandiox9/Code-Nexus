@@ -179,7 +179,7 @@ const data = {
             "hint": "Pon `ON f.film_id = i.film_id AND i.store_id = 1` y deja en `WHERE` solo `f.film_id IN (1, 2) AND i.inventory_id IS NULL`.",
             "initialCode": "-- Mueve la condición de store_id = 1 hacia la cláusula ON\nSELECT f.film_id, f.title, i.inventory_id\nFROM film f\nLEFT JOIN inventory i ON f.film_id = i.film_id\nWHERE f.film_id IN (1, 2)\n  AND i.store_id = 1\n  AND i.inventory_id IS NULL\nORDER BY f.film_id ASC;",
             "expectedOutput": "film_id,title,inventory_id\n2,ACE GOLDFINGER,",
-            "referenceSolution": "SELECT f.film_id, f.title, i.inventory_id\nFROM film f\nLEFT JOIN inventory i ON f.film_id = i.film_id AND i.store_id = 1\nWHERE f.film_id IN (1, 2)\n  AND i.store_id = 1\n  AND i.inventory_id IS NULL\nORDER BY f.film_id ASC;",
+            "referenceSolution": "SELECT f.film_id, f.title, i.inventory_id\nFROM film f\nLEFT JOIN inventory i ON f.film_id = i.film_id AND i.store_id = 1\nWHERE f.film_id IN (1, 2)\n  AND i.inventory_id IS NULL\nORDER BY f.film_id ASC;",
             "mustContain": [
               "ON f.film_id = i.film_id AND i.store_id = 1",
               "i.inventory_id IS NULL"
@@ -276,7 +276,7 @@ const data = {
             "hint": "Cambia `a.address_id = ci.city_id` por `a.city_id = ci.city_id`.",
             "initialCode": "-- Corrige la clave de unión entre address y city\nSELECT cu.customer_id, cu.last_name, co.country\nFROM customer cu\nINNER JOIN address a ON cu.address_id = a.address_id\nINNER JOIN city ci ON a.address_id = ci.city_id\nINNER JOIN country co ON ci.country_id = co.country_id\nWHERE cu.customer_id BETWEEN 5 AND 8\nORDER BY cu.customer_id ASC;",
             "expectedOutput": "customer_id,last_name,country\n5,BROWN,Taiwan\n6,DAVIS,United States\n7,MILLER,Yugoslavia\n8,WILSON,New Zealand",
-            "referenceSolution": "SELECT cu.customer_id, cu.first_name, a.address, ci.city, co.country\nFROM customer cu\nINNER JOIN address a ON cu.address_id = a.address_id\nINNER JOIN city ci ON a.city_id = ci.city_id\nINNER JOIN country co ON ci.country_id = co.country_id\nWHERE cu.customer_id BETWEEN 5 AND 8\nORDER BY cu.customer_id ASC;",
+            "referenceSolution": "SELECT cu.customer_id, cu.last_name, co.country\nFROM customer cu\nINNER JOIN address a ON cu.address_id = a.address_id\nINNER JOIN city ci ON a.city_id = ci.city_id\nINNER JOIN country co ON ci.country_id = co.country_id\nWHERE cu.customer_id BETWEEN 5 AND 8\nORDER BY cu.customer_id ASC;",
             "mustContain": [
               "a.city_id = ci.city_id",
               "ci.country_id = co.country_id"
@@ -290,7 +290,7 @@ const data = {
             "hint": "Agrega `INNER JOIN film f ON i.film_id = f.film_id` e `INNER JOIN customer cu ON r.customer_id = cu.customer_id`.",
             "initialCode": "SELECT r.rental_id, f.title, cu.last_name\nFROM rental r\nINNER JOIN inventory i ON r.inventory_id = i.inventory_id\n____\nWHERE r.rental_id <= 4\nORDER BY r.rental_id ASC;",
             "expectedOutput": "rental_id,title,last_name\n1,BLANKET BEVERLY,HUNTER\n2,FREAKY POCUS,COLLAZO\n3,GRADUATE LORD,MURRELL\n4,LOVE SUICIDES,PURDY",
-            "referenceSolution": "SELECT r.rental_id, cu.customer_id, cu.first_name, f.title\nFROM rental r\nINNER JOIN customer cu ON r.customer_id = cu.customer_id\nINNER JOIN inventory i ON r.inventory_id = i.inventory_id\nINNER JOIN film f ON i.film_id = f.film_id\nWHERE r.customer_id <= 3\nORDER BY r.rental_id ASC\nLIMIT 5;",
+            "referenceSolution": "SELECT r.rental_id, f.title, cu.last_name\nFROM rental r\nINNER JOIN inventory i ON r.inventory_id = i.inventory_id\nINNER JOIN film f ON i.film_id = f.film_id\nINNER JOIN customer cu ON r.customer_id = cu.customer_id\nWHERE r.rental_id <= 4\nORDER BY r.rental_id ASC;",
             "mustContain": [
               "INNER JOIN film",
               "i.film_id = f.film_id",
@@ -366,7 +366,7 @@ const data = {
             "hint": "Cambia `f1.film_id <> f2.film_id` por `f1.film_id < f2.film_id`.",
             "initialCode": "-- Corrige para evitar pares invertidos duplicados\nSELECT f1.film_id AS id_1, f2.film_id AS id_2, f1.length\nFROM film f1\nINNER JOIN film f2\n  ON f1.rating = f2.rating\n AND f1.length = f2.length\n AND f1.film_id <> f2.film_id\nWHERE f1.rating = 'G' AND f1.length = 48\nORDER BY f1.film_id ASC, f2.film_id ASC;",
             "expectedOutput": "id_1,id_2,length\n2,575,48",
-            "referenceSolution": "SELECT f1.film_id AS id_1, f2.film_id AS id_2, f1.length\nFROM film f1\nINNER JOIN film f2\n  ON f1.rating = f2.rating\n AND f1.length = f2.length\n AND f1.film_id < f2.film_id> f2.film_id\nWHERE f1.rating = 'G' AND f1.length = 48\nORDER BY f1.film_id ASC, f2.film_id ASC;",
+            "referenceSolution": "SELECT f1.film_id AS id_1, f2.film_id AS id_2, f1.length\nFROM film f1\nINNER JOIN film f2\n  ON f1.rating = f2.rating\n AND f1.length = f2.length\n AND f1.film_id < f2.film_id\nWHERE f1.rating = 'G' AND f1.length = 48\nORDER BY f1.film_id ASC, f2.film_id ASC;",
             "mustContain": [
               "f1.film_id < f2.film_id"
             ],

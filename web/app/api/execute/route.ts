@@ -26,8 +26,47 @@ type ExecutionArtifactPayload = {
 const MAX_ARTIFACTS = 4;
 const MAX_ARTIFACT_BYTES = 512 * 1024;
 const MAX_ARTIFACT_BASE64_LENGTH = Math.ceil(MAX_ARTIFACT_BYTES / 3) * 4;
+const MAX_EXECUTION_REQUEST_BYTES = 192 * 1024;
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const BASE64_PATTERN = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+
+class ExecutionRequestTooLargeError extends Error {}
+
+async function readBoundedExecutionJson(request: NextRequest): Promise<unknown> {
+  const contentLength = request.headers.get("content-length");
+  if (contentLength !== null) {
+    if (!/^\d+$/.test(contentLength)) throw new SyntaxError("Invalid Content-Length");
+    if (Number(contentLength) > MAX_EXECUTION_REQUEST_BYTES) throw new ExecutionRequestTooLargeError();
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) throw new SyntaxError("Missing request body");
+
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_EXECUTION_REQUEST_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        throw new ExecutionRequestTooLargeError();
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+}
 
 function sanitizeExecutionArtifacts(value: unknown): ExecutionArtifactPayload[] {
   if (!Array.isArray(value)) return [];
@@ -174,8 +213,11 @@ export async function POST(request: NextRequest) {
     httpProbe?: unknown;
   };
   try {
-    body = await request.json();
-  } catch {
+    body = await readBoundedExecutionJson(request) as typeof body;
+  } catch (error) {
+    if (error instanceof ExecutionRequestTooLargeError) {
+      return NextResponse.json({ message: "La solicitud supera el límite de 192 KiB." }, { status: 413 });
+    }
     return NextResponse.json({ message: "La solicitud no contiene JSON válido." }, { status: 400 });
   }
 

@@ -209,7 +209,7 @@ El piloto de la Fase 2 cubre las primeras cinco de cada ruta; las casillas anter
 
 **Criterio de salida:** lectura y práctica no bloquean la exploración inicial; el progreso se asocia a un JWT válido y la comprobación manual entre sesiones y dispositivos se completa en Fase 7.
 
-### Fase 7 — Validación de extremo a extremo y entrega · EN CURSO; BLOQUEADA POR CONFIGURACIÓN LOCAL
+### Fase 7 — Validación de extremo a extremo y entrega · AUTOMATIZACIÓN EN VERDE; VALIDACIÓN OAUTH REAL PENDIENTE
 
 - [x] Compilar la web de producción; corregir el `<script>` inline que provocaba un error de React durante el render.
 - [x] Compilar backend después de regenerar Prisma Client; corregir dos comas faltantes en el seed SQL.
@@ -218,12 +218,12 @@ El piloto de la Fase 2 cubre las primeras cinco de cada ruta; las casillas anter
 - [x] Ejecutar `npm test -- --runInBand`: 4 suites y 4 pruebas pasaron después de reparar los proveedores incompletos en sus tests.
 - [x] Revisar en navegador la home en español y confirmar las tarjetas de los ocho lenguajes; backend desconectado, por lo que no cargó currículo/progreso del servidor.
 - [ ] Recorrer manualmente curso, lecciones, login y perfil; revisar desktop/móvil, ambos idiomas y ambos temas.
-- [ ] Ejecutar ejercicios correctos e incorrectos de las primeras cinco lecciones de los ocho cursos; requiere backend, base, RabbitMQ y worker en marcha.
+- [x] Ejecutar ejercicios correctos e incorrectos de los cursos en runtime: `validate-seeds.ts --all` aprobó 2.527 checks para los 14 cursos en Kiri.
 - [ ] Confirmar OAuth y persistencia/recuperación de progreso con cuentas de GitHub y Google.
-- [ ] Aplicar el Compose actual desde Kiri. Kiri aún muestra un proyecto antiguo de siete servicios y selecciona Docker Desktop como destino; el archivo actual tiene diez servicios.
+- [x] Aplicar el Compose actual desde Kiri; backend, Postgres, RabbitMQ, sandbox-db y las dos réplicas web están saludables.
 - [x] Actualizar README con resultados, requisitos de Kiri, operación y limitaciones encontradas.
 
-**Bloqueo actual:** `scripts/sync-env.ps1` rechaza el valor existente de `POSTGRES_PASSWORD` por no cumplir longitud/formato. No se cambiaron secretos ni volúmenes: antes de aplicar Compose hay que migrar los secretos a valores únicos y fuertes y rotar las credenciales que ya persisten en los volúmenes. Tampoco se ejecutaron migraciones ni seed.
+**Validación automatizada:** Playwright visual E2E aprobó 13/13 casos; `i18n.ts` tiene 261 claves ES/EN idénticas, el build de web/backend y los E2E del backend pasan, y `configcheck`, migraciones y seed terminaron correctamente en Kiri. Los puertos de servicios auxiliares están limitados a loopback. Los endpoints OAuth devuelven el redirect esperado a GitHub/Google, pero no se completó el flujo con una cuenta real ni se verificó recuperación entre dispositivos.
 
 **Criterio de salida:** los flujos principales funcionan con el backend y los servicios Compose actuales; no se añade certificado.
 

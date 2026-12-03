@@ -108,6 +108,20 @@ async function assertNoHorizontalOverflow(page, label) {
   );
 }
 
+async function assertReadableText(page, label) {
+  const smallText = await page.evaluate(() => Array.from(document.querySelectorAll("body *"))
+    .filter((el) => el.children.length === 0 && el.textContent?.trim())
+    .filter((el) => {
+      const style = getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0
+        && Number.parseFloat(style.fontSize) < 12;
+    })
+    .slice(0, 12)
+    .map((el) => `${el.tagName.toLowerCase()}.${el.className}: ${getComputedStyle(el).fontSize}`));
+  assert.equal(smallText.length, 0, `${label}: visible text below 12px: ${smallText.join(", ")}`);
+}
+
 function boxesIntersect(a, b) {
   return !(
     a.x + a.width <= b.x ||
@@ -242,15 +256,15 @@ async function testInteractiveHomeControls(browser) {
     await dropdownSummary.click();
     const dropdownPanel = page.locator(".courses-dropdown-panel");
     await dropdownPanel.waitFor({ state: "visible" });
-    assert.equal(await dropdownPanel.locator("a").count(), 8, "Expected 8 links in .courses-dropdown-panel");
+    assert.equal(await dropdownPanel.locator("a").count(), 14, "Expected all 14 links in .courses-dropdown-panel");
     await dropdownSummary.click();
 
     // 3. Catalog category filters
     const filterExpectations = [
-      { label: /^Web$/, count: 2 },
-      { label: /^Sistemas$/, count: 4 },
-      { label: /^Datos$/, count: 2 },
-      { label: /^Todos$/, count: 8 },
+      { label: /^Web$/, count: 5 },
+      { label: /^Sistemas$/, count: 6 },
+      { label: /^Datos$/, count: 3 },
+      { label: /^Todos$/, count: 14 },
     ];
     for (const { label, count } of filterExpectations) {
       await page.locator(".catalog-filters button", { hasText: label }).click();
@@ -553,16 +567,16 @@ async function testGuestPractice(browser) {
       assert.equal(response.status(), 200);
       return response.json();
     };
-    const example = await run({ exampleId: "ejemplo-1" });
+    const example = await run({ exampleId: "sql-u1-l1-ejemplo-1" });
     assert.equal(example.status, "SUCCESS");
     assert.equal(example.correct, null);
 
     // This result matches the visible CSV, but it does not depend on the fixture.
-    const replay = await run({ exerciseId: "u1-l1-p1", code: "SELECT doble FROM (VALUES (60), (60), (40), (20), (NULL::int)) AS v(doble)" });
+    const replay = await run({ exerciseId: "sql-u1-l1-ex1", code: "SELECT 'Wrong' AS lenguaje, 15 AS version" });
     assert.equal(replay.status, "SUCCESS");
     assert.equal(replay.correct, false);
 
-    const solved = await run({ exerciseId: "u1-l1-p1", code: "SELECT importe * 2 AS doble FROM datos ORDER BY id" });
+    const solved = await run({ exerciseId: "sql-u1-l1-ex1", code: "SELECT 'SQL' AS lenguaje, 15 AS version" });
     assert.equal(solved.status, "SUCCESS");
     assert.equal(solved.correct, true);
     assert.equal(solved.totalExercises, 4);
@@ -577,7 +591,7 @@ async function testMetadataAndBrand(browser) {
     const brand = page.locator(".brand img.brand-identity-icon");
     await brand.waitFor({ state: "visible" });
     await page.waitForFunction(() => document.querySelector(".brand img")?.naturalWidth > 0);
-    assert.match(await page.locator('link[rel="icon"]').first().getAttribute("href"), /codenexus-icon\.png/);
+    assert.match(await page.locator('link[rel="icon"]').first().getAttribute("href"), /\/icon\.png/);
 
     await gotoOk(page, pageErrors, "/en/aprender/python");
     assert.equal(await page.locator("html").getAttribute("lang"), "en");
@@ -606,6 +620,176 @@ async function testMetadataAndBrand(browser) {
   });
 }
 
+async function testAllCourseCataloguesAndEnglish(browser) {
+  const courses = ["python", "javascript", "typescript", "java", "c", "cpp", "rust", "sql", "html", "css", "go", "python-cientifico", "express-node", "ciberseguridad-ctf"];
+  const englishUnitOne = {
+    python: "Python fundamentals",
+    javascript: "Getting started with JavaScript",
+    typescript: "Getting started with TypeScript",
+    java: "Java fundamentals",
+    c: "C fundamentals",
+    cpp: "C++ fundamentals",
+    rust: "Getting started with Rust",
+    sql: "SQL query fundamentals",
+    html: "HTML5 fundamentals",
+    css: "Fundamentals and the cascade",
+    go: "Getting started with Go",
+    "python-cientifico": "NumPy and vectorized scientific computing",
+    "express-node": "Node.js backend fundamentals",
+    "ciberseguridad-ctf": "Responsible ethical hacking, the CIA triad, and CTF challenge anatomy (`FLAG{...}`)",
+  };
+  const firstEnglishLesson = {
+    html: "Anatomy of an HTML5 document",
+    css: "CSS rules, basic selectors (element, .class, #id), and grouping",
+    go: 'Anatomy of `package main`, `import "fmt"`, and `fmt.Println` / `fmt.Printf`',
+    "python-cientifico": "Creating scientific arrays and NumPy data types",
+    "express-node": "Node 20 asynchronous architecture, process, and EventEmitter",
+    "ciberseguridad-ctf": "Responsible ethical hacking, the CIA triad, and CTF challenge anatomy (`FLAG{...}`)",
+  };
+  for (const slug of courses) {
+    await withPage(browser, { viewport: DESKTOP_VIEWPORT, colorScheme: "light" }, async (page, pageErrors) => {
+      await gotoOk(page, pageErrors, `/es/aprender/${slug}`);
+      await assertNoHorizontalOverflow(page, `Spanish course ${slug}`);
+      const lessons = page.locator(".sidebar-lesson");
+      assert.ok(await lessons.count() >= 5, `${slug}: expected at least five lessons in Spanish course landing`);
+    });
+  }
+  for (const slug of courses) {
+    await withPage(browser, { viewport: DESKTOP_VIEWPORT, colorScheme: "dark" }, async (page, pageErrors) => {
+      await gotoOk(page, pageErrors, `/en/aprender/${slug}`);
+      assert.equal(await page.locator("html").getAttribute("lang"), "en");
+      const lessons = page.locator(".sidebar-lesson");
+      assert.ok(await lessons.count() >= 5, `${slug}: expected at least five English course lessons`);
+      const unitHeaders = page.locator(".sidebar-unit-header");
+      if (await unitHeaders.count() > 1) await unitHeaders.nth(1).click();
+      const unitOneText = await page.locator(".sidebar-unit-header").first().evaluate((el) => {
+        const label = el.querySelector(":scope > span");
+        return label?.textContent?.replace(/^\s*\d+\s*/, "").trim() ?? "";
+      });
+      assert.equal(unitOneText, englishUnitOne[slug], `${slug}: first unit title should be localized in English`);
+      if (firstEnglishLesson[slug]) {
+        const firstFive = lessons.nth(0).locator("span:nth-of-type(2)");
+        assert.equal((await firstFive.innerText()).trim(), firstEnglishLesson[slug], `${slug}: first lesson should be localized in English`);
+        for (let index = 0; index < 5; index++) {
+          assert.ok((await lessons.nth(index).locator("span:nth-of-type(2)").innerText()).trim().length > 0,
+            `${slug}: localized lesson ${index + 1} should have a visible title`);
+        }
+      }
+      const firstHref = await lessons.first().getAttribute("href");
+      assert.ok(firstHref?.startsWith(`/en/aprender/${slug}/`), `${slug}: first lesson must remain localized`);
+      await assertNoHorizontalOverflow(page, `English course ${slug}`);
+    });
+  }
+
+  await withPage(browser, { viewport: DESKTOP_VIEWPORT }, async (page, pageErrors) => {
+    await gotoOk(page, pageErrors, "/en/aprender/python");
+    await Promise.all([
+      page.waitForURL(/\/es\/aprender\/python$/),
+      page.locator(".locale-switch").first().click(),
+    ]);
+    assert.equal(new URL(page.url()).pathname, "/es/aprender/python", "Locale switch must preserve the course route");
+  });
+}
+
+async function testCtfToolkitAndTheme(browser) {
+  await withPage(browser, { viewport: DESKTOP_VIEWPORT, colorScheme: "dark" }, async (page, pageErrors) => {
+    await gotoOk(page, pageErrors, "/es/aprender/ciberseguridad-ctf");
+    const firstLesson = await page.locator(".sidebar-lesson").first().getAttribute("href");
+    assert.ok(firstLesson, "CTF course should expose its first lesson");
+    await gotoOk(page, pageErrors, firstLesson);
+    const toolkit = page.locator(".ctf-toolkit");
+    await toolkit.waitFor({ state: "visible" });
+    assert.equal(await page.locator('.course-shell[data-course-theme="ctf-terminal"]').count(), 1);
+    const tabs = toolkit.getByRole("tab");
+    assert.ok(await tabs.count() >= 5, "Expected CTF decode/hash/log/SQL/HTTP/flag toolkit tabs");
+    await tabs.nth(1).click();
+    assert.equal(await tabs.nth(1).getAttribute("aria-selected"), "true");
+    await toolkit.locator(".ctf-tool-form input, .ctf-tool-form textarea").first().fill("synthetic evidence");
+    await assertNoHorizontalOverflow(page, "CTF lesson desktop dark");
+  });
+
+  await withPage(browser, { viewport: MOBILE_VIEWPORT, colorScheme: "light" }, async (page, pageErrors) => {
+    await gotoOk(page, pageErrors, "/es/aprender/ciberseguridad-ctf");
+    const firstLesson = await page.locator(".sidebar-lesson").first().getAttribute("href");
+    assert.ok(firstLesson);
+    await gotoOk(page, pageErrors, firstLesson);
+    await page.locator(".ctf-toolkit").waitFor({ state: "visible" });
+    await assertNoHorizontalOverflow(page, "CTF lesson mobile light");
+    const action = page.locator(".ctf-toolkit button").first();
+    const box = await action.boundingBox();
+    assert.ok(box && box.height >= 44, "CTF toolkit controls must meet 44px touch target");
+  });
+}
+
+async function testAnonymousExecutePayloadLimit(browser) {
+  await withPage(browser, { viewport: DESKTOP_VIEWPORT }, async (page, pageErrors) => {
+    await gotoOk(page, pageErrors, "/en");
+    const response = await page.request.post(`${BASE_URL}/api/execute`, {
+      data: { language: "python", lessonId: "sandbox", mode: "sandbox", code: "#".repeat(193 * 1024) },
+      timeout: 15_000,
+    });
+    assert.equal(response.status(), 413, `Expected oversized anonymous execute payload to return 413, got ${response.status()}`);
+  });
+}
+
+async function testSandboxPreviewAndScientificArtifacts(browser) {
+  for (const viewport of [DESKTOP_VIEWPORT, MOBILE_VIEWPORT]) {
+    await withPage(browser, { viewport, colorScheme: "dark" }, async (page, pageErrors) => {
+      await gotoOk(page, pageErrors, "/es/sandbox");
+      await assertNoHorizontalOverflow(page, `Sandbox ${viewport.width}x${viewport.height}`);
+      await assertReadableText(page, `Sandbox ${viewport.width}x${viewport.height}`);
+      const runButton = page.locator(".sandbox-page .run-button");
+      await runButton.waitFor({ state: "visible" });
+      const labels = await page.locator(".sandbox-lang-btn").allInnerTexts();
+      assert.ok(labels.length >= 8, `Sandbox should offer all languages, found ${labels.length}`);
+      if (viewport === MOBILE_VIEWPORT) {
+        const runBox = await runButton.boundingBox();
+        assert.ok(runBox && runBox.height >= 44, "Sandbox run action must meet 44px touch target");
+      }
+
+      const htmlButton = page.locator(".sandbox-lang-btn", { hasText: /^HTML$/i });
+      if (await htmlButton.count()) {
+        await htmlButton.click();
+        const preview = page.locator(".browser-preview-card");
+        await preview.waitFor({ state: "visible" });
+        const frame = preview.locator("iframe.browser-preview-frame");
+        assert.equal(await frame.getAttribute("sandbox"), "");
+        await preview.locator(".browser-preview-btn").last().click();
+        await preview.locator(".browser-preview-inspector").waitFor({ state: "visible" });
+      }
+      const cssButton = page.locator(".sandbox-lang-btn", { hasText: /^CSS$/i });
+      if (await cssButton.count()) {
+        await cssButton.click();
+        const cssPreview = page.locator(".browser-preview-card");
+        await cssPreview.waitFor({ state: "visible" });
+        assert.equal(await cssPreview.locator("iframe.browser-preview-frame").getAttribute("sandbox"), "");
+        await assertReadableText(page, `CSS preview ${viewport.width}x${viewport.height}`);
+      }
+    });
+  }
+
+  await withPage(browser, { viewport: DESKTOP_VIEWPORT, colorScheme: "light" }, async (page, pageErrors) => {
+    await page.route("**/api/execute", (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        status: "SUCCESS", stdout: "", stderr: "", correct: null,
+        artifacts: [{
+          filename: "grafico.png",
+          mimeType: "image/png",
+          dataBase64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p6sAAAAASUVORK5CYII=",
+        }],
+      }),
+    }));
+    await gotoOk(page, pageErrors, "/es/sandbox?lang=python-cientifico");
+    await page.locator(".sandbox-page .run-button").click();
+    const artifact = page.locator(".execution-artifacts .execution-artifact-image");
+    await artifact.waitFor({ state: "visible" });
+    assert.match(await artifact.getAttribute("src"), /^data:image\/png;base64,iVBORw0KGgo/);
+    await assertNoHorizontalOverflow(page, "Scientific Python artifact sandbox");
+  });
+}
+
 async function main() {
   if (SCREENSHOT_DIR) {
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
@@ -625,6 +809,10 @@ async function main() {
     ["Test 7 — Unit Exams and Guest Locks", testCurriculumLocks],
     ["Test 8 — Guest Practice and Hidden Cases", testGuestPractice],
     ["Test 9 — Localized SEO and Brand", testMetadataAndBrand],
+    ["Test 10 — All 14 Spanish and English Course Landings + Route-Preserving Locale", testAllCourseCataloguesAndEnglish],
+    ["Test 11 — Responsive Sandbox, Isolated Browser Preview, Mock Scientific Artifact", testSandboxPreviewAndScientificArtifacts],
+    ["Test 12 — CTF Toolkit Controls and Theme on Desktop/Mobile", testCtfToolkitAndTheme],
+    ["Test 13 — Anonymous Execute Payload Rejected Above 192 KiB", testAnonymousExecutePayloadLimit],
   ];
 
   let passed = 0;

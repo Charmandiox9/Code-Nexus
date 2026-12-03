@@ -694,6 +694,7 @@ Completar la paridad idiomática español/inglés (`es` / `en`) para los 14 curs
     - Render de `ExecutionArtifacts` en `python-cientifico`.
     - Activación de `data-course-theme="ctf-terminal"` y pestañas del `CtfToolkitPanel` en `ciberseguridad-ctf`.
     - Cambio de tema claro/oscuro y cambio de idioma `es`/`en` preservando ruta.
+  - `/api/execute` limita el JSON entrante a `192 KiB` antes de parsearlo y responde `413` al excederlo; Nginx aplica el mismo máximo y limita la frecuencia por IP antes de enviar la solicitud a las réplicas web.
 
 #### Cambios en `backend/`
 - `backend/prisma/seeds/validate-seeds.ts`:
@@ -711,6 +712,7 @@ Completar la paridad idiomática español/inglés (`es` / `en`) para los 14 curs
   2. `python-sandbox` corre con `read_only: true`, `cap_drop: ALL`, `no-new-privileges: true`, `internal: true`.
   3. `nginx` sirve únicamente `web` (`:3001`), `/graphql` y `/socket.io/` (`:3000`), sin exponer `sandbox-db`, `rabbitmq` ni `postgres` hacia el exterior en producción.
   4. Escaneo automatizado de bundle `web/` confirmando que ningún secreto (`JWT_SECRET`, `SESSION_SECRET`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_SECRET`, `SANDBOX_RUNNER_PASSWORD`) aparece en artefactos de cliente.
+  5. Solo Nginx publica entrada HTTP; los puertos locales de backend, PostgreSQL, RabbitMQ, MinIO y `sandbox-db` se enlazan a `127.0.0.1`, no a todas las interfaces.
 
 #### Dependencias entre fases
 - Depende de la finalización de **Fases 0, 1, 2, 3, 4, 5 y 6**.
@@ -732,6 +734,14 @@ kiri compose -f docker-compose.yml exec backend npx prisma db seed
 kiri compose -f docker-compose.yml exec backend npx ts-node prisma/seeds/validate-seeds.ts --all
 cd web; npm run test:e2e
 ```
+
+#### Resultado verificado · 2026-12-03
+- `validate-seeds.ts --all` pasó en Kiri para **14/14 cursos**, **759/759 ejemplos**, **1.516/1.516 ejercicios** y **252/252 retos prácticos de examen**. Total: **2.527/2.527 checks**, todos al 100 %.
+- `web/tests/visual-e2e.mjs`: **13/13 casos** aprobados contra `http://localhost`, con las 14 rutas en ES/EN, tema claro/oscuro, desktop `1440×900`, móvil `390×844`, Sandbox, `BrowserPreview`, Toolkit CTF y respuesta `413` al exceder 192 KiB. Las capturas quedan fuera del repositorio, en `%TEMP%\codenexus-phase7-e2e`.
+- Web: `tsc --noEmit` y build de producción aprobados. Backend: **7/7 suites, 46/46 tests**, build, E2E **2/2 suites, 4/4 tests** y validación estructural de las 14 rutas aprobados. Worker: **19 tests aprobados, 2 skips** porque Go y Python Científico solo están instalados en la imagen. Flutter: test aprobado; analyze completó con advertencias existentes no fatales.
+- Kiri: `configcheck`, migraciones y seed idempotente terminaron con código 0; backend, las dos réplicas web, Postgres, RabbitMQ y `sandbox-db` están saludables. Nginx pasa `nginx -t`. Los puertos de backend, Postgres, RabbitMQ, MinIO y `sandbox-db` quedaron enlazados a `127.0.0.1`.
+- Auditoría: se limitó el cuerpo JSON de `/api/execute` a 192 KiB antes de parsearlo y Nginx aplica el mismo máximo más rate limiting; tras recargar Nginx en Kiri, una ráfaga de 20 solicitudes produjo 7 respuestas `429`. Los puertos de servicios auxiliares no se publican en la LAN. El render del contador del Sandbox usa formato numérico ES/EN determinista para evitar discrepancias de hidratación. Los seeds SQL corregidos ahora tienen soluciones y salidas verificadas en PostgreSQL.
+- OAuth: los endpoints GitHub y Google responden `307` a sus páginas oficiales de autorización. No se completó un inicio de sesión con cuentas reales ni recuperación entre dispositivos; ese recorrido aún requiere validación manual.
 
 ---
 
@@ -783,12 +793,12 @@ Todos los cursos nuevos mantienen el estándar estricto definido en [`./curricul
 
 ## 6. Checklist final de entrega y verificación
 
-- [ ] **Fase 0 cerrada**: `gamification.service.spec.ts` en verde, racha visible en header/home, `.github/workflows/ci.yml` actualizado, secretos rotados con `.\scripts\sync-env.ps1` y los 8 cursos actuales validados al 100 % en Docker.
-- [ ] **Fase 1 cerrada**: `/[locale]/sandbox` multi-archivo operativo para invitados y sesiones autenticadas, importación local sanitizada, `files[]`/`entryFile` en API/worker y mini-DB PostgreSQL aislada en `codenexus_sandbox` con botón de reinicio en 1 clic.
+- [x] **Fase 0 cerrada**: pruebas de racha, badge visible, guardrails de CI y validación runtime de los cursos base en Kiri aprobados.
+- [x] **Fase 1 cerrada**: Sandbox multiarchivo, importación, ejecución invitada y autenticada, SQL aislado, persistencia/reinicio y límites de archivos verificados en Kiri.
 - [x] **Fase 2 cerrada**: cursos `html` y `css` activos con `BrowserPreview` (`iframe sandbox` + CSP) y validación determinista en servidor sin sobrecargar `worker.py`; `validate-seeds.ts --lang=html,css` aprobado al 100 % y pruebas web/API en Kiri aprobadas.
 - [x] **Fase 3 cerrada**: Go 1.27.4 instalado por tarball verificado con SHA-256 en `worker.py`, `execute_go` operativo, seed de 7 unidades sincronizado en Kiri y curso `go` validado al 100 % (52 ejemplos, 104 ejercicios y 16 prácticas de examen).
 - [x] **Fase 4 cerrada**: `pandas`, `scipy` y `matplotlib` operativos con límites de hilos, captura segura de figuras PNG sin symlinks y curso `python-cientifico` validado al 100 % (50 ejemplos, 100 ejercicios y 16 prácticas de examen).
 - [x] **Fase 5 cerrada**: `express` preinstalado vía `NODE_PATH`, patrón loopback `127.0.0.1:0` con cierre en `finally` y curso `express-node` validado al 100 % en Kiri (50 ejemplos, 100 ejercicios y 15 retos prácticos). El worker conserva `RLIMIT_AS=1 GiB` y desactiva el cage WebAssembly de V8 solo para Express.
 - [x] **Fase 6 cerrada**: estética `data-course-theme="ctf-terminal"` en Pure CSS light/dark, `CtfToolkitPanel` de 6 herramientas integradas, validador de `FLAG{<token>}` sin exposición de secretos y curso `ciberseguridad-ctf` validado al 100 % en Kiri (50 ejemplos, 100 ejercicios y 15 retos prácticos).
-- [ ] **Fase 7 cerrada**: paridad estricta `es`/`en` en `web/lib/i18n.ts` y `web/lib/lesson-localization.ts`, auditoría de seguridad sin hallazgos críticos, `validate-seeds.ts --all` para los 14 cursos, `visual-e2e.mjs` en verde y despliegue verificado en Kiri.
+- [x] **Fase 7 cerrada**: paridad estricta `es`/`en`, auditoría sin hallazgos críticos, `validate-seeds.ts --all` en 14 cursos, `visual-e2e.mjs` 13/13 y despliegue saludable en Kiri. El inicio OAuth real y la restauración entre dispositivos quedan como comprobación manual separada.
 - [ ] **Regla de evaluación exclusivamente formativa**: `0` coincidencias del filtro de acreditaciones externas en todo el repositorio y `0` marcadores pendientes.

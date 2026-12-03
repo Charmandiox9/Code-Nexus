@@ -30,7 +30,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a random POSTGRES_PASSWORD in the root .env}
       POSTGRES_DB: ${POSTGRES_DB:-codenexus}
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     restart: unless-stopped
@@ -52,8 +52,8 @@ services:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-nexus}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Set a random RABBITMQ_DEFAULT_PASS in the root .env}
     ports:
-      - "5672:5672"   # Protocolo AMQP
-      - "15672:15672" # Interfaz de Management
+      - "127.0.0.1:5672:5672"   # Protocolo AMQP (solo loopback del host)
+      - "127.0.0.1:15672:15672" # Interfaz de Management (solo loopback del host)
     volumes:
       - rabbitmqdata:/var/lib/rabbitmq
     restart: unless-stopped
@@ -81,7 +81,7 @@ services:
       PORT: 3000
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost,http://localhost:3001,http://localhost:5000,http://localhost:8080}
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       configcheck:
         condition: service_completed_successfully
@@ -126,8 +126,8 @@ services:
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set a random MINIO_ROOT_PASSWORD in the root .env}
     command: server /data --console-address ":9001"
     ports:
-      - "9000:9000"   # API S3
-      - "9001:9001"   # Consola de Administración
+      - "127.0.0.1:9000:9000"   # API S3 (solo loopback del host)
+      - "127.0.0.1:9001:9001"   # Consola (solo loopback del host)
     volumes:
       - miniodata:/data
     restart: unless-stopped
@@ -182,7 +182,7 @@ services:
       POSTGRES_PASSWORD: ${SANDBOX_DB_PASSWORD:?Set a random SANDBOX_DB_PASSWORD in the root .env}
       POSTGRES_DB: pagila
     ports:
-      - "5434:5432"
+      - "127.0.0.1:5434:5432"
     volumes:
       - sandboxdata:/var/lib/postgresql/data
       - ./backend/workers/python-sandbox/init-db:/docker-entrypoint-initdb.d

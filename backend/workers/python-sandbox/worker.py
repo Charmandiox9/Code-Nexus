@@ -387,21 +387,45 @@ import traceback
 sys.path.insert(0, {repr(workspace)})
 trace_data = []
 
+def trace_value(value, depth=0):
+    if value is None or isinstance(value, (bool, int, float)):
+        return value
+    if isinstance(value, str):
+        return value[:500]
+    if depth >= 5:
+        try:
+            return repr(value)[:500]
+        except Exception:
+            return '<unavailable>'
+    if isinstance(value, dict):
+        result = {{}}
+        for key, item in list(value.items())[:50]:
+            try:
+                safe_key = str(key)[:100]
+            except Exception:
+                safe_key = '<unavailable-key>'
+            result[safe_key] = trace_value(item, depth + 1)
+        return result
+    if isinstance(value, (list, tuple)):
+        return [trace_value(item, depth + 1) for item in value[:50]]
+    if isinstance(value, (set, frozenset)):
+        return [trace_value(item, depth + 1) for item in list(value)[:50]]
+    try:
+        return repr(value)[:500]
+    except Exception:
+        return '<unavailable>'
+
 def trace_calls(frame, event, arg):
     if event == 'line' and frame.f_code.co_filename == {repr(script_path)}:
         locals_copy = {{}}
         for k, v in frame.f_locals.items():
             if not k.startswith('__') and not str(type(v)).startswith("<class 'module'>") and not str(type(v)).startswith("<class 'function'>"):
-                try:
-                    json.dumps(v)
-                    locals_copy[k] = v
-                except Exception:
-                    locals_copy[k] = repr(v)
+                locals_copy[k] = trace_value(v)
 
         if len(trace_data) < {MAX_TRACE_POINTS}:
             trace_data.append({{
                 'line': frame.f_lineno,
-                'locals': {{k: (v[:500] if isinstance(v, str) else v) for k, v in locals_copy.items()}}
+                'locals': locals_copy
             }})
     return trace_calls
 
@@ -417,7 +441,7 @@ except Exception:
 finally:
     sys.settrace(None)
     with open({repr(trace_path)}, 'w', encoding='utf-8') as f:
-        json.dump(trace_data, f)
+        json.dump(trace_data, f, default=repr)
     if 'has_error' in locals() and has_error:
         sys.exit(1)
 """
@@ -769,6 +793,7 @@ def execute_typescript(code_str, workspace, timeout_seconds=15, files=None, entr
         compiler_options = {
             "strict": True,
             "skipLibCheck": True,
+            "types": ["node"],
             "target": "ES2022",
             "module": "commonjs",
             "moduleDetection": "force",

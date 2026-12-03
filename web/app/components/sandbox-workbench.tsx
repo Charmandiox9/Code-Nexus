@@ -67,6 +67,10 @@ function formatKilobytes(bytes: number): string {
   return `${(bytes / 1024).toFixed(1)} KB`;
 }
 
+function formatSandboxNumber(value: number, locale: Locale): string {
+  return new Intl.NumberFormat(locale === "en" ? "en-US" : "es-CL").format(value);
+}
+
 function draftKeyFor(accountId: string | undefined, language: string): string {
   return `codenexus-sandbox-draft:${accountId ?? "guest"}:${language}`;
 }
@@ -1193,8 +1197,8 @@ export function SandboxWorkbench({
                 <span>{currentFile?.path ?? entryFile}</span>
               </div>
               <span className="editor-language">
-                {(currentFile?.content.length ?? 0).toLocaleString()} /{" "}
-                {SANDBOX_MAX_FILE_CHARS.toLocaleString()} ·{" "}
+                {formatSandboxNumber(currentFile?.content.length ?? 0, locale)} /{" "}
+                {formatSandboxNumber(SANDBOX_MAX_FILE_CHARS, locale)} ·{" "}
                 {getFileExtension(currentFile?.path ?? entryFile) || activeLanguageMeta.extension}
               </span>
             </div>

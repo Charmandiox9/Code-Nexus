@@ -47,7 +47,7 @@ const data = {
             "hint": "Deja los paréntesis de `OVER ()` vacíos para abarcar las 4 filas filtradas.",
             "initialCode": "SELECT payment_id, amount,\n       SUM(amount) OVER (____) AS total_muestra\nFROM payment\nWHERE payment_id <= 16053\nORDER BY payment_id ASC;",
             "expectedOutput": "payment_id,amount,total_muestra\n16050,1.99,10.96\n16051,0.99,10.96\n16052,6.99,10.96\n16053,0.99,10.96",
-            "referenceSolution": "SELECT payment_id, amount,\n       SUM(amount) OVER () (OVER ()) AS total_muestra\nFROM payment\nWHERE payment_id <= 16053\nORDER BY payment_id ASC;",
+            "referenceSolution": "SELECT payment_id, amount,\n       SUM(amount) OVER () AS total_muestra\nFROM payment\nWHERE payment_id <= 16053\nORDER BY payment_id ASC;",
             "mustContain": [
               "SUM(amount) OVER ()",
               "AS total_muestra",
@@ -62,7 +62,7 @@ const data = {
             "hint": "Escribe `PARTITION BY rating` dentro de `OVER (...)`.",
             "initialCode": "SELECT film_id, rating, length,\n       MAX(length) OVER (____) AS max_rating\nFROM film\nWHERE film_id <= 5\nORDER BY film_id ASC;",
             "expectedOutput": "film_id,rating,length,max_rating\n1,PG,86,86\n2,G,48,130\n3,NC-17,50,50\n4,G,117,130\n5,G,130,130",
-            "referenceSolution": "SELECT film_id, rating, length,\n       MAX(length) OVER (PARTITION BY rating) (OVER (...)) AS max_rating\nFROM film\nWHERE film_id <= 5\nORDER BY film_id ASC;",
+            "referenceSolution": "SELECT film_id, rating, length,\n       MAX(length) OVER (PARTITION BY rating) AS max_rating\nFROM film\nWHERE film_id <= 5\nORDER BY film_id ASC;",
             "mustContain": [
               "MAX(length) OVER (PARTITION BY rating)",
               "AS max_rating"
@@ -129,7 +129,7 @@ const data = {
             "id": "sql-u7-l2-ejemplo-2",
             "title": "Película más larga por cada clasificación (`Top-1 por grupo`)",
             "explanation": "Película más larga por cada clasificación (`Top-1 por grupo`)",
-            "code": "WITH ranking AS (\n  SELECT rating, film_id, title, length,\n         ROW_NUMBER() OVER (PARTITION BY rating ORDER BY length DESC, film_id ASC) AS puesto\n  FROM film\n)\nSELECT rating, film_id, title, length\nFROM ranking\nWHERE puesto = 1\nORDER BY rating ASC;",
+            "code": "WITH ranking AS (\n  SELECT rating, film_id, title, length,\n         ROW_NUMBER() OVER (PARTITION BY rating ORDER BY length DESC, film_id ASC) AS puesto\n  FROM film\n)\nSELECT rating, film_id, title, length\nFROM ranking\nWHERE puesto = 1\nORDER BY rating::text ASC;",
             "expectedOutput": "rating,film_id,title,length\nG,182,CONTROL ANTHEM,185\nNC-17,198,CRYSTAL BREAKING,184\nPG,991,WORST BANGER,185\nPG-13,141,CHICAGO NORTH,185\nR,426,HOME PITY,185"
           }
         ],
@@ -169,7 +169,7 @@ const data = {
             "hint": "Cambia el `ORDER BY` de la ventana a `ORDER BY length ASC, film_id ASC`.",
             "initialCode": "-- Agrega desempate por film_id ASC en la ventana para estabilizar el Top-1\nWITH top_corto AS (\n  SELECT rating, film_id, title, length,\n         ROW_NUMBER() OVER (PARTITION BY rating ORDER BY length ASC) AS puesto\n  FROM film\n)\nSELECT rating, film_id, title, length\nFROM top_corto\nWHERE puesto = 1\nORDER BY rating ASC;",
             "expectedOutput": "rating,film_id,title,length\nG,237,DIVORCE SHINING,47\nNC-17,15,ALIEN CENTER,46\nPG,469,IRON MOON,46\nPG-13,504,KWAI HOMEWARD,46\nR,384,GROSSE WONDERFUL,49",
-            "referenceSolution": "WITH top_corto AS (\n  SELECT rating, film_id, title, length,\n         ROW_NUMBER() OVER (PARTITION BY rating ORDER BY length ASC, film_id ASC ASC) AS puesto\n  FROM film\n)\nSELECT rating, film_id, title, length\nFROM top_corto\nWHERE puesto = 1\nORDER BY rating ASC;",
+            "referenceSolution": "WITH top_corto AS (\n  SELECT rating, film_id, title, length,\n         ROW_NUMBER() OVER (PARTITION BY rating ORDER BY length ASC, film_id ASC) AS puesto\n  FROM film\n)\nSELECT rating, film_id, title, length\nFROM top_corto\nWHERE puesto = 1\nORDER BY rating::text ASC;",
             "mustContain": [
               "PARTITION BY rating ORDER BY length ASC, film_id ASC",
               "WHERE puesto = 1"
@@ -336,7 +336,7 @@ const data = {
             "hint": "Escribe `FIRST_VALUE(title) OVER (PARTITION BY rating ORDER BY rental_rate ASC, film_id ASC)`.",
             "initialCode": "SELECT rating, film_id, title, rental_rate,\n       ____ AS mas_economica\nFROM film\nWHERE film_id <= 10\nORDER BY rating ASC, rental_rate ASC, film_id ASC;",
             "expectedOutput": "rating,film_id,title,rental_rate,mas_economica\nG,4,AFFAIR PREJUDICE,2.99,AFFAIR PREJUDICE\nG,5,AFRICAN EGG,2.99,AFFAIR PREJUDICE\nG,2,ACE GOLDFINGER,4.99,AFFAIR PREJUDICE\nNC-17,3,ADAPTATION HOLES,2.99,ADAPTATION HOLES\nNC-17,10,ALADDIN CALENDAR,4.99,ADAPTATION HOLES\nPG,1,ACADEMY DINOSAUR,0.99,ACADEMY DINOSAUR\nPG,6,AGENT TRUMAN,2.99,ACADEMY DINOSAUR\nPG-13,9,ALABAMA DEVIL,2.99,ALABAMA DEVIL\nPG-13,7,AIRPLANE SIERRA,4.99,ALABAMA DEVIL\nR,8,AIRPORT POLLOCK,4.99,AIRPORT POLLOCK",
-            "referenceSolution": "SELECT rating, film_id, title, rental_rate,\n       FIRST_VALUE(title) OVER (PARTITION BY rating ORDER BY rental_rate ASC, film_id ASC) AS mas_economica\nFROM film\nWHERE film_id <= 10\nORDER BY rating ASC, rental_rate ASC, film_id ASC;",
+            "referenceSolution": "SELECT rating, film_id, title, rental_rate,\n       FIRST_VALUE(title) OVER (PARTITION BY rating ORDER BY rental_rate ASC, film_id ASC) AS mas_economica\nFROM film\nWHERE film_id <= 10\nORDER BY rating::text ASC, rental_rate ASC, film_id ASC;",
             "mustContain": [
               "FIRST_VALUE(title)",
               "PARTITION BY rating",

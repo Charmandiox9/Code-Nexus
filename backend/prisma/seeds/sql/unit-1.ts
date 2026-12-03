@@ -139,14 +139,14 @@ const data = {
             "title": "Dominio único de clasificaciones en `film`",
             "explanation": "Dominio único de clasificaciones en `film`",
             "code": "SELECT DISTINCT rating\nFROM film\nORDER BY rating ASC;",
-            "expectedOutput": "rating\nG\nNC-17\nPG\nPG-13\nR"
+            "expectedOutput": "rating\nG\nPG\nPG-13\nR\nNC-17"
           },
           {
             "id": "sql-u1-l2-ejemplo-2",
             "title": "Pares únicos de duración de alquiler y clasificación",
             "explanation": "Pares únicos de duración de alquiler y clasificación",
             "code": "SELECT DISTINCT rental_duration, rating\nFROM film\nORDER BY rental_duration ASC, rating ASC\nLIMIT 6;",
-            "expectedOutput": "rental_duration,rating\n3,G\n3,NC-17\n3,PG\n3,PG-13\n3,R\n4,G"
+            "expectedOutput": "rental_duration,rating\n3,G\n3,PG\n3,PG-13\n3,R\n3,NC-17\n4,G"
           }
         ],
         "exercises": [
@@ -204,7 +204,7 @@ const data = {
             "hint": "Proyecta `store_id, active` y ordena con `ORDER BY store_id ASC, active ASC`.",
             "initialCode": "SELECT DISTINCT ____\nFROM customer\nORDER BY ____;",
             "expectedOutput": "store_id,active\n1,0\n1,1\n2,0\n2,1",
-            "referenceSolution": "SELECT DISTINCT store_id\nFROM customer\nORDER BY active;",
+            "referenceSolution": "SELECT DISTINCT store_id, active\nFROM customer\nORDER BY store_id ASC, active ASC;",
             "mustContain": [
               "DISTINCT",
               "store_id",
@@ -358,7 +358,7 @@ const data = {
             "hint": "Escribe `WHERE rating = 'G' AND rental_rate = 0.99`.",
             "initialCode": "SELECT film_id, title\nFROM film\nWHERE ____ AND ____\nORDER BY film_id ASC\nLIMIT 4;",
             "expectedOutput": "film_id,title\n11,ALAMO VIDEOTAPE\n26,ANNIE IDENTITY\n39,ARMAGEDDON LOST\n52,BALLROOM MOCKINGBIRD",
-            "referenceSolution": "SELECT film_id, title\nFROM film\nWHERE rating = 'G' AND rental_rate = 0.99 AND 'G'\nORDER BY film_id ASC\nLIMIT 4;",
+            "referenceSolution": "SELECT film_id, title\nFROM film\nWHERE rating = 'G' AND rental_rate = 0.99\nORDER BY film_id ASC\nLIMIT 4;",
             "mustContain": [
               "rating = 'G'",
               "AND",
@@ -373,7 +373,7 @@ const data = {
             "hint": "Usa `WHERE name IN ('Action', 'Comedy', 'Drama')`.",
             "initialCode": "SELECT category_id, name\nFROM category\nWHERE name ____ (____)\nORDER BY category_id ASC;",
             "expectedOutput": "category_id,name\n1,Action\n5,Comedy\n7,Drama",
-            "referenceSolution": "SELECT category_id, name\nFROM category\nWHERE name WHERE name IN ('Action', 'Comedy', 'Drama') ('Action')\nORDER BY category_id ASC;",
+            "referenceSolution": "SELECT category_id, name\nFROM category\nWHERE name IN ('Action', 'Comedy', 'Drama')\nORDER BY category_id ASC;",
             "mustContain": [
               "IN (",
               "'Action'",
@@ -406,7 +406,7 @@ const data = {
             "hint": "Usa `WHERE length BETWEEN 50 AND 60 AND NOT (rating = 'NC-17')`.",
             "initialCode": "SELECT film_id, title, rating, length\nFROM film\nWHERE length ____ AND NOT (____)\nORDER BY film_id ASC\nLIMIT 4;",
             "expectedOutput": "film_id,title,rating,length\n8,AIRPORT POLLOCK,R,54\n18,ALTER VICTORY,PG-13,57\n83,BLUES INSTINCT,G,50\n97,BRIDE INTRIGUE,G,56",
-            "referenceSolution": "SELECT film_id, title, rating, length\nFROM film\nWHERE length WHERE length BETWEEN 50 AND 60 AND NOT (rating = 'NC-17') AND NOT ('NC-17')\nORDER BY film_id ASC\nLIMIT 4;",
+            "referenceSolution": "SELECT film_id, title, rating, length\nFROM film\nWHERE length BETWEEN 50 AND 60 AND NOT (rating = 'NC-17')\nORDER BY film_id ASC\nLIMIT 4;",
             "mustContain": [
               "BETWEEN 50 AND 60",
               "NOT",

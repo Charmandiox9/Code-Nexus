@@ -66,12 +66,20 @@ input ExamTheoryAnswerInput {
   selectedIndex: Int!
 }
 
+type ExecutionArtifact {
+  dataBase64: String!
+  filename: String!
+  mimeType: String!
+}
+
 type ExecutionResult {
+  artifacts: [ExecutionArtifact!]
   correct: Boolean
   examPassed: Boolean
   executionTimeMs: Int!
   exerciseId: String
   feedback: String
+  flagValidated: Boolean
   lessonCompleted: Boolean
   memoryDump: String
   passedExercises: [String!]
@@ -97,14 +105,26 @@ type GamificationProfile {
   labPositions: JSONObject
   labRotations: JSONObject
   lastActivityAt: DateTime!
-  timeZone: String!
   level: Int!
   pets: [CodePet!]
   skills: JSONObject!
+  timeZone: String!
   titles: [UserTitle!]
   user: User
   userId: String!
   xp: Int!
+}
+
+input HttpProbeHeaderInput {
+  name: String!
+  value: String!
+}
+
+input HttpProbeInput {
+  body: String
+  headers: [HttpProbeHeaderInput!]
+  method: String!
+  path: String!
 }
 
 """
@@ -154,6 +174,8 @@ type LessonContent {
   expectedOutput: String
   initialCode: String
   instructions: String
+  labFiles: [LessonLabFileModel!]
+  previewHtml: String
   theory: String
 }
 
@@ -162,6 +184,7 @@ type LessonExampleModel {
   expectedOutput: String!
   explanation: String!
   id: String!
+  previewHtml: String
   title: String!
 }
 
@@ -170,6 +193,8 @@ type LessonExerciseModel {
   hint: String!
   id: String!
   initialCode: String!
+  labFiles: [LessonLabFileModel!]
+  previewHtml: String
   prompt: String!
   title: String!
 }
@@ -178,6 +203,11 @@ type LessonExerciseProgress {
   completedExercises: [String!]!
   lessonId: String!
   status: String!
+}
+
+type LessonLabFileModel {
+  content: String!
+  path: String!
 }
 
 input LoginInput {
@@ -231,6 +261,11 @@ type Mutation {
   loginWithGoogle(input: LoginWithGoogleInput!): AuthResponse!
   markAllNotificationsAsRead(userId: String!): Boolean!
   markNotificationAsRead(id: String!, userId: String!): Notification!
+
+  """
+  Reinicia la base de datos aislada del sandbox SQL para el usuario autenticado
+  """
+  resetSandboxSql: ExecutionResult!
   sendFriendRequest(targetUsername: String!, userId: String!): Boolean!
 
   """Envía un fragmento de código al motor de ejecución aislado"""
@@ -294,6 +329,11 @@ type Query {
   validateWebSession(userId: String!): Boolean!
 }
 
+input SandboxFileInput {
+  content: String!
+  path: String!
+}
+
 type SignInProfile {
   avatarUrl: String
   displayName: String!
@@ -312,11 +352,19 @@ type StoreItem {
 
 input SubmitCodeInput {
   code: String!
+  entryFile: String
   examId: String
   exerciseId: String
+  files: [SandboxFileInput!]
+  flagSubmission: String
+  httpProbe: HttpProbeInput
   language: String!
   lessonId: String
+  previewHtml: String
+  sandboxSessionId: String
+  sqlScope: String
   taskId: String
+  timeZone: String
   userId: ID
 }
 
@@ -347,6 +395,8 @@ type UnitExamPracticalTaskModel {
   hint: String!
   id: String!
   initialCode: String!
+  labFiles: [LessonLabFileModel!]
+  previewHtml: String
   prompt: String!
   title: String!
 }
