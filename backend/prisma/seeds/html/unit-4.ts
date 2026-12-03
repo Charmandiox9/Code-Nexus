@@ -47,7 +47,7 @@ export const unit4 = {
             "initialCode": "<form action=\"/perfil\" method=\"post\">\n  <!-- Agrega label, input y button aquí -->\n</form>",
             "expectedOutput": "DOM verificado: form > label[for=\"nombre-usuario\"] | input#nombre-usuario[name=\"nombre\"][type=\"text\"] | button[type=\"submit\"]=\"Guardar\"",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head></head><body><label for=\"nombre-usuario\"></label><h2 id=\"nombre-usuario\"></h2><meta name=\"nombre\"><input type=\"text\"><input type=\"submit\"><label>Nombre completo</label><label for=\"nombre-usuario\">Nombre completo</label></body></html>",
+            "referenceSolution": "<form action=\"/perfil\" method=\"post\">\n  <label for=\"nombre-usuario\">Nombre completo</label>\n  <input id=\"nombre-usuario\" name=\"nombre\" type=\"text\">\n  <button type=\"submit\">Guardar</button>\n</form>",
             "mustContain": [
               "<label for=\"nombre-usuario\">Nombre completo</label>",
               "id=\"nombre-usuario\"",
@@ -59,24 +59,18 @@ export const unit4 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "label[for=\"nombre-usuario\"]",
+                  "selector": "form > label[for=\"nombre-usuario\"]",
+                  "minCount": 1,
+                  "textIncludes": "Nombre completo"
+                },
+                {
+                  "selector": "form > input#nombre-usuario[name=\"nombre\"][type=\"text\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "h2[id=\"nombre-usuario\"]",
-                  "minCount": 1
-                },
-                {
-                  "selector": "meta[name=\"nombre\"]",
-                  "minCount": 1
-                },
-                {
-                  "selector": "input[type=\"text\"]",
-                  "minCount": 1
-                },
-                {
-                  "selector": "input[type=\"submit\"]",
-                  "minCount": 1
+                  "selector": "form > button[type=\"submit\"]",
+                  "minCount": 1,
+                  "textIncludes": "Guardar"
                 }
               ]
             }
@@ -84,12 +78,12 @@ export const unit4 = {
           {
             "id": "html-u4-l1-ex2",
             "title": "Formulario de suscripción por correo",
-            "prompt": "Crea un <form action=\"/boletin\" method=\"post\"> con <label for=\"email-boletin\">Correo</label>, <input id=\"email-boletin\" name=\"email\" type=\"email\" placeholder=\"tu@correo.org\">, <button type=\"submit\">Suscribirme</button> y <button type=\"reset\">Limpiar</button>.",
+            "prompt": "Crea un <form action=\"/boletin\" method=\"post\"> con <label for=\"email-boletin\">Correo</label>, <input id=\"email-boletin\" name=\"email\" type=\"email\">, <button type=\"submit\">Suscribirme</button> y <button type=\"reset\">Limpiar</button>.",
             "hint": "No olvides incluir name=\"email\" en el <input> y los dos <button> con type=\"submit\" y type=\"reset\".",
             "initialCode": "<form action=\"/boletin\" method=\"post\">\n  <!-- Completa el formulario de boletín -->\n</form>",
             "expectedOutput": "DOM verificado: label[for=\"email-boletin\"] -> input#email-boletin[type=\"email\"][name=\"email\"] | button[type=\"submit\"] | button[type=\"reset\"]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head></head><body><label for=\"email-boletin\"></label><input type=\"email\"><meta name=\"email\"><input type=\"submit\"><input type=\"reset\"></body></html>",
+            "referenceSolution": "<form action=\"/boletin\" method=\"post\">\n  <label for=\"email-boletin\">Correo</label>\n  <input id=\"email-boletin\" name=\"email\" type=\"email\">\n  <button type=\"submit\">Suscribirme</button>\n  <button type=\"reset\">Limpiar</button>\n</form>",
             "mustContain": [
               "for=\"email-boletin\"",
               "type=\"email\"",
@@ -101,24 +95,27 @@ export const unit4 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "label[for=\"email-boletin\"]",
+                  "selector": "form[action=\"/boletin\"][method=\"post\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "input[type=\"email\"]",
+                  "selector": "form > label[for=\"email-boletin\"]",
+                  "minCount": 1,
+                  "textIncludes": "Correo"
+                },
+                {
+                  "selector": "form > input#email-boletin[name=\"email\"][type=\"email\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "meta[name=\"email\"]",
-                  "minCount": 1
+                  "selector": "form > button[type=\"submit\"]",
+                  "minCount": 1,
+                  "textIncludes": "Suscribirme"
                 },
                 {
-                  "selector": "input[type=\"submit\"]",
-                  "minCount": 1
-                },
-                {
-                  "selector": "input[type=\"reset\"]",
-                  "minCount": 1
+                  "selector": "form > button[type=\"reset\"]",
+                  "minCount": 1,
+                  "textIncludes": "Limpiar"
                 }
               ]
             }
@@ -131,7 +128,7 @@ export const unit4 = {
             "initialCode": "<form action=\"/seguridad\" method=\"post\">\n  <input id=\"clave-actual\" type=\"password\" placeholder=\"Contraseña actual\">\n  <button>Mostrar pista</button>\n  <button type=\"submit\">Actualizar</button>\n</form>",
             "expectedOutput": "DOM verificado: label[for=\"clave-actual\"] | input#clave-actual[type=\"password\"][name=\"clave\"] | button[0][type=\"button\"] | button[1][type=\"submit\"]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!DOCTYPE html>\n<html><head><meta charset=\"UTF-8\"><title>Reparar formulario sin <label> ni type en botón</title><meta name=\"clave\"></head><body><label for=\"clave-actual\">Contraseña actual</label>\n<button type=\"button\">Mostrar pista</button></body></html>",
+            "referenceSolution": "<form action=\"/seguridad\" method=\"post\">\n  <label for=\"clave-actual\">Contraseña actual</label>\n  <input id=\"clave-actual\" name=\"clave\" type=\"password\">\n  <button type=\"button\">Mostrar pista</button>\n  <button type=\"submit\">Actualizar</button>\n</form>",
             "mustContain": [
               "<label for=\"clave-actual\">Contraseña actual</label>",
               "name=\"clave\"",
@@ -141,16 +138,23 @@ export const unit4 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "label[for=\"clave-actual\"]",
+                  "selector": "form > label[for=\"clave-actual\"]",
+                  "minCount": 1,
+                  "textIncludes": "Contraseña actual"
+                },
+                {
+                  "selector": "form > input#clave-actual[name=\"clave\"][type=\"password\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "meta[name=\"clave\"]",
-                  "minCount": 1
+                  "selector": "form > button[type=\"button\"]",
+                  "minCount": 1,
+                  "textIncludes": "Mostrar pista"
                 },
                 {
-                  "selector": "button[type=\"button\"]",
-                  "minCount": 1
+                  "selector": "form > button[type=\"submit\"]",
+                  "minCount": 1,
+                  "textIncludes": "Actualizar"
                 }
               ]
             }
@@ -163,7 +167,7 @@ export const unit4 = {
             "initialCode": "<main>\n  <h1>Crear cuenta</h1>\n  <!-- Crea el formulario de registro aquí -->\n</main>",
             "expectedOutput": "DOM verificado: main > h1 | form > 3 pares label/input con id únicos y name definidos | button[type=\"submit\"]=\"Registrar\"",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head></head><body><label for=\"reg-alias\"></label><label for=\"reg-correo\"></label><label for=\"reg-clave\"></label><input type=\"text\"><input type=\"email\"><input type=\"password\"><input type=\"submit\"></body></html>",
+            "referenceSolution": "<main>\n  <h1>Crear cuenta</h1>\n  <form action=\"/registro\" method=\"post\">\n    <label for=\"reg-alias\">Alias público</label>\n    <input id=\"reg-alias\" name=\"alias\" type=\"text\">\n    <label for=\"reg-correo\">Correo de contacto</label>\n    <input id=\"reg-correo\" name=\"correo\" type=\"email\">\n    <label for=\"reg-clave\">Contraseña</label>\n    <input id=\"reg-clave\" name=\"clave\" type=\"password\">\n    <button type=\"submit\">Registrar</button>\n  </form>\n</main>",
             "mustContain": [
               "for=\"reg-alias\"",
               "for=\"reg-correo\"",
@@ -177,32 +181,45 @@ export const unit4 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "label[for=\"reg-alias\"]",
+                  "selector": "main > h1",
+                  "minCount": 1,
+                  "textIncludes": "Crear cuenta"
+                },
+                {
+                  "selector": "main > form[action=\"/registro\"][method=\"post\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "label[for=\"reg-correo\"]",
+                  "selector": "form label[for=\"reg-alias\"]",
+                  "minCount": 1,
+                  "textIncludes": "Alias público"
+                },
+                {
+                  "selector": "form input#reg-alias[name=\"alias\"][type=\"text\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "label[for=\"reg-clave\"]",
+                  "selector": "form label[for=\"reg-correo\"]",
+                  "minCount": 1,
+                  "textIncludes": "Correo de contacto"
+                },
+                {
+                  "selector": "form input#reg-correo[name=\"correo\"][type=\"email\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "input[type=\"text\"]",
+                  "selector": "form label[for=\"reg-clave\"]",
+                  "minCount": 1,
+                  "textIncludes": "Contraseña"
+                },
+                {
+                  "selector": "form input#reg-clave[name=\"clave\"][type=\"password\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "input[type=\"email\"]",
-                  "minCount": 1
-                },
-                {
-                  "selector": "input[type=\"password\"]",
-                  "minCount": 1
-                },
-                {
-                  "selector": "input[type=\"submit\"]",
-                  "minCount": 1
+                  "selector": "form button[type=\"submit\"]",
+                  "minCount": 1,
+                  "textIncludes": "Registrar"
                 }
               ]
             }
@@ -262,13 +279,6 @@ export const unit4 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
-                },
-                {
                   "selector": "body > form",
                   "minCount": 1,
                   "attr": {
@@ -277,48 +287,20 @@ export const unit4 = {
                   }
                 },
                 {
-                  "selector": "form > label",
-                  "minCount": 1,
-                  "attr": {
-                    "for": "entradas"
-                  }
+                  "selector": "form > label[for=\"entradas\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "form > label",
-                  "minCount": 1,
-                  "textIncludes": "Entradas"
+                  "selector": "form > input#entradas[name=\"entradas\"][type=\"number\"][min=\"1\"][max=\"8\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "form > input",
-                  "minCount": 1,
-                  "attr": {
-                    "id": "entradas",
-                    "name": "entradas",
-                    "type": "number",
-                    "min": "1",
-                    "max": "8"
-                  }
+                  "selector": "form > label[for=\"fecha-visita\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "form > label",
-                  "minCount": 1,
-                  "attr": {
-                    "for": "fecha-visita"
-                  }
-                },
-                {
-                  "selector": "form > label",
-                  "minCount": 1,
-                  "textIncludes": "Fecha de visita"
-                },
-                {
-                  "selector": "form > input",
-                  "minCount": 1,
-                  "attr": {
-                    "id": "fecha-visita",
-                    "name": "fecha",
-                    "type": "date"
-                  }
+                  "selector": "form > input#fecha-visita[name=\"fecha\"][type=\"date\"]",
+                  "minCount": 1
                 }
               ]
             }
@@ -345,13 +327,6 @@ export const unit4 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
-                },
-                {
                   "selector": "body > form",
                   "minCount": 1,
                   "attr": {
@@ -365,69 +340,29 @@ export const unit4 = {
                   "textIncludes": "Elige formato:"
                 },
                 {
-                  "selector": "form > input",
-                  "minCount": 1,
-                  "attr": {
-                    "id": "fmt-pdf",
-                    "name": "formato",
-                    "type": "radio",
-                    "value": "pdf",
-                    "checked": ""
-                  }
+                  "selector": "form > input#fmt-pdf[name=\"formato\"][type=\"radio\"][value=\"pdf\"][checked]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "form > label",
-                  "minCount": 1,
-                  "attr": {
-                    "for": "fmt-pdf"
-                  }
-                },
-                {
-                  "selector": "form > label",
+                  "selector": "form > label[for=\"fmt-pdf\"]",
                   "minCount": 1,
                   "textIncludes": "PDF"
                 },
                 {
-                  "selector": "form > input",
-                  "minCount": 1,
-                  "attr": {
-                    "id": "fmt-csv",
-                    "name": "formato",
-                    "type": "radio",
-                    "value": "csv"
-                  }
+                  "selector": "form > input#fmt-csv[name=\"formato\"][type=\"radio\"][value=\"csv\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "form > label",
-                  "minCount": 1,
-                  "attr": {
-                    "for": "fmt-csv"
-                  }
-                },
-                {
-                  "selector": "form > label",
+                  "selector": "form > label[for=\"fmt-csv\"]",
                   "minCount": 1,
                   "textIncludes": "CSV"
                 },
                 {
-                  "selector": "form > input",
-                  "minCount": 1,
-                  "attr": {
-                    "id": "fmt-json",
-                    "name": "formato",
-                    "type": "radio",
-                    "value": "json"
-                  }
+                  "selector": "form > input#fmt-json[name=\"formato\"][type=\"radio\"][value=\"json\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "form > label",
-                  "minCount": 1,
-                  "attr": {
-                    "for": "fmt-json"
-                  }
-                },
-                {
-                  "selector": "form > label",
+                  "selector": "form > label[for=\"fmt-json\"]",
                   "minCount": 1,
                   "textIncludes": "JSON"
                 }
@@ -458,13 +393,6 @@ export const unit4 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
-                },
-                {
                   "selector": "body > form",
                   "minCount": 1,
                   "attr": {
@@ -473,46 +401,20 @@ export const unit4 = {
                   }
                 },
                 {
-                  "selector": "form > input",
-                  "minCount": 1,
-                  "attr": {
-                    "id": "tema-claro",
-                    "name": "tema",
-                    "type": "radio",
-                    "value": "claro"
-                  }
+                  "selector": "form > input#tema-claro[name=\"tema\"][type=\"radio\"][value=\"claro\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "form > label",
-                  "minCount": 1,
-                  "attr": {
-                    "for": "tema-claro"
-                  }
-                },
-                {
-                  "selector": "form > label",
+                  "selector": "form > label[for=\"tema-claro\"]",
                   "minCount": 1,
                   "textIncludes": "Tema claro"
                 },
                 {
-                  "selector": "form > input",
-                  "minCount": 1,
-                  "attr": {
-                    "id": "tema-oscuro",
-                    "name": "tema",
-                    "type": "radio",
-                    "value": "oscuro"
-                  }
+                  "selector": "form > input#tema-oscuro[name=\"tema\"][type=\"radio\"][value=\"oscuro\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "form > label",
-                  "minCount": 1,
-                  "attr": {
-                    "for": "tema-oscuro"
-                  }
-                },
-                {
-                  "selector": "form > label",
+                  "selector": "form > label[for=\"tema-oscuro\"]",
                   "minCount": 1,
                   "textIncludes": "Tema oscuro"
                 }
@@ -542,13 +444,6 @@ export const unit4 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
-                },
-                {
                   "selector": "body > form",
                   "minCount": 1,
                   "attr": {
@@ -557,82 +452,31 @@ export const unit4 = {
                   }
                 },
                 {
-                  "selector": "form > label",
-                  "minCount": 1,
-                  "attr": {
-                    "for": "ciudad"
-                  }
+                  "selector": "form label[for=\"ciudad\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "form > label",
-                  "minCount": 1,
-                  "textIncludes": "Ciudad"
+                  "selector": "form input#ciudad[name=\"ciudad\"][autocomplete=\"address-level2\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "form > input",
-                  "minCount": 1,
-                  "attr": {
-                    "id": "ciudad",
-                    "name": "ciudad",
-                    "type": "text",
-                    "autocomplete": "address-level2"
-                  }
+                  "selector": "form label[for=\"distancia\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "form > label",
-                  "minCount": 1,
-                  "attr": {
-                    "for": "distancia"
-                  }
+                  "selector": "form input#distancia[name=\"distancia\"][type=\"range\"][min=\"5\"][max=\"50\"][step=\"5\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "form > label",
-                  "minCount": 1,
-                  "textIncludes": "Distancia"
+                  "selector": "form label[for=\"solo-abiertos\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "form > input",
-                  "minCount": 1,
-                  "attr": {
-                    "id": "distancia",
-                    "name": "distancia",
-                    "type": "range",
-                    "min": "5",
-                    "max": "50",
-                    "step": "5"
-                  }
+                  "selector": "form input#solo-abiertos[name=\"abiertos\"][type=\"checkbox\"][value=\"si\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "form > label",
-                  "minCount": 1,
-                  "attr": {
-                    "for": "solo-abiertos"
-                  }
-                },
-                {
-                  "selector": "form > label",
-                  "minCount": 1,
-                  "textIncludes": "Solo abiertos"
-                },
-                {
-                  "selector": "form > input",
-                  "minCount": 1,
-                  "attr": {
-                    "id": "solo-abiertos",
-                    "name": "abiertos",
-                    "type": "checkbox",
-                    "value": "si"
-                  }
-                },
-                {
-                  "selector": "form > button",
-                  "minCount": 1,
-                  "attr": {
-                    "type": "submit"
-                  }
-                },
-                {
-                  "selector": "form > button",
+                  "selector": "form button[type=\"submit\"]",
                   "minCount": 1,
                   "textIncludes": "Aplicar"
                 }
@@ -681,7 +525,7 @@ export const unit4 = {
             "initialCode": "<form action=\"/perfil\" method=\"post\">\n  <!-- Agrega label y select con sus 4 option -->\n</form>",
             "expectedOutput": "DOM verificado: label[for=\"pais\"] -> select#pais[name=\"pais\"] > option=4 (values: \"\", \"es\", \"mx\", \"co\")",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><label for=\"pais\">País</label><select id=\"pais\" name=\"pais\"><option value=\"\">Elige un pais</option><option value=\"es\">España</option><option value=\"mx\">México</option><option value=\"co\">Colombia</option></select></body></html>",
+            "referenceSolution": "<form action=\"/perfil\" method=\"post\">\n  <label for=\"pais\">País</label>\n  <select id=\"pais\" name=\"pais\">\n    <option value=\"\">Elige un país</option>\n    <option value=\"es\">España</option>\n    <option value=\"mx\">México</option>\n    <option value=\"co\">Colombia</option>\n  </select>\n</form>",
             "mustContain": [
               "<label for=\"pais\">",
               "<select id=\"pais\" name=\"pais\">",
@@ -757,13 +601,6 @@ export const unit4 = {
             "mustNotContain": [],
             "hiddenValidation": {
               "domChecks": [
-                {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
-                },
                 {
                   "selector": "body > label",
                   "minCount": 1,
@@ -869,13 +706,6 @@ export const unit4 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
-                },
-                {
                   "selector": "body > form",
                   "minCount": 1,
                   "attr": {
@@ -945,7 +775,12 @@ export const unit4 = {
                     "id": "notas",
                     "name": "notas",
                     "rows": "3"
-                  }
+                  },
+                  "textIncludes": "Sin notas"
+                },
+                {
+                  "selector": "textarea[value]",
+                  "maxCount": 0
                 }
               ]
             }
@@ -971,13 +806,6 @@ export const unit4 = {
             "mustNotContain": [],
             "hiddenValidation": {
               "domChecks": [
-                {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
-                },
                 {
                   "selector": "body > form",
                   "minCount": 1,
@@ -1165,7 +993,7 @@ export const unit4 = {
             "initialCode": "<form action=\"/contacto\" method=\"post\">\n  <div>\n    <p>Preferencias de contacto</p>\n    <input id=\"via-email\" name=\"via\" type=\"checkbox\" value=\"email\">\n    <label for=\"via-email\">Correo electrónico</label>\n    <input id=\"via-tel\" name=\"via\" type=\"checkbox\" value=\"telefono\">\n    <label for=\"via-tel\">Teléfono</label>\n  </div>\n</form>",
             "expectedOutput": "DOM verificado: form > fieldset > legend:first-child=\"Preferencias de contacto\" | input[type=\"checkbox\"]=2 | div=0",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><form action=\"/contacto\" method=\"post\"><fieldset><legend>Preferencias de contacto</legend><input id=\"via-email\" name=\"via\" type=\"checkbox\" value=\"email\"><label for=\"via-email\">Correo electr?nico</label><input id=\"via-tel\" name=\"via\" type=\"checkbox\" value=\"telefono\"><label for=\"via-tel\">Tel?fono</label></fieldset></form></body></html>",
+            "referenceSolution": "<form action=\"/contacto\" method=\"post\">\n  <fieldset>\n    <legend>Preferencias de contacto</legend>\n    <input id=\"via-email\" name=\"via\" type=\"checkbox\" value=\"email\">\n    <label for=\"via-email\">Correo electrónico</label>\n    <input id=\"via-tel\" name=\"via\" type=\"checkbox\" value=\"telefono\">\n    <label for=\"via-tel\">Teléfono</label>\n  </fieldset>\n</form>",
             "mustContain": [
               "<fieldset>",
               "<legend>Preferencias de contacto</legend>",
@@ -1178,12 +1006,17 @@ export const unit4 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "fieldset",
-                  "minCount": 1
+                  "selector": "form > fieldset > legend:first-child",
+                  "minCount": 1,
+                  "textIncludes": "Preferencias de contacto"
                 },
                 {
-                  "selector": "legend",
-                  "minCount": 1
+                  "selector": "fieldset > input[type=\"checkbox\"]",
+                  "minCount": 2
+                },
+                {
+                  "selector": "div",
+                  "maxCount": 0
                 }
               ]
             }
@@ -1196,7 +1029,7 @@ export const unit4 = {
             "initialCode": "<form action=\"/clave\" method=\"post\">\n  <label for=\"nueva-clave\">Nueva contraseña</label>\n  <input id=\"nueva-clave\" name=\"clave\" type=\"password\">\n  <p id=\"regla-clave\">Debe tener entre 8 y 32 caracteres.</p>\n  <button type=\"submit\">Cambiar</button>\n</form>",
             "expectedOutput": "DOM verificado: input#nueva-clave[required][minlength=\"8\"][maxlength=\"32\"][aria-describedby=\"regla-clave\"] -> p#regla-clave",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><label for=\"nueva-clave\">Nueva clave</label><input id=\"nueva-clave\" type=\"password\" required minlength=\"8\" maxlength=\"32\" aria-describedby=\"regla-clave\"><p id=\"regla-clave\">Usa entre 8 y 32 caracteres.</p></body></html>",
+            "referenceSolution": "<form action=\"/clave\" method=\"post\">\n  <label for=\"nueva-clave\">Nueva contraseña</label>\n  <input id=\"nueva-clave\" name=\"clave\" type=\"password\" required minlength=\"8\" maxlength=\"32\" aria-describedby=\"regla-clave\">\n  <p id=\"regla-clave\">Debe tener entre 8 y 32 caracteres.</p>\n  <button type=\"submit\">Cambiar</button>\n</form>",
             "mustContain": [
               "required",
               "minlength=\"8\"",
@@ -1207,47 +1040,16 @@ export const unit4 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
+                  "selector": "form > label[for=\"nueva-clave\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "body > label",
-                  "minCount": 1,
-                  "attr": {
-                    "for": "nueva-clave"
-                  }
+                  "selector": "form > input#nueva-clave[type=\"password\"][required][minlength=\"8\"][maxlength=\"32\"][aria-describedby=\"regla-clave\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "body > label",
-                  "minCount": 1,
-                  "textIncludes": "Nueva clave"
-                },
-                {
-                  "selector": "body > input",
-                  "minCount": 1,
-                  "attr": {
-                    "id": "nueva-clave",
-                    "type": "password",
-                    "required": "",
-                    "minlength": "8",
-                    "maxlength": "32",
-                    "aria-describedby": "regla-clave"
-                  }
-                },
-                {
-                  "selector": "body > p",
-                  "minCount": 1,
-                  "attr": {
-                    "id": "regla-clave"
-                  }
-                },
-                {
-                  "selector": "body > p",
-                  "minCount": 1,
-                  "textIncludes": "Usa entre 8 y 32 caracteres."
+                  "selector": "form > p#regla-clave",
+                  "minCount": 1
                 }
               ]
             }
@@ -1260,11 +1062,35 @@ export const unit4 = {
             "initialCode": "<form action=\"/envio\" method=\"post\">\n  <fieldset>\n    <label for=\"cp\">Código postal</label>\n    <input id=\"cp\" name=\"cp\" type=\"text\" pattern=\"[a-z]+\">\n    <p id=\"ayuda-cp\">Introduce 5 dígitos numéricos.</p>\n    <legend>Dirección de envío</legend>\n  </fieldset>\n  <button type=\"submit\">Continuar</button>\n</form>",
             "expectedOutput": "DOM verificado: fieldset > legend:first-child=\"Dirección de envío\" | input#cp[required][pattern=\"[0-9]{5}\"][aria-describedby=\"ayuda-cp\"]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!DOCTYPE html>\n<html><head><meta charset=\"UTF-8\"><title>Corregir legend mal ubicada y validar código postal</title></head><body></body></html>",
-            "mustContain": [],
-            "mustNotContain": [],
+            "referenceSolution": "<form action=\"/envio\" method=\"post\">\n  <fieldset>\n    <legend>Dirección de envío</legend>\n    <label for=\"cp\">Código postal</label>\n    <input id=\"cp\" name=\"cp\" type=\"text\" required pattern=\"[0-9]{5}\" aria-describedby=\"ayuda-cp\">\n    <p id=\"ayuda-cp\">Introduce 5 dígitos numéricos.</p>\n  </fieldset>\n  <button type=\"submit\">Continuar</button>\n</form>",
+            "mustContain": [
+              "<legend>Dirección de envío</legend>",
+              "required",
+              "pattern=\"[0-9]{5}\"",
+              "aria-describedby=\"ayuda-cp\""
+            ],
+            "mustNotContain": [
+              "pattern=\"[a-z]+\""
+            ],
             "hiddenValidation": {
-              "domChecks": []
+              "domChecks": [
+                {
+                  "selector": "fieldset > legend:first-child",
+                  "minCount": 1,
+                  "textIncludes": "Dirección de envío"
+                },
+                {
+                  "selector": "fieldset > input#cp[name=\"cp\"][required][aria-describedby=\"ayuda-cp\"]",
+                  "minCount": 1,
+                  "attr": {
+                    "pattern": "[0-9]{5}"
+                  }
+                },
+                {
+                  "selector": "fieldset > p#ayuda-cp",
+                  "minCount": 1
+                }
+              ]
             }
           },
           {
@@ -1275,7 +1101,7 @@ export const unit4 = {
             "initialCode": "<form action=\"/inscripcion\" method=\"post\">\n  <!-- Construye los dos fieldset completos y el botón submit -->\n</form>",
             "expectedOutput": "DOM verificado: fieldset=2 (cada uno con legend:first-child) | input#doc-id[required][pattern=\"[A-Z]{2}[0-9]{4}\"][aria-describedby=\"fmt-doc\"] | input#edad-part[type=\"number\"][required][min=\"16\"][max=\"99\"] | button[type=\"submit\"]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><form><fieldset><legend>Datos de participante</legend><label for=\"codigo\">Código</label><input id=\"codigo\" pattern=\"[A-Z]{2}[0-9]{4}\" aria-describedby=\"fmt-doc\"><p id=\"fmt-doc\">Dos letras y cuatro dígitos.</p><fieldset><legend>Asistencia</legend><input type=\"number\" min=\"16\" max=\"99\"></fieldset><input type=\"submit\" value=\"Enviar\"></fieldset></form></body></html>",
+            "referenceSolution": "<form action=\"/inscripcion\" method=\"post\">\n  <fieldset>\n    <legend>Datos de participante</legend>\n    <label for=\"doc-id\">Identificador</label>\n    <input id=\"doc-id\" name=\"doc\" type=\"text\" required pattern=\"[A-Z]{2}[0-9]{4}\" aria-describedby=\"fmt-doc\">\n    <p id=\"fmt-doc\">Dos letras mayúsculas y cuatro números (ej. AB1234).</p>\n  </fieldset>\n  <fieldset>\n    <legend>Asistencia</legend>\n    <label for=\"edad-part\">Edad</label>\n    <input id=\"edad-part\" name=\"edad\" type=\"number\" required min=\"16\" max=\"99\">\n  </fieldset>\n  <button type=\"submit\">Enviar solicitud</button>\n</form>",
             "mustContain": [
               "<legend>Datos de participante</legend>",
               "pattern=\"[A-Z]{2}[0-9]{4}\"",
@@ -1289,43 +1115,28 @@ export const unit4 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "legend",
-                  "minCount": 1
+                  "selector": "form > fieldset",
+                  "minCount": 2
                 },
                 {
-                  "selector": "input",
+                  "selector": "fieldset > legend:first-child",
+                  "minCount": 2
+                },
+                {
+                  "selector": "input#doc-id[name=\"doc\"][type=\"text\"][required][aria-describedby=\"fmt-doc\"]",
                   "minCount": 1,
                   "attr": {
                     "pattern": "[A-Z]{2}[0-9]{4}"
                   }
                 },
                 {
-                  "selector": "input",
-                  "minCount": 1,
-                  "attr": {
-                    "aria-describedby": "fmt-doc"
-                  }
+                  "selector": "input#edad-part[name=\"edad\"][type=\"number\"][required][min=\"16\"][max=\"99\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "input",
+                  "selector": "form > button[type=\"submit\"]",
                   "minCount": 1,
-                  "attr": {
-                    "min": "16"
-                  }
-                },
-                {
-                  "selector": "input",
-                  "minCount": 1,
-                  "attr": {
-                    "max": "99"
-                  }
-                },
-                {
-                  "selector": "input",
-                  "minCount": 1,
-                  "attr": {
-                    "type": "submit"
-                  }
+                  "textIncludes": "Enviar solicitud"
                 }
               ]
             }
@@ -1349,7 +1160,7 @@ export const unit4 = {
           "C: Porque <label> solo funciona cuando el campo es type=\"password\".",
           "D: Porque placeholder borra el atributo name del control."
         ],
-        "correctIndex": 0,
+        "correctIndex": 1,
         "explanation": "El placeholder se oculta en cuanto el usuario comienza a teclear y no provee un nombre accesible fiable ni amplía el área clicable como <label for>."
       },
       {
@@ -1361,7 +1172,7 @@ export const unit4 = {
           "C: Actúa por defecto como type=\"submit\" e intenta enviar el formulario al hacer clic.",
           "D: Se convierte en un enlace <a> hacia la página principal."
         ],
-        "correctIndex": 0,
+        "correctIndex": 2,
         "explanation": "El tipo predeterminado de <button> dentro de <form> es submit; cualquier botón que no deba enviar el formulario debe declarar type=\"button\"."
       },
       {
@@ -1385,7 +1196,7 @@ export const unit4 = {
           "C: <select> restringe la elección a las opciones listadas, mientras que <datalist> ofrece sugerencias permitiendo al usuario escribir un valor propio.",
           "D: <select> no admite etiquetas <option>."
         ],
-        "correctIndex": 0,
+        "correctIndex": 2,
         "explanation": "<select> impone una lista cerrada de valores; <datalist> actúa como autocompletado flexible sobre un <input>."
       },
       {
@@ -1397,7 +1208,7 @@ export const unit4 = {
           "C: En el atributo pattern=\"...\".",
           "D: Entre las etiquetas <textarea>...</textarea>."
         ],
-        "correctIndex": 0,
+        "correctIndex": 3,
         "explanation": "<textarea> no utiliza el atributo value; cualquier texto inicial se coloca como nodo de texto entre su etiqueta de apertura y su etiqueta de cierre."
       },
       {
@@ -1426,13 +1237,6 @@ export const unit4 = {
         "hiddenValidation": {
           "domChecks": [
             {
-              "selector": "html",
-              "minCount": 1,
-              "attr": {
-                "lang": "es"
-              }
-            },
-            {
               "selector": "body > form",
               "minCount": 1,
               "attr": {
@@ -1441,72 +1245,30 @@ export const unit4 = {
               }
             },
             {
-              "selector": "form > label",
-              "minCount": 1,
-              "attr": {
-                "for": "usr-email"
-              }
-            },
-            {
-              "selector": "form > label",
+              "selector": "form label[for=\"usr-email\"]",
               "minCount": 1,
               "textIncludes": "Correo"
             },
             {
-              "selector": "form > input",
-              "minCount": 1,
-              "attr": {
-                "id": "usr-email",
-                "name": "email",
-                "type": "email",
-                "required": "",
-                "autocomplete": "email"
-              }
+              "selector": "form input#usr-email[name=\"email\"][type=\"email\"][required][autocomplete=\"email\"]",
+              "minCount": 1
             },
             {
-              "selector": "form > label",
-              "minCount": 1,
-              "attr": {
-                "for": "usr-pass"
-              }
-            },
-            {
-              "selector": "form > label",
+              "selector": "form label[for=\"usr-pass\"]",
               "minCount": 1,
               "textIncludes": "Clave"
             },
             {
-              "selector": "form > input",
-              "minCount": 1,
-              "attr": {
-                "id": "usr-pass",
-                "name": "pass",
-                "type": "password",
-                "required": "",
-                "minlength": "8"
-              }
+              "selector": "form input#usr-pass[name=\"pass\"][type=\"password\"][required][minlength=\"8\"]",
+              "minCount": 1
             },
             {
-              "selector": "form > button",
-              "minCount": 1,
-              "attr": {
-                "type": "submit"
-              }
-            },
-            {
-              "selector": "form > button",
+              "selector": "form button[type=\"submit\"]",
               "minCount": 1,
               "textIncludes": "Acceder"
             },
             {
-              "selector": "form > button",
-              "minCount": 1,
-              "attr": {
-                "type": "button"
-              }
-            },
-            {
-              "selector": "form > button",
+              "selector": "form button[type=\"button\"]",
               "minCount": 1,
               "textIncludes": "Recuperar clave"
             }
@@ -1534,13 +1296,6 @@ export const unit4 = {
         "hiddenValidation": {
           "domChecks": [
             {
-              "selector": "html",
-              "minCount": 1,
-              "attr": {
-                "lang": "es"
-              }
-            },
-            {
               "selector": "body > form",
               "minCount": 1,
               "attr": {
@@ -1549,104 +1304,46 @@ export const unit4 = {
               }
             },
             {
-              "selector": "fieldset > legend",
+              "selector": "fieldset > legend:first-child",
               "minCount": 1,
               "textIncludes": "Frecuencia de pago"
             },
             {
-              "selector": "fieldset > input",
-              "minCount": 1,
-              "attr": {
-                "id": "ciclo-mes",
-                "name": "ciclo",
-                "type": "radio",
-                "value": "mensual",
-                "checked": ""
-              }
+              "selector": "fieldset input#ciclo-mes[name=\"ciclo\"][type=\"radio\"][value=\"mensual\"][checked]",
+              "minCount": 1
             },
             {
-              "selector": "fieldset > label",
-              "minCount": 1,
-              "attr": {
-                "for": "ciclo-mes"
-              }
+              "selector": "fieldset label[for=\"ciclo-mes\"]",
+              "minCount": 1
             },
             {
-              "selector": "fieldset > label",
-              "minCount": 1,
-              "textIncludes": "Mensual"
+              "selector": "fieldset input#ciclo-ano[name=\"ciclo\"][type=\"radio\"][value=\"anual\"]",
+              "minCount": 1
             },
             {
-              "selector": "fieldset > input",
-              "minCount": 1,
-              "attr": {
-                "id": "ciclo-ano",
-                "name": "ciclo",
-                "type": "radio",
-                "value": "anual"
-              }
+              "selector": "fieldset label[for=\"ciclo-ano\"]",
+              "minCount": 1
             },
             {
-              "selector": "fieldset > label",
-              "minCount": 1,
-              "attr": {
-                "for": "ciclo-ano"
-              }
-            },
-            {
-              "selector": "fieldset > label",
-              "minCount": 1,
-              "textIncludes": "Anual"
-            },
-            {
-              "selector": "form > label",
-              "minCount": 1,
-              "attr": {
-                "for": "moneda"
-              }
-            },
-            {
-              "selector": "form > label",
+              "selector": "form label[for=\"moneda\"]",
               "minCount": 1,
               "textIncludes": "Moneda"
             },
             {
-              "selector": "form > select",
-              "minCount": 1,
-              "attr": {
-                "id": "moneda",
-                "name": "moneda",
-                "required": ""
-              }
+              "selector": "form select#moneda[name=\"moneda\"][required]",
+              "minCount": 1
             },
             {
-              "selector": "select > optgroup",
-              "minCount": 1,
-              "attr": {
-                "label": "Principales"
-              }
+              "selector": "select > optgroup[label=\"Principales\"]",
+              "minCount": 1
             },
             {
-              "selector": "optgroup > option",
-              "minCount": 1,
-              "attr": {
-                "value": "eur"
-              }
-            },
-            {
-              "selector": "optgroup > option",
+              "selector": "optgroup > option[value=\"eur\"]",
               "minCount": 1,
               "textIncludes": "EUR"
             },
             {
-              "selector": "optgroup > option",
-              "minCount": 1,
-              "attr": {
-                "value": "usd"
-              }
-            },
-            {
-              "selector": "optgroup > option",
+              "selector": "optgroup > option[value=\"usd\"]",
               "minCount": 1,
               "textIncludes": "USD"
             }
@@ -1669,45 +1366,51 @@ export const unit4 = {
         "initialCode": "<form action=\"/soporte\" method=\"post\">\n  <!-- Construye el formulario completo aquí -->\n</form>",
         "expectedOutput": "La práctica cumple las comprobaciones de la unidad.",
         "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-        "referenceSolution": "<!doctype html><html lang=\"es\"><body><form><label for=\"ref\">Referencia</label><input id=\"ref\" pattern=\"ORD-[0-9]{4}\" aria-describedby=\"ayuda-ref\"><p id=\"ayuda-ref\">Formato ORD seguido de cuatro dígitos.</p><label for=\"mod\">Módulo</label><input id=\"mod\" list=\"modulos\"><datalist id=\"modulos\"><option value=\"HTML\"></datalist><label for=\"mensaje\">Mensaje</label><textarea id=\"mensaje\" name=\"mensaje\" rows=\"4\" required></textarea></form></body></html>",
+        "referenceSolution": "<form action=\"/soporte\" method=\"post\">\n  <label for=\"ref-orden\">Referencia</label>\n  <input id=\"ref-orden\" name=\"referencia\" type=\"text\" required pattern=\"ORD-[0-9]{4}\" aria-describedby=\"ayuda-ref\">\n  <p id=\"ayuda-ref\">Usa el formato ORD-0000.</p>\n  <label for=\"modulo\">Módulo</label>\n  <input id=\"modulo\" name=\"modulo\" type=\"text\" list=\"modulos\">\n  <datalist id=\"modulos\"><option value=\"Pagos\"></option><option value=\"Envíos\"></option></datalist>\n  <label for=\"mensaje\">Detalle</label>\n  <textarea id=\"mensaje\" name=\"mensaje\" rows=\"4\" required></textarea>\n  <button type=\"submit\">Enviar</button>\n</form>",
         "hiddenValidation": {
           "domChecks": [
             {
-              "selector": "input",
+              "selector": "form[action=\"/soporte\"][method=\"post\"]",
+              "minCount": 1
+            },
+            {
+              "selector": "label[for=\"ref-orden\"]",
+              "minCount": 1
+            },
+            {
+              "selector": "input#ref-orden[name=\"referencia\"][required][aria-describedby=\"ayuda-ref\"]",
               "minCount": 1,
               "attr": {
                 "pattern": "ORD-[0-9]{4}"
               }
             },
             {
-              "selector": "input",
-              "minCount": 1,
-              "attr": {
-                "aria-describedby": "ayuda-ref"
-              }
+              "selector": "p#ayuda-ref",
+              "minCount": 1
             },
             {
-              "selector": "input",
-              "minCount": 1,
-              "attr": {
-                "list": "modulos"
-              }
+              "selector": "label[for=\"modulo\"]",
+              "minCount": 1
             },
             {
-              "selector": "datalist",
-              "minCount": 1,
-              "attr": {
-                "id": "modulos"
-              }
+              "selector": "input#modulo[name=\"modulo\"][list=\"modulos\"]",
+              "minCount": 1
             },
             {
-              "selector": "textarea",
-              "minCount": 1,
-              "attr": {
-                "id": "mensaje",
-                "name": "mensaje",
-                "rows": "4"
-              }
+              "selector": "datalist#modulos > option",
+              "minCount": 2
+            },
+            {
+              "selector": "label[for=\"mensaje\"]",
+              "minCount": 1
+            },
+            {
+              "selector": "textarea#mensaje[name=\"mensaje\"][rows=\"4\"][required]",
+              "minCount": 1
+            },
+            {
+              "selector": "button[type=\"submit\"]",
+              "minCount": 1
             }
           ]
         },

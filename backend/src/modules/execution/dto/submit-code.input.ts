@@ -1,6 +1,30 @@
 import { InputType, Field, ID } from '@nestjs/graphql';
 
 @InputType()
+export class HttpProbeHeaderInput {
+  @Field(() => String)
+  name: string;
+
+  @Field(() => String)
+  value: string;
+}
+
+@InputType()
+export class HttpProbeInput {
+  @Field(() => String)
+  method: string;
+
+  @Field(() => String)
+  path: string;
+
+  @Field(() => [HttpProbeHeaderInput], { nullable: true })
+  headers?: HttpProbeHeaderInput[];
+
+  @Field(() => String, { nullable: true })
+  body?: string;
+}
+
+@InputType()
 export class SandboxFileInput {
   @Field(() => String)
   path: string;
@@ -49,4 +73,10 @@ export class SubmitCodeInput {
 
   @Field(() => String, { nullable: true })
   previewHtml?: string;
+
+  @Field(() => String, { nullable: true })
+  flagSubmission?: string;
+
+  @Field(() => HttpProbeInput, { nullable: true })
+  httpProbe?: HttpProbeInput;
 }

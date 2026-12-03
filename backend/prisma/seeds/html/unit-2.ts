@@ -64,8 +64,8 @@ export const unit2 = {
                   "minCount": 1
                 },
                 {
-                  "selector": "li",
-                  "minCount": 1
+                  "selector": "ul > li",
+                  "minCount": 3
                 }
               ]
             }
@@ -91,8 +91,8 @@ export const unit2 = {
                   "minCount": 1
                 },
                 {
-                  "selector": "li",
-                  "minCount": 1
+                  "selector": "ol[start=\"4\"] > li",
+                  "minCount": 2
                 }
               ]
             }
@@ -105,7 +105,7 @@ export const unit2 = {
             "initialCode": "<ol>\n  <li>Preparar entorno</li>\n  <ul>\n    <li>Instalar dependencias</li>\n    <li>Crear archivo base</li>\n  </ul>\n  <li>Ejecutar pruebas</li>\n</ol>",
             "expectedOutput": "DOM verificado: ol > li=2 | ol > li[0] > ul > li=2 | 0 ul hijos directos de ol",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><ol><li>Preparar entorno<ul><li>Instalar dependencias</li><li>Crear archivo base</li></ul></li><li>Ejecutar pruebas</li></ol></body></html>",
+            "referenceSolution": "<ol>\n  <li>Preparar entorno\n    <ul>\n      <li>Instalar dependencias</li>\n      <li>Crear archivo base</li>\n    </ul>\n  </li>\n  <li>Ejecutar pruebas</li>\n</ol>",
             "mustContain": [
               "<ol>",
               "<li>Preparar entorno",
@@ -118,16 +118,17 @@ export const unit2 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "ol",
-                  "minCount": 1
+                  "selector": "ol > li",
+                  "minCount": 2,
+                  "maxCount": 2
                 },
                 {
-                  "selector": "li",
-                  "minCount": 1
+                  "selector": "ol > li > ul > li",
+                  "minCount": 2
                 },
                 {
-                  "selector": "ul",
-                  "minCount": 1
+                  "selector": "ol > ul",
+                  "maxCount": 0
                 }
               ]
             }
@@ -135,12 +136,12 @@ export const unit2 = {
           {
             "id": "html-u2-l1-ex4",
             "title": "Glosario con lista de descripción",
-            "prompt": "Crea un <h2>Glosario Web</h2> seguido de una lista de descripción <dl> con dos entradas: término DOM con definición Representación en árbol del documento HTML., y término URL con definición Dirección única de un recurso en la web..",
+            "prompt": "Crea un <h2>Glosario Web</h2> seguido de una lista de descripción <dl> con dos entradas: término DOM con definición Representación en árbol del documento HTML., y término URL con definición Dirección única de un recurso en la web.",
             "hint": "Dentro de <dl>, coloca cada <dt> seguido inmediatamente de su <dd>.",
             "initialCode": "<h2>Glosario Web</h2>\n<!-- Construye la lista de descripción dl aquí -->",
             "expectedOutput": "DOM verificado: h2=\"Glosario Web\" | dl=1 | dt=2 (\"DOM\", \"URL\") | dd=2",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><h2>Glosario Web</h2><dl><dt>DOM</dt><dd>Representación en árbol del documento HTML.</dd><dt>URL</dt><dd>Dirección única de un recurso en la web.</dd></dl></body></html>",
+            "referenceSolution": "<h2>Glosario Web</h2>\n<dl>\n  <dt>DOM</dt>\n  <dd>Representación en árbol del documento HTML.</dd>\n  <dt>URL</dt>\n  <dd>Dirección única de un recurso en la web.</dd>\n</dl>",
             "mustContain": [
               "<dl>",
               "<dt>DOM</dt>",
@@ -158,12 +159,12 @@ export const unit2 = {
                   "minCount": 1
                 },
                 {
-                  "selector": "dt",
-                  "minCount": 1
+                  "selector": "dl > dt",
+                  "minCount": 2
                 },
                 {
-                  "selector": "dd",
-                  "minCount": 1
+                  "selector": "dl > dd",
+                  "minCount": 2
                 }
               ]
             }
@@ -250,7 +251,7 @@ export const unit2 = {
             "initialCode": "<!-- Envuelve con main, article y aside -->\n<h1>Apertura del observatorio</h1>\n<p>El recinto abrirá sus puertas este viernes.</p>\n<h2>Horario de visitas</h2>\n<p>De 18:00 a 22:00 con entrada libre.</p>",
             "expectedOutput": "DOM verificado: main=1 | main > article > h1=\"Apertura del observatorio\" | main > aside > h2=\"Horario de visitas\"",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><main><article><h1>Apertura del observatorio</h1><p>El recinto abrir? sus puertas este viernes.</p></article><aside><h2>Horario de visitas</h2><p>De 18:00 a 22:00 con entrada libre.</p></aside></main></body></html>",
+            "referenceSolution": "<main><article><h1>Apertura del observatorio</h1><p>El recinto abrirá sus puertas este viernes.</p></article><aside><h2>Horario de visitas</h2><p>De 18:00 a 22:00 con entrada libre.</p></aside></main>",
             "mustContain": [
               "<main>",
               "<article>",
@@ -267,11 +268,11 @@ export const unit2 = {
                   "minCount": 1
                 },
                 {
-                  "selector": "article",
+                  "selector": "main > article",
                   "minCount": 1
                 },
                 {
-                  "selector": "aside",
+                  "selector": "main > aside",
                   "minCount": 1
                 }
               ]
@@ -285,7 +286,7 @@ export const unit2 = {
             "initialCode": "<header><p>Diario Local</p></header>\n<article>\n  <main>\n    <h1>Ruta ciclista ampliada</h1>\n    <p>Se suman doce kilómetros de carril protegido.</p>\n    <footer><p>Publicado hoy.</p></footer>\n  </main>\n</article>",
             "expectedOutput": "DOM verificado: header=1 | main=1 (hermano de header y footer) | main > article > h1=\"Ruta ciclista ampliada\" | footer=1 fuera de main",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><header><p>Diario Local</p></header><main><article><h1>Ruta ciclista ampliada</h1><p>Se suman doce kil?metros de carril protegido.</p></article></main><footer><p>Publicado hoy.</p></footer></body></html>",
+            "referenceSolution": "<header><p>Diario Local</p></header>\n<main>\n  <article>\n    <h1>Ruta ciclista ampliada</h1>\n    <p>Se suman doce kilómetros de carril protegido.</p>\n  </article>\n</main>\n<footer><p>Publicado hoy.</p></footer>",
             "mustContain": [
               "<header>",
               "<main>",
@@ -298,20 +299,28 @@ export const unit2 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "header",
+                  "selector": "body > header",
                   "minCount": 1
                 },
                 {
-                  "selector": "main",
+                  "selector": "body > main",
                   "minCount": 1
                 },
                 {
-                  "selector": "article",
+                  "selector": "main > article",
                   "minCount": 1
                 },
                 {
-                  "selector": "footer",
+                  "selector": "body > footer",
                   "minCount": 1
+                },
+                {
+                  "selector": "article main",
+                  "maxCount": 0
+                },
+                {
+                  "selector": "main footer",
+                  "maxCount": 0
                 }
               ]
             }
@@ -351,11 +360,15 @@ export const unit2 = {
                   "minCount": 1
                 },
                 {
-                  "selector": "section[id=\"temario\"]",
+                  "selector": "main > section",
+                  "minCount": 2
+                },
+                {
+                  "selector": "section#temario",
                   "minCount": 1
                 },
                 {
-                  "selector": "aside",
+                  "selector": "main > aside",
                   "minCount": 1
                 },
                 {
@@ -407,7 +420,7 @@ export const unit2 = {
             "initialCode": "<p>Fecha límite de entrega: 24 de noviembre de 2026.</p>",
             "expectedOutput": "DOM verificado: p > time[datetime=\"2026-11-24\"]=\"24 de noviembre de 2026\"",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!DOCTYPE html>\n<html><head><meta charset=\"UTF-8\"><title>Fecha legible para humanos y máquinas</title></head><body><time datetime=\"2026-11-24\">24 de noviembre de 2026</time></body></html>",
+            "referenceSolution": "<p>Fecha límite de entrega: <time datetime=\"2026-11-24\">24 de noviembre de 2026</time>.</p>",
             "mustContain": [
               "<time datetime=\"2026-11-24\">24 de noviembre de 2026</time>"
             ],
@@ -415,8 +428,9 @@ export const unit2 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "time[datetime=\"2026-11-24\"]",
-                  "minCount": 1
+                  "selector": "p > time[datetime=\"2026-11-24\"]",
+                  "minCount": 1,
+                  "textIncludes": "24 de noviembre de 2026"
                 }
               ]
             }
@@ -429,7 +443,7 @@ export const unit2 = {
             "initialCode": "<!-- Agrega el párrafo con abbr y el bloque pre > code -->",
             "expectedOutput": "DOM verificado: abbr[title=\"Document Object Model\"]=\"DOM\" | pre > code contiene \"npm run lint\\nnpm test\"",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><main><abbr title=\"Document Object Model\">DOM</abbr><pre><code>npm run lint\nnpm test</code></pre></main></body></html>",
+            "referenceSolution": "<p>El árbol <abbr title=\"Document Object Model\">DOM</abbr> representa el documento.</p>\n<pre><code>npm run lint\nnpm test</code></pre>",
             "mustContain": [
               "<abbr title=\"Document Object Model\">DOM</abbr>",
               "<pre><code>",
@@ -441,15 +455,14 @@ export const unit2 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "abbr",
+                  "selector": "p > abbr[title=\"Document Object Model\"]",
                   "minCount": 1,
-                  "attr": {
-                    "title": "Document Object Model"
-                  }
+                  "textIncludes": "DOM"
                 },
                 {
-                  "selector": "pre",
-                  "minCount": 1
+                  "selector": "pre > code",
+                  "minCount": 1,
+                  "textIncludes": "npm run lint"
                 }
               ]
             }
@@ -462,7 +475,7 @@ export const unit2 = {
             "initialCode": "<blockquote>\n  La <span class=\"amarillo\">semántica</span> mejora la comprensión del código. — Manual de Estilo\n</blockquote>",
             "expectedOutput": "DOM verificado: blockquote[cite=\"https://ejemplo.org/manual\"] > p > mark=\"semántica\" | p > cite=\"Manual de Estilo\"",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><article><blockquote cite=\"https://ejemplo.org/manual\"><p>La <mark>semántica</mark> mejora la comprensi?n del c?digo.</p></blockquote><p>Fuente: <cite>Manual de Estilo</cite>.</p></article></body></html>",
+            "referenceSolution": "<blockquote cite=\"https://ejemplo.org/manual\">\n  <p>La <mark>semántica</mark> mejora la comprensión del código.</p>\n</blockquote>\n<p>Fuente: <cite>Manual de Estilo</cite>.</p>",
             "mustContain": [
               "<blockquote cite=\"https://ejemplo.org/manual\">",
               "<mark>semántica</mark>",
@@ -474,16 +487,18 @@ export const unit2 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "blockquote[cite=\"https://ejemplo.org/manual\"]",
-                  "minCount": 1
+                  "selector": "blockquote[cite=\"https://ejemplo.org/manual\"] > p > mark",
+                  "minCount": 1,
+                  "textIncludes": "semántica"
                 },
                 {
-                  "selector": "mark",
-                  "minCount": 1
+                  "selector": "p > cite",
+                  "minCount": 1,
+                  "textIncludes": "Manual de Estilo"
                 },
                 {
-                  "selector": "cite",
-                  "minCount": 1
+                  "selector": "blockquote cite",
+                  "maxCount": 0
                 }
               ]
             }
@@ -496,7 +511,7 @@ export const unit2 = {
             "initialCode": "<article>\n  <h1>Nota técnica v2</h1>\n  <!-- Completa la nota técnica aquí -->\n</article>",
             "expectedOutput": "DOM verificado: article > (h1, time[datetime=\"2026-09-01\"], abbr[title=\"Application Programming Interface\"], blockquote[cite] > p > mark=\"timeout\", cite=\"Guía de Migración\", pre > code=\"timeout=3000\")",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><article><h1>Actualización de servicio</h1><time datetime=\"2026-09-01\">1 de septiembre</time><abbr title=\"Application Programming Interface\">API</abbr><blockquote cite=\"https://ejemplo.org/rfc\"><p>Configura el <mark>timeout</mark>.</p></blockquote><cite>Guía de Migración</cite><pre><code>timeout=3000</code></pre></article></body></html>",
+            "referenceSolution": "<article>\n  <h1>Nota técnica v2</h1>\n  <p>Publicado el <time datetime=\"2026-09-01\">1 de septiembre de 2026</time> para la <abbr title=\"Application Programming Interface\">API</abbr>.</p>\n  <blockquote cite=\"https://ejemplo.org/rfc\"><p>El parámetro <mark>timeout</mark> pasa a ser obligatorio.</p></blockquote>\n  <p>Documento: <cite>Guía de Migración</cite></p>\n  <pre><code>timeout=3000</code></pre>\n</article>",
             "mustContain": [
               "datetime=\"2026-09-01\"",
               "<abbr title=\"Application Programming Interface\">API</abbr>",
@@ -509,37 +524,32 @@ export const unit2 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "time",
+                  "selector": "article > h1",
                   "minCount": 1,
-                  "attr": {
-                    "datetime": "2026-09-01"
-                  }
+                  "textIncludes": "Nota técnica v2"
                 },
                 {
-                  "selector": "abbr",
-                  "minCount": 1,
-                  "attr": {
-                    "title": "Application Programming Interface"
-                  }
-                },
-                {
-                  "selector": "blockquote",
-                  "minCount": 1,
-                  "attr": {
-                    "cite": "https://ejemplo.org/rfc"
-                  }
-                },
-                {
-                  "selector": "mark",
+                  "selector": "article time[datetime=\"2026-09-01\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "cite",
+                  "selector": "article abbr[title=\"Application Programming Interface\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "pre",
-                  "minCount": 1
+                  "selector": "article blockquote[cite=\"https://ejemplo.org/rfc\"] mark",
+                  "minCount": 1,
+                  "textIncludes": "timeout"
+                },
+                {
+                  "selector": "article cite",
+                  "minCount": 1,
+                  "textIncludes": "Guía de Migración"
+                },
+                {
+                  "selector": "article pre > code",
+                  "minCount": 1,
+                  "textIncludes": "timeout=3000"
                 }
               ]
             }
@@ -563,7 +573,7 @@ export const unit2 = {
           "C: Dentro del <li> al que pertenece la sublista.",
           "D: Dentro de una etiqueta <dt> adicional."
         ],
-        "correctIndex": 0,
+        "correctIndex": 2,
         "explanation": "Los únicos hijos permitidos dentro de <ul> y <ol> son elementos <li>; cualquier sublista debe anidarse dentro de uno de esos <li>."
       },
       {
@@ -587,7 +597,7 @@ export const unit2 = {
           "C: Reemplaza por completo a la etiqueta <body>.",
           "D: Solo sirve para envolver menús de navegación secundarios."
         ],
-        "correctIndex": 0,
+        "correctIndex": 1,
         "explanation": "<main> identifica el contenido dominante y único del documento y nunca debe anidarse dentro de <header>, <footer>, <nav>, <article> o <aside>."
       },
       {
@@ -599,7 +609,7 @@ export const unit2 = {
           "C: <header> para el reportaje y <div> para las noticias relacionadas.",
           "D: <article> para el reportaje y <aside> para las noticias relacionadas."
         ],
-        "correctIndex": 0,
+        "correctIndex": 3,
         "explanation": "<article> envuelve una pieza autocontenida y distribuible, mientras que <aside> marca contenido tangencial o complementario."
       },
       {
@@ -623,7 +633,7 @@ export const unit2 = {
           "C: <code>",
           "D: <abbr>"
         ],
-        "correctIndex": 0,
+        "correctIndex": 2,
         "explanation": "Combinar <pre><code>...</code></pre> conserva los saltos de línea e indentación mediante <pre> e indica semánticamente que se trata de código mediante <code>."
       }
     ],
@@ -640,12 +650,8 @@ export const unit2 = {
         "hiddenValidation": {
           "domChecks": [
             {
-              "selector": "nav",
-              "minCount": 1
-            },
-            {
-              "selector": "ul",
-              "minCount": 1
+              "selector": "nav > ul > li",
+              "minCount": 2
             },
             {
               "selector": "a[href=\"inicio.html\"]",
@@ -656,16 +662,23 @@ export const unit2 = {
               "minCount": 1
             },
             {
-              "selector": "main",
-              "minCount": 1
+              "selector": "main > h1",
+              "minCount": 1,
+              "textIncludes": "Instalación"
             },
             {
-              "selector": "ol",
-              "minCount": 1
+              "selector": "main > ol > li",
+              "minCount": 2,
+              "maxCount": 2
             },
             {
-              "selector": "li",
-              "minCount": 1
+              "selector": "ol > li:first-child > ul > li",
+              "minCount": 1,
+              "textIncludes": "Elegir versión estable"
+            },
+            {
+              "selector": "ol > ul",
+              "maxCount": 0
             }
           ]
         },
@@ -688,28 +701,32 @@ export const unit2 = {
         "initialCode": "<!-- Completa las regiones semánticas aquí -->",
         "expectedOutput": "La práctica cumple las comprobaciones de la unidad.",
         "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-        "referenceSolution": "<!doctype html><html lang=\"es\"><body><header><p>Portal de Ciencia</p></header><main><article><h1>Energ?a solar t?rmica</h1><p>Aprovecha la radiaci?n para calentar agua.</p></article><aside><h2>Dato breve</h2><p>Ideal para viviendas soleadas.</p></aside></main><footer><p>Archivo p?blico.</p></footer></body></html>",
+        "referenceSolution": "<header><p>Portal de Ciencia</p></header>\n<main>\n  <article><h1>Energía solar térmica</h1><p>Aprovecha la radiación para calentar agua.</p></article>\n  <aside><h2>Dato breve</h2><p>Ideal para viviendas soleadas.</p></aside>\n</main>\n<footer><p>Archivo público.</p></footer>",
         "hiddenValidation": {
           "domChecks": [
             {
-              "selector": "header",
+              "selector": "body > header",
               "minCount": 1
             },
             {
-              "selector": "main",
+              "selector": "body > main",
               "minCount": 1
             },
             {
-              "selector": "article",
+              "selector": "main > article",
               "minCount": 1
             },
             {
-              "selector": "aside",
+              "selector": "main > aside",
               "minCount": 1
             },
             {
-              "selector": "footer",
+              "selector": "body > footer",
               "minCount": 1
+            },
+            {
+              "selector": "div",
+              "maxCount": 0
             }
           ]
         },
@@ -735,37 +752,31 @@ export const unit2 = {
         "initialCode": "<section>\n  <h2>Bitácora de Estándares</h2>\n  <!-- Completa el contenido especializado -->\n</section>",
         "expectedOutput": "La práctica cumple las comprobaciones de la unidad.",
         "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-        "referenceSolution": "<!doctype html><html lang=\"es\"><body><main><time datetime=\"2026-06-15\">15 de junio de 2026</time><abbr title=\"World Wide Web Consortium\">W3C</abbr><blockquote cite=\"https://www.w3.org/\"><p>La <mark>accesibilidad</mark> forma parte de la web.</p></blockquote><pre><code>status: 200</code></pre></main></body></html>",
+        "referenceSolution": "<section>\n  <h2>Bitácora de Estándares</h2>\n  <p>Publicado el <time datetime=\"2026-06-15\">15 de junio de 2026</time> por <abbr title=\"World Wide Web Consortium\">W3C</abbr>.</p>\n  <blockquote cite=\"https://www.w3.org/\"><p>Diseñar con <mark>accesibilidad</mark> beneficia a todos.</p></blockquote>\n  <pre><code>status: 200</code></pre>\n</section>",
         "hiddenValidation": {
           "domChecks": [
             {
-              "selector": "time",
+              "selector": "section > h2",
               "minCount": 1,
-              "attr": {
-                "datetime": "2026-06-15"
-              }
+              "textIncludes": "Bitácora de Estándares"
             },
             {
-              "selector": "abbr",
-              "minCount": 1,
-              "attr": {
-                "title": "World Wide Web Consortium"
-              }
-            },
-            {
-              "selector": "blockquote",
-              "minCount": 1,
-              "attr": {
-                "cite": "https://www.w3.org/"
-              }
-            },
-            {
-              "selector": "mark",
+              "selector": "section time[datetime=\"2026-06-15\"]",
               "minCount": 1
             },
             {
-              "selector": "pre",
+              "selector": "section abbr[title=\"World Wide Web Consortium\"]",
               "minCount": 1
+            },
+            {
+              "selector": "section blockquote[cite=\"https://www.w3.org/\"] mark",
+              "minCount": 1,
+              "textIncludes": "accesibilidad"
+            },
+            {
+              "selector": "section pre > code",
+              "minCount": 1,
+              "textIncludes": "status: 200"
             }
           ]
         },

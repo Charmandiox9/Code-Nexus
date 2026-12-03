@@ -9,11 +9,66 @@ import {
   SANDBOX_MAX_FILES,
   SANDBOX_MAX_TOTAL_BYTES,
   deriveSandboxSchema,
+  sanitizeHttpProbe,
+  getExecutionTimeoutMs,
   sanitizeSandboxFiles,
 } from './execution.service';
 import { evaluateBrowserCode } from './browser-evaluator';
 
 describe('ExecutionService', () => {
+  describe('CTF submission guards', () => {
+    it('gives Express and CTF probes bounded execution time without changing other runtimes', () => {
+      expect(getExecutionTimeoutMs('express-node')).toBe(25000);
+      expect(getExecutionTimeoutMs('ciberseguridad-ctf')).toBe(25000);
+      expect(getExecutionTimeoutMs('javascript')).toBe(15000);
+    });
+    it('accepts only bounded relative HTTP probes without host or URL fields', () => {
+      expect(sanitizeHttpProbe({ method: 'get', path: '/api/items', headers: [{ name: 'Accept', value: 'application/json' }] }).ok).toBe(true);
+      for (const input of [
+        { method: 'GET', path: 'http://example.com/' },
+        { method: 'GET', path: '//backend:3000/' },
+        { method: 'GET', path: '/%2e%2e/admin' },
+        { method: 'GET', path: '/', host: 'backend' },
+        { method: 'TRACE', path: '/' },
+        { method: 'POST', path: '/', body: 'x'.repeat(4097) },
+        { method: 'GET', path: '/', headers: [{ name: 'Host', value: 'localhost' }] },
+      ]) expect(sanitizeHttpProbe(input).ok).toBe(false);
+    });
+
+    it('validates a flag using the hidden rubric without exposing it or running worker code', async () => {
+      prisma.lesson.findUnique.mockResolvedValue({
+        id: 'ctf-lesson', isArchived: false, language: { slug: 'ciberseguridad-ctf' },
+        content: { exercises: [{ id: 'flag-1', expectedOutput: '', hiddenValidation: { ctfMode: 'flag', expectedFlag: 'FLAG{blue-team_42}', labFiles: { 'logs/auth.log': 'synthetic fixture' } } }] },
+      });
+      const incorrect = await service.executeCode({ code: '', language: 'ciberseguridad-ctf', lessonId: 'ctf-lesson', exerciseId: 'flag-1', flagSubmission: 'FLAG{wrong}', userId: 'user-1' });
+      expect(incorrect.correct).toBe(false);
+      expect(incorrect.flagValidated).toBe(false);
+      expect(incorrect.feedback).not.toContain('blue-team');
+      expect(client.send).not.toHaveBeenCalled();
+      const correct = await service.executeCode({ code: '', language: 'ciberseguridad-ctf', lessonId: 'ctf-lesson', exerciseId: 'flag-1', flagSubmission: 'FLAG{blue-team_42}', userId: 'user-1' });
+      expect(correct.correct).toBe(true);
+      expect(correct.flagValidated).toBe(true);
+      expect(client.send).not.toHaveBeenCalled();
+      expect(learningService.recordExercisePass).toHaveBeenCalled();
+    });
+
+    it('requires both the correct flag and sample plus hidden patch runs in dual mode', async () => {
+      prisma.lesson.findUnique.mockResolvedValue({
+        id: 'ctf-lesson', isArchived: false, language: { slug: 'ciberseguridad-ctf' },
+        content: { exercises: [{ id: 'dual-1', expectedOutput: 'ok', hiddenValidation: { ctfMode: 'dual', expectedFlag: 'FLAG{patch_me}', sampleHarness: 'print(\'ok\')', hiddenHarness: 'print(\'ok\')', hiddenExpectedOutput: 'ok' } }] },
+      });
+      const wrongFlag = await service.executeCode({ code: 'print(\'ok\')', language: 'ciberseguridad-ctf', lessonId: 'ctf-lesson', exerciseId: 'dual-1', flagSubmission: 'FLAG{no}', userId: 'user-1' });
+      expect(wrongFlag.correct).toBe(false);
+      expect(wrongFlag.flagValidated).toBe(false);
+      expect(client.send).not.toHaveBeenCalled();
+      client.send.mockReturnValue(of({ stdout: 'ok', stderr: '', status: 'SUCCESS' }));
+      const pass = await service.executeCode({ code: 'print(\'ok\')', language: 'ciberseguridad-ctf', lessonId: 'ctf-lesson', exerciseId: 'dual-1', flagSubmission: 'FLAG{patch_me}', userId: 'user-1' });
+      expect(pass.correct).toBe(true);
+      expect(pass.flagValidated).toBe(true);
+      expect(client.send).toHaveBeenCalledTimes(2);
+    });
+  });
+
   describe('browser evaluator', () => {
     it('validates HTML structure and blocks executable markup', async () => {
       const valid = await evaluateBrowserCode({
@@ -34,6 +89,7 @@ describe('ExecutionService', () => {
       expect(incomplete.correct).toBe(false);
       expect((await evaluateBrowserCode({ language: 'html', code: '<script>alert(1)</script>' })).status).toBe('ERROR');
       expect((await evaluateBrowserCode({ language: 'html', code: '<img onclick="x()">' })).status).toBe('ERROR');
+      expect((await evaluateBrowserCode({ language: 'html', code: '<a href="javascript:alert(1)">x</a>' })).status).toBe('ERROR');
       expect((await evaluateBrowserCode({ language: 'html', code: '<script type="application/ld+json">{"@type":"Thing"}</script>' })).status).toBe('SUCCESS');
       const commentCannotSatisfyRubric = await evaluateBrowserCode({
         language: 'html',
@@ -68,6 +124,8 @@ describe('ExecutionService', () => {
       });
       expect(normalizedColor.correct).toBe(true);
       expect((await evaluateBrowserCode({ language: 'css', code: '.card { color: red' })).status).toBe('ERROR');
+      expect((await evaluateBrowserCode({ language: 'css', code: '.card { width: expression(1+1); }' })).status).toBe('ERROR');
+      expect((await evaluateBrowserCode({ language: 'css', code: '.card { background: url(javascript:alert(1)); }' })).status).toBe('ERROR');
     });
   });
 
@@ -363,6 +421,84 @@ describe('ExecutionService', () => {
     expect(result.correct).toBe(true);
     expect(client.send).not.toHaveBeenCalled();
     expect(learningService.recordExercisePass).toHaveBeenCalled();
+  });
+
+  it('grades CSS lessons and HTML/CSS exam practical tasks synchronously without queuing to RabbitMQ', async () => {
+    prisma.lesson.findUnique.mockResolvedValue({
+      id: 'css-lesson',
+      isArchived: false,
+      language: { slug: 'css' },
+      content: {
+        exercises: [
+          {
+            id: 'css-1',
+            previewHtml: '<div class="card">Hi</div>',
+            hiddenValidation: {
+              cssChecks: [{ selector: '.card', property: 'display', valueIncludes: 'grid' }],
+            },
+          },
+        ],
+      },
+    });
+
+    const cssFail = await service.executeCode({
+      code: '.card { display: block; }',
+      language: 'css',
+      lessonId: 'css-lesson',
+      exerciseId: 'css-1',
+      userId: 'user-1',
+    });
+    expect(cssFail.status).toBe('SUCCESS');
+    expect(cssFail.correct).toBe(false);
+    expect(learningService.recordExercisePass).not.toHaveBeenCalled();
+
+    const cssPass = await service.executeCode({
+      code: '.card { display: grid; }',
+      language: 'css',
+      lessonId: 'css-lesson',
+      exerciseId: 'css-1',
+      userId: 'user-1',
+    });
+    expect(cssPass.status).toBe('SUCCESS');
+    expect(cssPass.correct).toBe(true);
+    expect(learningService.recordExercisePass).toHaveBeenCalledWith(
+      'user-1',
+      'css-lesson',
+      'css-1',
+      '.card { display: grid; }',
+      undefined,
+    );
+
+    prisma.unitExam.findUnique.mockResolvedValue({
+      id: 'exam-css-1',
+      language: { slug: 'css' },
+      practicalTasks: [
+        {
+          id: 'task-css-1',
+          previewHtml: '<button class="btn">Enviar</button>',
+          hiddenValidation: {
+            cssChecks: [{ selector: '.btn', property: 'padding', valueIncludes: '12px' }],
+          },
+        },
+      ],
+    });
+
+    const examResult = await service.executeCode({
+      code: '.btn { padding: 12px 20px; }',
+      language: 'css',
+      examId: 'exam-css-1',
+      taskId: 'task-css-1',
+      userId: 'user-1',
+    });
+    expect(examResult.status).toBe('SUCCESS');
+    expect(examResult.correct).toBe(true);
+    expect(examResult.examPassed).toBe(true);
+    expect(learningService.recordExamPracticalPass).toHaveBeenCalledWith(
+      'user-1',
+      'exam-css-1',
+      'task-css-1',
+    );
+    expect(client.send).not.toHaveBeenCalled();
   });
 
   describe('sanitizeSandboxFiles', () => {

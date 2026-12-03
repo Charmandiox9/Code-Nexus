@@ -47,7 +47,7 @@ export const unit5 = {
             "initialCode": "<!-- Agrega el reproductor de audio aquí -->",
             "expectedOutput": "DOM verificado: audio[controls] > source[type=\"audio/ogg\"] + source[type=\"audio/mpeg\"] + p",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head></head><body><audio></audio><img class=\"ogg\" src=\"media/guia.ogg\"><input type=\"audio/ogg\"><img class=\"mp3\" src=\"media/guia.mp3\"><input type=\"audio/mpeg\"><p>controls</p></body></html>",
+            "referenceSolution": "<audio controls>\n  <source src=\"media/guia.ogg\" type=\"audio/ogg\">\n  <source src=\"media/guia.mp3\" type=\"audio/mpeg\">\n  <p>Audio no disponible en este navegador.</p>\n</audio>",
             "mustContain": [
               "<audio",
               "controls",
@@ -63,24 +63,21 @@ export const unit5 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "audio",
+                  "selector": "audio[controls]",
                   "minCount": 1
                 },
                 {
-                  "selector": "img[src=\"media/guia.ogg\"]",
+                  "selector": "audio > source[src=\"media/guia.ogg\"][type=\"audio/ogg\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "input[type=\"audio/ogg\"]",
+                  "selector": "audio > source[src=\"media/guia.mp3\"][type=\"audio/mpeg\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "img[src=\"media/guia.mp3\"]",
-                  "minCount": 1
-                },
-                {
-                  "selector": "input[type=\"audio/mpeg\"]",
-                  "minCount": 1
+                  "selector": "audio > p",
+                  "minCount": 1,
+                  "textIncludes": "Audio no disponible en este navegador."
                 }
               ]
             }
@@ -93,7 +90,7 @@ export const unit5 = {
             "initialCode": "<!-- Construye el elemento video accesible -->",
             "expectedOutput": "DOM verificado: video[controls][width=\"720\"][height=\"405\"][poster=\"img/taller-poster.jpg\"] > source[type=\"video/mp4\"] + track[kind=\"captions\"][srclang=\"es\"][label=\"Español\"][default]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><video controls width=\"720\" height=\"405\" poster=\"img/taller-poster.jpg\"><source src=\"video/taller.mp4\" type=\"video/mp4\"><track kind=\"captions\" src=\"video/taller-es.vtt\" srclang=\"es\" label=\"Español\" default></video></body></html>",
+            "referenceSolution": "<video controls width=\"720\" height=\"405\" poster=\"img/taller-poster.jpg\">\n  <source src=\"video/taller.mp4\" type=\"video/mp4\">\n  <track kind=\"captions\" src=\"video/taller-es.vtt\" srclang=\"es\" label=\"Español\" default>\n</video>",
             "mustContain": [
               "<video",
               "controls",
@@ -110,40 +107,16 @@ export const unit5 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
+                  "selector": "body > video[controls][width=\"720\"][height=\"405\"][poster=\"img/taller-poster.jpg\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "body > video",
-                  "minCount": 1,
-                  "attr": {
-                    "controls": "",
-                    "width": "720",
-                    "height": "405",
-                    "poster": "img/taller-poster.jpg"
-                  }
+                  "selector": "video > source[src=\"video/taller.mp4\"][type=\"video/mp4\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "video > source",
-                  "minCount": 1,
-                  "attr": {
-                    "src": "video/taller.mp4",
-                    "type": "video/mp4"
-                  }
-                },
-                {
-                  "selector": "video > track",
-                  "minCount": 1,
-                  "attr": {
-                    "kind": "captions",
-                    "src": "video/taller-es.vtt",
-                    "srclang": "es",
-                    "label": "Español",
-                    "default": ""
-                  }
+                  "selector": "video > track[kind=\"captions\"][src=\"video/taller-es.vtt\"][srclang=\"es\"][label=\"Español\"][default]",
+                  "minCount": 1
                 }
               ]
             }
@@ -156,7 +129,7 @@ export const unit5 = {
             "initialCode": "<video autoplay width=\"480\" height=\"270\">\n  <source src=\"clips/demo.mp4\" type=\"video/mp4\">\n</video>",
             "expectedOutput": "DOM verificado: video[controls][preload=\"metadata\"][width=\"480\"][height=\"270\"] (sin autoplay) > source + track[kind=\"captions\"][srclang=\"es\"][default]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><video controls preload=\"metadata\"><source src=\"clips/demo.mp4\" type=\"video/mp4\"><track kind=\"captions\" src=\"clips/demo-es.vtt\" srclang=\"es\" label=\"Español\" default></video></body></html>",
+            "referenceSolution": "<video controls preload=\"metadata\" width=\"480\" height=\"270\">\n  <source src=\"clips/demo.mp4\" type=\"video/mp4\">\n  <track kind=\"captions\" src=\"clips/demo-es.vtt\" srclang=\"es\" label=\"Español\" default>\n</video>",
             "mustContain": [
               "controls",
               "preload=\"metadata\"",
@@ -170,38 +143,20 @@ export const unit5 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
+                  "selector": "body > video[controls][preload=\"metadata\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "body > video",
-                  "minCount": 1,
-                  "attr": {
-                    "controls": "",
-                    "preload": "metadata"
-                  }
+                  "selector": "video[autoplay]",
+                  "maxCount": 0
                 },
                 {
-                  "selector": "video > source",
-                  "minCount": 1,
-                  "attr": {
-                    "src": "clips/demo.mp4",
-                    "type": "video/mp4"
-                  }
+                  "selector": "video > source[src=\"clips/demo.mp4\"][type=\"video/mp4\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "video > track",
-                  "minCount": 1,
-                  "attr": {
-                    "kind": "captions",
-                    "src": "clips/demo-es.vtt",
-                    "srclang": "es",
-                    "label": "Español",
-                    "default": ""
-                  }
+                  "selector": "video > track[kind=\"captions\"][src=\"clips/demo-es.vtt\"][srclang=\"es\"][label=\"Español\"][default]",
+                  "minCount": 1
                 }
               ]
             }
@@ -214,7 +169,7 @@ export const unit5 = {
             "initialCode": "<!-- Construye la figura multimedia y el enlace de transcripción -->",
             "expectedOutput": "DOM verificado: figure > (figcaption + video[controls][preload=\"metadata\"] > 2 source + 2 track(captions es default, subtitles en)) | p > a[href=\"transcripcion.html\"]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><figure><video controls width=\"640\" height=\"360\" preload=\"metadata\"><source src=\"media/lector.webm\" type=\"video/webm\"><source src=\"media/lector.mp4\" type=\"video/mp4\"><track kind=\"captions\" src=\"media/lector-es.vtt\" srclang=\"es\" label=\"Español\" default><track kind=\"subtitles\" src=\"media/lector-en.vtt\" srclang=\"en\" label=\"English\"></video><figcaption>Demostración de lector de pantalla</figcaption></figure><p><a href=\"transcripcion.html\">Leer transcripcion completa</a></p></body></html>",
+            "referenceSolution": "<figure>\n  <video controls width=\"640\" height=\"360\" preload=\"metadata\">\n    <source src=\"media/lector.webm\" type=\"video/webm\">\n    <source src=\"media/lector.mp4\" type=\"video/mp4\">\n    <track kind=\"captions\" src=\"media/lector-es.vtt\" srclang=\"es\" label=\"Español\" default>\n    <track kind=\"subtitles\" src=\"media/lector-en.vtt\" srclang=\"en\" label=\"English\">\n  </video>\n  <figcaption>Demostración de lector de pantalla</figcaption>\n</figure>\n<p><a href=\"transcripcion.html\">Leer transcripción completa</a></p>",
             "mustContain": [
               "<figure>",
               "<figcaption>",
@@ -229,58 +184,24 @@ export const unit5 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
+                  "selector": "figure > video[controls][width=\"640\"][height=\"360\"][preload=\"metadata\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "figure > video",
-                  "minCount": 1,
-                  "attr": {
-                    "controls": "",
-                    "width": "640",
-                    "height": "360",
-                    "preload": "metadata"
-                  }
+                  "selector": "video > source[src=\"media/lector.webm\"][type=\"video/webm\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "video > source",
-                  "minCount": 1,
-                  "attr": {
-                    "src": "media/lector.webm",
-                    "type": "video/webm"
-                  }
+                  "selector": "video > source[src=\"media/lector.mp4\"][type=\"video/mp4\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "video > source",
-                  "minCount": 1,
-                  "attr": {
-                    "src": "media/lector.mp4",
-                    "type": "video/mp4"
-                  }
+                  "selector": "video > track[kind=\"captions\"][src=\"media/lector-es.vtt\"][srclang=\"es\"][label=\"Español\"][default]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "video > track",
-                  "minCount": 1,
-                  "attr": {
-                    "kind": "captions",
-                    "src": "media/lector-es.vtt",
-                    "srclang": "es",
-                    "label": "Español",
-                    "default": ""
-                  }
-                },
-                {
-                  "selector": "video > track",
-                  "minCount": 1,
-                  "attr": {
-                    "kind": "subtitles",
-                    "src": "media/lector-en.vtt",
-                    "srclang": "en",
-                    "label": "English"
-                  }
+                  "selector": "video > track[kind=\"subtitles\"][src=\"media/lector-en.vtt\"][srclang=\"en\"][label=\"English\"]",
+                  "minCount": 1
                 },
                 {
                   "selector": "figure > figcaption",
@@ -288,16 +209,9 @@ export const unit5 = {
                   "textIncludes": "Demostración de lector de pantalla"
                 },
                 {
-                  "selector": "body > p",
+                  "selector": "body > p > a[href=\"transcripcion.html\"]",
                   "minCount": 1,
-                  "textIncludes": "Leer transcripcion completa"
-                },
-                {
-                  "selector": "p > a",
-                  "minCount": 1,
-                  "attr": {
-                    "href": "transcripcion.html"
-                  }
+                  "textIncludes": "Leer transcripción completa"
                 }
               ]
             }
@@ -344,7 +258,7 @@ export const unit5 = {
             "initialCode": "<img src=\"img/aula-800.jpg\" alt=\"Aula de informática equipada\" width=\"800\" height=\"500\">",
             "expectedOutput": "DOM verificado: img[src=\"img/aula-800.jpg\"][srcset*=\"400w\"][srcset*=\"800w\"][sizes=\"(max-width: 600px) 100vw, 800px\"]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><img src=\"img/aula.jpg\" alt=\"Aula de aprendizaje\" width=\"800\" height=\"500\" srcset=\"img/aula-400.jpg 400w, img/aula-800.jpg 800w\" sizes=\"(max-width: 600px) 100vw, 800px\"></body></html>",
+            "referenceSolution": "<img src=\"img/aula-800.jpg\" alt=\"Aula de informática equipada\" width=\"800\" height=\"500\" srcset=\"img/aula-400.jpg 400w, img/aula-800.jpg 800w\" sizes=\"(max-width: 600px) 100vw, 800px\">",
             "mustContain": [
               "srcset=\"img/aula-400.jpg 400w, img/aula-800.jpg 800w\"",
               "sizes=\"(max-width: 600px) 100vw, 800px\""
@@ -353,20 +267,9 @@ export const unit5 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
+                  "selector": "body > img[src=\"img/aula-800.jpg\"][alt=\"Aula de informática equipada\"][width=\"800\"][height=\"500\"]",
                   "minCount": 1,
                   "attr": {
-                    "lang": "es"
-                  }
-                },
-                {
-                  "selector": "body > img",
-                  "minCount": 1,
-                  "attr": {
-                    "src": "img/aula.jpg",
-                    "alt": "Aula de aprendizaje",
-                    "width": "800",
-                    "height": "500",
                     "srcset": "img/aula-400.jpg 400w, img/aula-800.jpg 800w",
                     "sizes": "(max-width: 600px) 100vw, 800px"
                   }
@@ -382,7 +285,7 @@ export const unit5 = {
             "initialCode": "<!-- Construye el elemento picture con WebP y respaldo JPG -->",
             "expectedOutput": "DOM verificado: picture > source[type=\"image/webp\"][srcset=\"img/mapa.webp\"] + img[src=\"img/mapa.jpg\"][loading=\"lazy\"]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><picture><source srcset=\"img/mapa.webp\" type=\"image/webp\"><img src=\"img/mapa.jpg\" alt=\"Mapa de rutas ciclistas\" width=\"600\" height=\"400\" loading=\"lazy\"></picture></body></html>",
+            "referenceSolution": "<picture>\n  <source srcset=\"img/mapa.webp\" type=\"image/webp\">\n  <img src=\"img/mapa.jpg\" alt=\"Mapa de rutas ciclistas\" width=\"600\" height=\"400\" loading=\"lazy\">\n</picture>",
             "mustContain": [
               "<picture>",
               "<source",
@@ -396,30 +299,12 @@ export const unit5 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
+                  "selector": "picture > source[srcset=\"img/mapa.webp\"][type=\"image/webp\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "picture > source",
-                  "minCount": 1,
-                  "attr": {
-                    "srcset": "img/mapa.webp",
-                    "type": "image/webp"
-                  }
-                },
-                {
-                  "selector": "picture > img",
-                  "minCount": 1,
-                  "attr": {
-                    "src": "img/mapa.jpg",
-                    "alt": "Mapa de rutas ciclistas",
-                    "width": "600",
-                    "height": "400",
-                    "loading": "lazy"
-                  }
+                  "selector": "picture > img[src=\"img/mapa.jpg\"][alt=\"Mapa de rutas ciclistas\"][width=\"600\"][height=\"400\"][loading=\"lazy\"]",
+                  "minCount": 1
                 }
               ]
             }
@@ -432,7 +317,7 @@ export const unit5 = {
             "initialCode": "<picture>\n  <source srcset=\"img/hero.avif\" type=\"image/avif\" alt=\"Vista panorámica del laboratorio\">\n  <img src=\"img/hero.jpg\" width=\"1200\" height=\"600\" loading=\"lazy\">\n</picture>",
             "expectedOutput": "DOM verificado: picture > source[type=\"image/avif\"] (sin alt) + img[alt=\"Vista panorámica del laboratorio\"][decoding=\"async\"] (sin loading=\"lazy\")",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head></head><body><picture><source type=\"image/avif\"><img alt=\"Vista panorámica del laboratorio\"></picture><img decoding=\"async\"></body></html>",
+            "referenceSolution": "<picture>\n  <source srcset=\"img/hero.avif\" type=\"image/avif\">\n  <img src=\"img/hero.jpg\" alt=\"Vista panorámica del laboratorio\" width=\"1200\" height=\"600\" decoding=\"async\">\n</picture>",
             "mustContain": [
               "type=\"image/avif\"",
               "alt=\"Vista panorámica del laboratorio\"",
@@ -448,11 +333,7 @@ export const unit5 = {
                   "minCount": 1
                 },
                 {
-                  "selector": "picture > img[alt=\"Vista panorámica del laboratorio\"]",
-                  "minCount": 1
-                },
-                {
-                  "selector": "img[decoding=\"async\"]",
+                  "selector": "picture > img[alt=\"Vista panorámica del laboratorio\"][decoding=\"async\"]",
                   "minCount": 1
                 },
                 {
@@ -474,7 +355,7 @@ export const unit5 = {
             "initialCode": "<figure>\n  <!-- Construye picture con 2 source + img y figcaption -->\n</figure>",
             "expectedOutput": "DOM verificado: figure > picture(source[media], source[webp], img[loading=\"lazy\"][decoding=\"async\"]) + figcaption",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><figure><picture><source media=\"(min-width: 800px)\" srcset=\"img/diagrama-grande.webp 1x, img/diagrama-grande-2x.webp 2x\" type=\"image/webp\"><source srcset=\"img/diagrama-movil.webp\" type=\"image/webp\"><img src=\"img/diagrama-respaldo.png\" alt=\"Flujo de autenticación en cuatro etapas\" width=\"700\" height=\"420\" loading=\"lazy\" decoding=\"async\"></picture><figcaption>Diagrama adaptable según el ancho de pantalla.</figcaption></figure></body></html>",
+            "referenceSolution": "<figure>\n  <picture>\n    <source media=\"(min-width: 800px)\" srcset=\"img/diagrama-grande.webp 1x, img/diagrama-grande-2x.webp 2x\" type=\"image/webp\">\n    <source srcset=\"img/diagrama-movil.webp\" type=\"image/webp\">\n    <img src=\"img/diagrama-respaldo.png\" alt=\"Flujo de autenticación en cuatro etapas\" width=\"700\" height=\"420\" loading=\"lazy\" decoding=\"async\">\n  </picture>\n  <figcaption>Diagrama adaptable según el ancho de pantalla.</figcaption>\n</figure>",
             "mustContain": [
               "<picture>",
               "media=\"(min-width: 800px)\"",
@@ -488,14 +369,7 @@ export const unit5 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
-                },
-                {
-                  "selector": "picture > source",
+                  "selector": "figure > picture > source",
                   "minCount": 1,
                   "attr": {
                     "media": "(min-width: 800px)",
@@ -504,7 +378,7 @@ export const unit5 = {
                   }
                 },
                 {
-                  "selector": "picture > source",
+                  "selector": "figure > picture > source",
                   "minCount": 1,
                   "attr": {
                     "srcset": "img/diagrama-movil.webp",
@@ -512,16 +386,8 @@ export const unit5 = {
                   }
                 },
                 {
-                  "selector": "picture > img",
-                  "minCount": 1,
-                  "attr": {
-                    "src": "img/diagrama-respaldo.png",
-                    "alt": "Flujo de autenticación en cuatro etapas",
-                    "width": "700",
-                    "height": "420",
-                    "loading": "lazy",
-                    "decoding": "async"
-                  }
+                  "selector": "figure > picture > img[src=\"img/diagrama-respaldo.png\"][alt=\"Flujo de autenticación en cuatro etapas\"][width=\"700\"][height=\"420\"][loading=\"lazy\"][decoding=\"async\"]",
+                  "minCount": 1
                 },
                 {
                   "selector": "figure > figcaption",
@@ -673,7 +539,7 @@ export const unit5 = {
             "initialCode": "<iframe sandbox=\"allow-scripts allow-same-origin\" width=\"320\" height=\"100\" srcdoc=\"<p>Resumen listo.</p>\"></iframe>\n<button type=\"button\">\n  <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\">\n    <rect x=\"3\" y=\"3\" width=\"10\" height=\"10\" fill=\"currentColor\"></rect>\n  </svg>\n  Descargar\n</button>",
             "expectedOutput": "DOM verificado: iframe[title=\"Resumen de documento\"][sandbox=\"\"] | button > svg[aria-hidden=\"true\"][focusable=\"false\"]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><iframe title=\"Resumen de documento\" sandbox=\"\" aria-hidden=\"true\" focusable=\"false\" src=\"about:blank\"></iframe></body></html>",
+            "referenceSolution": "<iframe title=\"Resumen de documento\" sandbox=\"\" width=\"320\" height=\"100\" srcdoc=\"<p>Resumen listo.</p>\"></iframe>\n<button type=\"button\">\n  <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\" focusable=\"false\">\n    <rect x=\"3\" y=\"3\" width=\"10\" height=\"10\" fill=\"currentColor\"></rect>\n  </svg>\n  Descargar\n</button>",
             "mustContain": [
               "title=\"Resumen de documento\"",
               "sandbox=\"\"",
@@ -687,32 +553,15 @@ export const unit5 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "iframe",
-                  "minCount": 1,
-                  "attr": {
-                    "title": "Resumen de documento"
-                  }
-                },
-                {
-                  "selector": "iframe",
+                  "selector": "iframe[title=\"Resumen de documento\"]",
                   "minCount": 1,
                   "attr": {
                     "sandbox": ""
                   }
                 },
                 {
-                  "selector": "iframe",
-                  "minCount": 1,
-                  "attr": {
-                    "aria-hidden": "true"
-                  }
-                },
-                {
-                  "selector": "iframe",
-                  "minCount": 1,
-                  "attr": {
-                    "focusable": "false"
-                  }
+                  "selector": "button > svg[aria-hidden=\"true\"][focusable=\"false\"]",
+                  "minCount": 1
                 }
               ]
             }
@@ -803,7 +652,7 @@ export const unit5 = {
           "C: kind=\"preload\"",
           "D: kind=\"captions\""
         ],
-        "correctIndex": 0,
+        "correctIndex": 3,
         "explanation": "kind=\"captions\" proporciona transcripción sincronizada tanto de voces como de efectos sonoros clave, a diferencia de subtitles que traduce solo diálogos."
       },
       {
@@ -827,7 +676,7 @@ export const unit5 = {
           "C: Repetido únicamente en el primer <source>.",
           "D: No hace falta alt cuando se usa <picture>."
         ],
-        "correctIndex": 0,
+        "correctIndex": 1,
         "explanation": "<picture> y <source> no son elementos de contenido independientes; simplemente alimentan al <img> final, que conserva el alt, width y height."
       },
       {
@@ -839,7 +688,7 @@ export const unit5 = {
           "C: En la imagen principal superior (hero / LCP) visible inmediatamente al abrir la página.",
           "D: En gráficos dentro de secciones inferiores fuera de pantalla."
         ],
-        "correctIndex": 0,
+        "correctIndex": 2,
         "explanation": "Aplicar loading=\"lazy\" sobre la imagen principal del primer pantallazo retrasa su descubrimiento y empeora la métrica Largest Contentful Paint (LCP)."
       },
       {
@@ -851,7 +700,7 @@ export const unit5 = {
           "C: Permite que el script incrustado acceda al DOM del padre y elimine su propio atributo sandbox.",
           "D: Fuerza el modo quirks en toda la página padre."
         ],
-        "correctIndex": 0,
+        "correctIndex": 2,
         "explanation": "Si el marco comparte origen (allow-same-origin) y puede ejecutar JavaScript (allow-scripts), puede manipular su propio elemento <iframe> en el padre y anular el aislamiento."
       },
       {
@@ -880,49 +729,20 @@ export const unit5 = {
         "hiddenValidation": {
           "domChecks": [
             {
-              "selector": "html",
-              "minCount": 1,
-              "attr": {
-                "lang": "es"
-              }
+              "selector": "body > video[controls][width=\"640\"][height=\"360\"][poster=\"media/curso.jpg\"][preload=\"metadata\"]",
+              "minCount": 1
             },
             {
-              "selector": "body > video",
-              "minCount": 1,
-              "attr": {
-                "controls": "",
-                "width": "640",
-                "height": "360",
-                "poster": "media/curso.jpg",
-                "preload": "metadata"
-              }
+              "selector": "video > source[src=\"media/curso.webm\"][type=\"video/webm\"]",
+              "minCount": 1
             },
             {
-              "selector": "video > source",
-              "minCount": 1,
-              "attr": {
-                "src": "media/curso.webm",
-                "type": "video/webm"
-              }
+              "selector": "video > source[src=\"media/curso.mp4\"][type=\"video/mp4\"]",
+              "minCount": 1
             },
             {
-              "selector": "video > source",
-              "minCount": 1,
-              "attr": {
-                "src": "media/curso.mp4",
-                "type": "video/mp4"
-              }
-            },
-            {
-              "selector": "video > track",
-              "minCount": 1,
-              "attr": {
-                "kind": "captions",
-                "src": "media/curso-es.vtt",
-                "srclang": "es",
-                "label": "Español",
-                "default": ""
-              }
+              "selector": "video > track[kind=\"captions\"][src=\"media/curso-es.vtt\"][srclang=\"es\"][label=\"Español\"][default]",
+              "minCount": 1
             },
             {
               "selector": "video > p",
@@ -958,41 +778,22 @@ export const unit5 = {
         "hiddenValidation": {
           "domChecks": [
             {
-              "selector": "html",
+              "selector": "picture > source[srcset=\"img/banner-lg.webp\"][type=\"image/webp\"]",
               "minCount": 1,
               "attr": {
-                "lang": "es"
+                "media": "(min-width: 768px)"
               }
             },
             {
-              "selector": "picture > source",
-              "minCount": 1,
-              "attr": {
-                "media": "(min-width: 768px)",
-                "srcset": "img/banner-lg.webp",
-                "type": "image/webp"
-              }
+              "selector": "picture > source[srcset=\"img/banner-sm.webp\"][type=\"image/webp\"]",
+              "minCount": 1
             },
             {
-              "selector": "picture > source",
+              "selector": "picture > img[src=\"img/banner-fallback.jpg\"][alt=\"Arquitectura de red distribuida\"][width=\"800\"][height=\"400\"][loading=\"lazy\"][decoding=\"async\"]",
               "minCount": 1,
               "attr": {
-                "srcset": "img/banner-sm.webp",
-                "type": "image/webp"
-              }
-            },
-            {
-              "selector": "picture > img",
-              "minCount": 1,
-              "attr": {
-                "src": "img/banner-fallback.jpg",
                 "srcset": "img/banner-400.jpg 400w, img/banner-800.jpg 800w",
-                "sizes": "(max-width: 767px) 100vw, 800px",
-                "alt": "Arquitectura de red distribuida",
-                "width": "800",
-                "height": "400",
-                "loading": "lazy",
-                "decoding": "async"
+                "sizes": "(max-width: 767px) 100vw, 800px"
               }
             }
           ]

@@ -70,6 +70,14 @@ describe('LearningService', () => {
     service = module.get<LearningService>(LearningService);
   });
 
+  it('exposes only safely named synthetic lab files within aggregate limits', () => {
+    const sanitize = (service as unknown as { sanitizeLabFiles: (value: unknown) => unknown }).sanitizeLabFiles.bind(service);
+    expect(sanitize({ labFiles: { '../secret.txt': 'blocked' } })).toBeUndefined();
+    expect(sanitize({ labFiles: Object.fromEntries(Array.from({ length: 16 }, (_, i) => [`f${i}.txt`, 'x'])) })).toBeUndefined();
+    expect(sanitize({ labFiles: { 'a.txt': 'x'.repeat(20_001) } })).toBeUndefined();
+    expect(sanitize({ labFiles: { 'a.txt': 'é'.repeat(20_000), 'b.txt': 'é'.repeat(20_000), 'c.txt': 'é'.repeat(20_000) } })).toBeUndefined();
+  });
+
   describe('isLessonUnlocked', () => {
     it('always unlocks Unit 1 Lesson 1 even for guests', async () => {
       prisma.lesson.findUnique.mockResolvedValue({ id: 'u1-l1', languageId: 'lang-py', isArchived: false });
@@ -206,7 +214,7 @@ describe('LearningService', () => {
                 instructions: 'Haz algo',
                 initialCode: 'print(1)',
                 expectedOutput: '1',
-                hiddenValidation: { hiddenHarness: 'secret', hiddenExpectedOutput: '2' },
+                hiddenValidation: { hiddenHarness: 'secret', hiddenExpectedOutput: '2', expectedFlag: 'FLAG{secret}', ctfMode: 'dual', labFiles: { 'logs/auth.log': 'synthetic log line' }, probeRequest: { method: 'GET', path: '/secret-health' } },
                 exercises: [
                   {
                     id: 'ex-1',
@@ -218,7 +226,7 @@ describe('LearningService', () => {
                     referenceSolution: 'print(1)',
                     mustContain: ['print'],
                     mustNotContain: ['eval'],
-                    hiddenValidation: { hiddenHarness: 'secret', hiddenExpectedOutput: '2' },
+                    hiddenValidation: { hiddenHarness: 'secret', hiddenExpectedOutput: '2', expectedFlag: 'FLAG{secret}', ctfMode: 'dual', labFiles: { 'logs/auth.log': 'synthetic log line' } },
                   },
                 ],
               },
@@ -252,7 +260,7 @@ describe('LearningService', () => {
                 expectedOutput: '3',
                 referenceSolution: 'print(3)',
                 mustContain: ['print'],
-                hiddenValidation: { hiddenHarness: 'secret', hiddenExpectedOutput: '3' },
+                hiddenValidation: { hiddenHarness: 'secret', hiddenExpectedOutput: '3', expectedFlag: 'FLAG{exam-secret}', ctfMode: 'flag', labFiles: { 'fixtures/sample.json': '{"synthetic":true}' }, probeRequest: { method: 'GET', path: '/hidden-task-path' } },
               },
             ],
           },
@@ -267,11 +275,17 @@ describe('LearningService', () => {
       expect(lessonExercise.hiddenValidation).toBeUndefined();
       expect(lessonExercise.referenceSolution).toBeUndefined();
       expect(lessonExercise.mustContain).toBeUndefined();
+      expect(lessonExercise.labFiles).toEqual([{ path: 'logs/auth.log', content: 'synthetic log line' }]);
+      expect(JSON.stringify(lessonExercise)).not.toContain('FLAG{secret}');
+      expect(JSON.stringify(lessonExercise)).not.toContain('/secret-health');
       expect(question.correctIndex).toBeUndefined();
       expect(question.explanation).toBeUndefined();
       expect(task.hiddenValidation).toBeUndefined();
       expect(task.referenceSolution).toBeUndefined();
       expect(task.mustContain).toBeUndefined();
+      expect(task.labFiles).toEqual([{ path: 'fixtures/sample.json', content: '{"synthetic":true}' }]);
+      expect(JSON.stringify(task)).not.toContain('FLAG{exam-secret}');
+      expect(JSON.stringify(task)).not.toContain('/hidden-task-path');
     });
 
     it('forbids submitUnitExamTheory when exam is locked', async () => {

@@ -1,14 +1,18 @@
 import hashlib
 import hmac
 import base64
+import http.client
 import json
 import os
 import re
+import queue
 import shutil
 import signal
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import traceback
 from functools import wraps
 
@@ -38,6 +42,8 @@ SCIENTIFIC_ADDRESS_SPACE = 1536 * 1024 * 1024
 MAX_TRACE_POINTS = 1000
 DEFAULT_ADDRESS_SPACE = 1024 * 1024 * 1024
 JAVA_ADDRESS_SPACE = 1536 * 1024 * 1024
+# Node 20.15+ disables the trap-handler cage for Express, preserving the normal 1 GiB cap.
+NODE_EXPRESS_ADDRESS_SPACE = DEFAULT_ADDRESS_SPACE
 
 SANDBOX_MAX_FILES = 15
 SANDBOX_MAX_FILE_CHARS = 20_000
@@ -67,6 +73,8 @@ SQL_CLEANUP_KEYWORD_REGEX = re.compile(r"\b(DROP|TRUNCATE|DELETE)\b", re.IGNOREC
 DEFAULT_ENTRY_FILES = {
     "python": "main.py",
     "python-cientifico": "main.py",
+    "ciberseguridad-ctf": "main.py",
+    "express-node": "main.js",
     "javascript": "main.js",
     "typescript": "main.ts",
     "c": "main.c",
@@ -80,6 +88,8 @@ DEFAULT_ENTRY_FILES = {
 LANGUAGE_ENTRY_EXTENSIONS = {
     "python": frozenset({".py"}),
     "python-cientifico": frozenset({".py"}),
+    "ciberseguridad-ctf": frozenset({".py"}),
+    "express-node": frozenset({".js", ".mjs", ".cjs"}),
     "javascript": frozenset({".js", ".mjs", ".cjs"}),
     "typescript": frozenset({".ts", ".mts", ".cts"}),
     "c": frozenset({".c"}),
@@ -259,6 +269,7 @@ def run_limited(args, timeout, *, address_space=DEFAULT_ADDRESS_SPACE, extra_env
         "TOKIO_WORKER_THREADS": "1",
         "GOMAXPROCS": "1",
         "NODE_OPTIONS": "--v8-pool-size=1",
+        "NODE_PATH": os.environ.get("NODE_PATH", "/usr/lib/node_modules"),
         "OPENBLAS_NUM_THREADS": "1",
         "OMP_NUM_THREADS": "1",
         "NUMEXPR_NUM_THREADS": "1",
@@ -348,8 +359,13 @@ def write_source(workspace, filename, code):
     return path
 
 
+def _write_python_network_guard(workspace):
+    guard = '''import sys\nimport socket\n_LOOPBACK = ("127.0.0.1", "::1", "localhost")\n_original_getaddrinfo = socket.getaddrinfo\ndef _guard_getaddrinfo(host, *args, **kwargs):\n    if host not in _LOOPBACK:\n        raise PermissionError("CTF labs may only resolve loopback")\n    return _original_getaddrinfo(host, *args, **kwargs)\nsocket.getaddrinfo = _guard_getaddrinfo\ndef _guard_network(event, args):\n    if event in {"socket.connect", "socket.bind", "socket.sendto"} and len(args) > 1:\n        address = args[1]\n        host = address[0] if isinstance(address, tuple) and address else ""\n        if host not in _LOOPBACK:\n            raise PermissionError("CTF labs may only use loopback networking")\n    if event == "socket.getaddrinfo" and args and args[0] not in _LOOPBACK:\n        raise PermissionError("CTF labs may only resolve loopback")\n    if event in {"subprocess.Popen", "os.system", "os.fork"} or event.startswith("os.spawn") or event.startswith("os.exec"):\n        raise PermissionError("CTF labs do not permit spawning system tools")\nsys.addaudithook(_guard_network)\n'''
+    write_source(workspace, "sitecustomize.py", guard)
+
+
 @in_workspace
-def execute_code(code_str, workspace, timeout_seconds=5, files=None, entry_file=None):
+def execute_code(code_str, workspace, timeout_seconds=5, files=None, entry_file=None, ctf_mode=False):
     result = _empty_result()
     try:
         if files is not None:
@@ -407,12 +423,15 @@ finally:
 """
 
     wrapper_path = write_source(workspace, ".codenexus_wrapper.py", wrapper_code)
+    if ctf_mode:
+        _write_python_network_guard(workspace)
 
     try:
         process = run_limited(
             [sys.executable, "-B", wrapper_path],
             timeout=timeout_seconds,
             cwd=workspace,
+            extra_env={"PYTHONPATH": workspace} if ctf_mode else None,
         )
         result["stdout"] = process.stdout
         result["stderr"] = process.stderr
@@ -436,6 +455,11 @@ finally:
             os.remove(wrapper_path)
 
     return result
+
+
+def execute_ciberseguridad_ctf(code_str, workspace=None, timeout_seconds=12, files=None, entry_file=None):
+    """CTF Python execution uses the normal isolated workspace with loopback-only connects."""
+    return execute_code(code_str, timeout_seconds=timeout_seconds, files=files, entry_file=entry_file, ctf_mode=True)
 
 
 def _artifact_relative_path(workspace, full_path):
@@ -545,7 +569,7 @@ def execute_python_scientific(code_str, workspace, timeout_seconds=20, files=Non
 
 
 @in_workspace
-def execute_javascript(code_str, workspace, timeout_seconds=5, files=None, entry_file=None):
+def execute_javascript(code_str, workspace, timeout_seconds=5, files=None, entry_file=None, loopback_only=False):
     result = _empty_result()
     try:
         if files is not None:
@@ -554,7 +578,17 @@ def execute_javascript(code_str, workspace, timeout_seconds=5, files=None, entry
         else:
             script_path = write_source(workspace, "main.js", code_str)
 
-        process = run_limited(["node", script_path], timeout=timeout_seconds, cwd=workspace)
+        extra_env = None
+        if loopback_only:
+            _write_node_network_guard(workspace)
+            extra_env = {"NODE_OPTIONS": f"--v8-pool-size=1 --disable-wasm-trap-handler --require={os.path.join(workspace, '.codenexus-net-guard.cjs')}"}
+        process = run_limited(
+            ["node", script_path],
+            timeout=timeout_seconds,
+            address_space=NODE_EXPRESS_ADDRESS_SPACE if loopback_only else DEFAULT_ADDRESS_SPACE,
+            cwd=workspace,
+            extra_env=extra_env,
+        )
         result["stdout"] = process.stdout
         result["stderr"] = process.stderr
         if process.returncode != 0:
@@ -565,6 +599,148 @@ def execute_javascript(code_str, workspace, timeout_seconds=5, files=None, entry
         result["status"], result["stderr"] = "TIMEOUT", "Execution timed out."
     except Exception:
         result["status"], result["stderr"] = "ERROR", traceback.format_exc()
+    return result
+
+
+def validate_http_probe(probe):
+    """Validate a bounded relative HTTP request; the destination is never client-controlled."""
+    if not isinstance(probe, dict):
+        raise ValueError("HTTP probe must be an object.")
+    if any(key not in {"method", "path", "headers", "body"} for key in probe):
+        raise ValueError("HTTP probe does not accept a host, URL, or configurable destination.")
+    method = probe.get("method")
+    path = probe.get("path")
+    if not isinstance(method, str) or method.upper() not in {"GET", "POST", "PUT", "PATCH", "DELETE"}:
+        raise ValueError("HTTP probe method is not allowed.")
+    if not isinstance(path, str) or len(path) > 512 or not path.startswith("/") or path.startswith("//"):
+        raise ValueError("HTTP probe path must be a relative path.")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in path) or "\\" in path or "#" in path or re.search(r"%(?:25|2f|5c)", path, re.I):
+        raise ValueError("HTTP probe path contains a forbidden character.")
+    from urllib.parse import unquote
+    decoded = unquote(path)
+    if "\\" in decoded or any(part in {".", ".."} for part in re.split(r"[/?]", decoded)):
+        raise ValueError("HTTP probe path traversal is not allowed.")
+    headers = probe.get("headers", [])
+    if not isinstance(headers, list) or len(headers) > 8:
+        raise ValueError("HTTP probe allows at most 8 headers.")
+    allowed_headers = {"accept", "content-type", "authorization", "cookie"}
+    clean_headers = {}
+    for header in headers:
+        if not isinstance(header, dict) or not isinstance(header.get("name"), str) or not isinstance(header.get("value"), str):
+            raise ValueError("HTTP probe header is invalid.")
+        name = header["name"].lower()
+        value = header["value"]
+        if name not in allowed_headers or len(value) > 512 or any(ch in value for ch in "\r\n\x00") or name in clean_headers:
+            raise ValueError("HTTP probe header is not allowed.")
+        clean_headers[name] = value
+    body = probe.get("body", "")
+    if not isinstance(body, str) or len(body.encode("utf-8")) > 4096:
+        raise ValueError("HTTP probe body exceeds 4096 bytes.")
+    if len(path.encode("utf-8")) + sum(len(k) + len(v.encode("utf-8")) for k, v in clean_headers.items()) + len(body.encode("utf-8")) > 6144:
+        raise ValueError("HTTP probe exceeds 6144 bytes total.")
+    return {"method": method.upper(), "path": path, "headers": clean_headers, "body": body}
+
+
+def execute_express_node(code_str, timeout_seconds=20, files=None, entry_file=None):
+    """The Express course shares the existing JS executor and pinned global runtime."""
+    return execute_javascript(code_str, timeout_seconds=timeout_seconds, files=files, entry_file=entry_file, loopback_only=True)
+
+
+def _write_node_network_guard(workspace):
+    guard = '''const net = require("node:net");\nconst isLoopback = host => ["127.0.0.1", "::1", "localhost"].includes(String(host).toLowerCase());\nconst originalConnect = net.Socket.prototype.connect;\nnet.Socket.prototype.connect = function(...args) {\n  const options = args[0];\n  const host = options && typeof options === "object" ? (options.host || options.hostname || "localhost") : (typeof args[1] === "string" ? args[1] : "localhost");\n  if (!isLoopback(host)) throw new Error("Labs may only connect to loopback");\n  return originalConnect.apply(this, args);\n};\nconst originalListen = net.Server.prototype.listen;\nnet.Server.prototype.listen = function(...args) {\n  const options = args[0];\n  const host = options && typeof options === "object" ? options.host : args[1];\n  if (!isLoopback(host)) throw new Error("Lab servers must bind to loopback");\n  return originalListen.apply(this, args);\n};\nconst dns = require("node:dns");\nfor (const name of ["lookup", "resolve", "resolve4", "resolve6", "resolveCname", "resolveMx", "resolveNs", "resolveTxt", "reverse"]) {\n  if (typeof dns[name] !== "function") continue;\n  const original = dns[name];\n  dns[name] = function(host, ...args) { if (!isLoopback(host)) throw new Error("Labs may only resolve loopback"); return original.call(this, host, ...args); };\n}\nconst child = require("node:child_process");\nfor (const name of ["exec", "spawn", "fork", "execFile", "execSync", "spawnSync", "execFileSync"]) child[name] = () => { throw new Error("Labs do not permit spawning system tools"); };\n'''
+    write_source(workspace, ".codenexus-net-guard.cjs", guard)
+
+
+@in_workspace
+def execute_ctf_http_probe(code_str, workspace, timeout_seconds=5, files=None, entry_file=None, http_probe=None):
+    """Run a student server and probe only its announced ephemeral loopback port."""
+    result = _empty_result()
+    process = None
+    try:
+        probe = validate_http_probe(http_probe)
+        if files is not None:
+            entry_rel = validate_and_write_workspace_files(workspace, files, entry_file, "ciberseguridad-ctf")
+        else:
+            ext = os.path.splitext(entry_file or "main.py")[1].lower()
+            if ext != ".py":
+                raise ValueError("CTF probe entry must be a Python file.")
+            entry_rel = entry_file or "main.py"
+            write_source(workspace, entry_rel, code_str)
+        script_path = os.path.join(workspace, *entry_rel.split("/"))
+        command = [sys.executable, "-B", script_path]
+        _write_python_network_guard(workspace)
+        safe_env = {
+            "PATH": os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"), "HOME": "/tmp", "TMPDIR": "/tmp",
+            "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "NODE_OPTIONS": "--v8-pool-size=1",
+            "NODE_PATH": os.environ.get("NODE_PATH", "/usr/lib/node_modules"),
+            "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": workspace,
+        }
+        if os.name == "nt" and "SYSTEMROOT" in os.environ:
+            safe_env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
+        popen_kwargs = {"cwd": workspace, "env": safe_env, "stdout": subprocess.PIPE, "stderr": subprocess.PIPE, "text": True, "bufsize": 1}
+        if resource is not None and hasattr(os, "setuid"):
+            popen_kwargs["start_new_session"] = True
+            popen_kwargs["preexec_fn"] = lambda: _drop_privileges_and_limit(timeout_seconds, DEFAULT_ADDRESS_SPACE)
+        process = subprocess.Popen(command, **popen_kwargs)
+        lines = queue.Queue()
+        def read_stdout():
+            for line in process.stdout:
+                lines.put(line[:MAX_OUTPUT_BYTES])
+        stderr_chunks = []
+        def read_stderr():
+            stderr_chunks.append(process.stderr.read(MAX_OUTPUT_BYTES))
+        threading.Thread(target=read_stdout, daemon=True).start()
+        threading.Thread(target=read_stderr, daemon=True).start()
+        port = None
+        deadline = time.monotonic() + min(max(timeout_seconds, 1), 8)
+        output_lines = []
+        while time.monotonic() < deadline and process.poll() is None:
+            try:
+                line = lines.get(timeout=0.1)
+            except queue.Empty:
+                continue
+            output_lines.append(line)
+            match = re.search(r"^CNX_HTTP_PORT:(\d{1,5})\s*$", line.strip())
+            if match:
+                candidate = int(match.group(1))
+                if 1 <= candidate <= 65535:
+                    port = candidate
+                    break
+        if port is None:
+            details = "".join(output_lines)[-1000:]
+            if stderr_chunks:
+                details += " " + str(stderr_chunks[0])[-1000:]
+            raise RuntimeError("The lab server did not announce an ephemeral loopback port. " + details)
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+        try:
+            connection.request(probe["method"], probe["path"], body=probe["body"] or None, headers=probe["headers"])
+            response = connection.getresponse()
+            response_body = response.read(8193)
+            if len(response_body) > 8192:
+                raise ValueError("HTTP probe response exceeds 8192 bytes.")
+            result["stdout"] = json.dumps({"status": response.status, "headers": {key.lower(): value for key, value in response.getheaders() if key.lower() in {"content-type", "location"}}, "body": response_body.decode("utf-8", errors="replace")}, ensure_ascii=False)
+        finally:
+            connection.close()
+    except ValueError as exc:
+        result["status"], result["stderr"] = "ERROR", str(exc)
+    except Exception as exc:
+        result["status"], result["stderr"] = "ERROR", str(exc)[:1000]
+    finally:
+        if process is not None:
+            try:
+                if process.poll() is None:
+                    if hasattr(os, "killpg") and process.pid and os.name != "nt":
+                        os.killpg(process.pid, signal.SIGKILL)
+                    else:
+                        process.kill()
+                process.wait(timeout=2)
+            except Exception:
+                try: process.kill()
+                except Exception: pass
+            for stream in (process.stdout, process.stderr):
+                try:
+                    if stream: stream.close()
+                except Exception: pass
     return result
 
 
@@ -1202,6 +1378,7 @@ def on_request(ch, method, props, body):
     code = request_data.get("code")
     files = request_data.get("files")
     entry_file = request_data.get("entryFile")
+    http_probe = request_data.get("httpProbe")
     sql_scope = request_data.get("sqlScope")
     sandbox_schema = request_data.get("sandboxSchema")
     sandbox_action = request_data.get("sandboxAction")
@@ -1210,6 +1387,8 @@ def on_request(ch, method, props, body):
         "python": execute_code,
         "python-cientifico": execute_python_scientific,
         "javascript": execute_javascript,
+        "express-node": execute_express_node,
+        "ciberseguridad-ctf": execute_ciberseguridad_ctf,
         "typescript": execute_typescript,
         "java": execute_java,
         "c": execute_c,
@@ -1231,11 +1410,18 @@ def on_request(ch, method, props, body):
             if files is not None:
                 kwargs["files"] = files
                 kwargs["entry_file"] = entry_file
-            if lang == "sql":
-                kwargs["sql_scope"] = sql_scope
-                kwargs["sandbox_schema"] = sandbox_schema
-                kwargs["sandbox_action"] = sandbox_action
-            execution_result = executors[lang](normalized_code, **kwargs)
+            if lang == "express-node":
+                kwargs["timeout_seconds"] = 20
+            elif lang == "ciberseguridad-ctf":
+                kwargs["timeout_seconds"] = 12
+            if lang == "ciberseguridad-ctf" and http_probe is not None:
+                execution_result = execute_ctf_http_probe(normalized_code, timeout_seconds=10, files=files, entry_file=entry_file, http_probe=http_probe)
+            else:
+                if lang == "sql":
+                    kwargs["sql_scope"] = sql_scope
+                    kwargs["sandbox_schema"] = sandbox_schema
+                    kwargs["sandbox_action"] = sandbox_action
+                execution_result = executors[lang](normalized_code, **kwargs)
         except Exception:
             execution_result = _empty_result("ERROR", "El worker no pudo completar la ejecución.")
 

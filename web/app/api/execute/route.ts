@@ -68,6 +68,7 @@ type ExecutionResultPayload = {
   stderr?: string;
   executionTimeMs?: number;
   correct?: boolean | null;
+  flagValidated?: boolean;
   feedback?: string;
   exerciseId?: string;
   passedExercises?: string[];
@@ -92,7 +93,54 @@ type ExecuteEmitPayload = {
   sqlScope?: SandboxSqlMode;
   sandboxSessionId?: string;
   previewHtml?: string;
+  flagSubmission?: string;
+  httpProbe?: HttpProbeInput;
 };
+
+type HttpProbeInput = {
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  path: string;
+  headers?: { name: string; value: string }[];
+  body?: string;
+};
+
+const HTTP_PROBE_METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE"]);
+const HTTP_PROBE_HEADERS = new Set(["accept", "content-type", "authorization", "cookie"]);
+
+function validateHttpProbe(value: unknown): HttpProbeInput | null {
+  if (!value || typeof value !== "object") return null;
+  const probe = value as Record<string, unknown>;
+  if (
+    typeof probe.method !== "string" || !HTTP_PROBE_METHODS.has(probe.method) ||
+    typeof probe.path !== "string" || probe.path.length > 512 ||
+    !/^\/(?!\/)[^\\\u0000-\u001f#]*$/.test(probe.path) ||
+    probe.path.split("/").some((segment) => segment === "..") ||
+    (probe.body !== undefined && (typeof probe.body !== "string" || probe.body.length > 4096 || probe.body.includes("\0")))
+  ) return null;
+
+  const headers: { name: string; value: string }[] = [];
+  if (probe.headers !== undefined) {
+    if (!Array.isArray(probe.headers) || probe.headers.length > 8) return null;
+    for (const rawHeader of probe.headers) {
+      if (!rawHeader || typeof rawHeader !== "object") return null;
+      const header = rawHeader as Record<string, unknown>;
+      if (
+        typeof header.name !== "string" || !HTTP_PROBE_HEADERS.has(header.name.toLowerCase()) ||
+        typeof header.value !== "string" || header.value.length > 512 || /[\r\n\0]/.test(header.value)
+      ) return null;
+      headers.push({ name: header.name.toLowerCase(), value: header.value });
+    }
+  }
+
+  const safe: HttpProbeInput = {
+    method: probe.method as HttpProbeInput["method"],
+    path: probe.path,
+    ...(headers.length ? { headers } : {}),
+    ...(typeof probe.body === "string" && probe.body.length ? { body: probe.body } : {}),
+  };
+  if (Buffer.byteLength(JSON.stringify(safe), "utf8") > 6144) return null;
+  return safe;
+}
 
 export async function POST(request: NextRequest) {
   const session = await readSession();
@@ -122,6 +170,8 @@ export async function POST(request: NextRequest) {
     entryFile?: unknown;
     sqlScope?: unknown;
     previewHtml?: unknown;
+    flagSubmission?: unknown;
+    httpProbe?: unknown;
   };
   try {
     body = await request.json();
@@ -143,6 +193,19 @@ export async function POST(request: NextRequest) {
   const isExample = body.exampleId !== undefined;
   const isExamPractical = body.examId !== undefined || body.taskId !== undefined;
   const isSandbox = body.mode === "sandbox" || body.lessonId === "sandbox";
+  const hasFlagSubmission = body.flagSubmission !== undefined;
+  const hasHttpProbe = body.httpProbe !== undefined;
+  const flagSubmission = hasFlagSubmission && typeof body.flagSubmission === "string" &&
+    /^FLAG\{[A-Za-z0-9_-]{1,64}\}$/.test(body.flagSubmission) ? body.flagSubmission : undefined;
+  const httpProbe = hasHttpProbe ? validateHttpProbe(body.httpProbe) : undefined;
+
+  if (
+    (hasFlagSubmission && !flagSubmission) ||
+    (hasHttpProbe && !httpProbe) ||
+    ((hasFlagSubmission || hasHttpProbe) && (isExample || isSandbox))
+  ) {
+    return NextResponse.json({ message: "La herramienta del laboratorio contiene datos no vÃ¡lidos." }, { status: 400 });
+  }
 
   if ((isExample && isExamPractical) || (isSandbox && (isExample || isExamPractical))) {
     return NextResponse.json({ message: "La solicitud combina parámetros incompatibles." }, { status: 400 });
@@ -308,6 +371,8 @@ export async function POST(request: NextRequest) {
           examId: exam.id,
           taskId: task.id,
           ...(typeof body.timeZone === "string" ? { timeZone: body.timeZone } : {}),
+          ...(flagSubmission ? { flagSubmission } : {}),
+          ...(httpProbe ? { httpProbe } : {}),
         };
       } else {
         const matchesLesson = (item: { id: string; language?: { slug: string } | null }) =>
@@ -338,6 +403,8 @@ export async function POST(request: NextRequest) {
             lessonId: lesson.id,
             ...(typeof body.exerciseId === "string" ? { exerciseId: body.exerciseId } : {}),
             ...(typeof body.timeZone === "string" ? { timeZone: body.timeZone } : {}),
+            ...(flagSubmission ? { flagSubmission } : {}),
+            ...(httpProbe ? { httpProbe } : {}),
           };
         }
       }

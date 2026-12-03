@@ -39,6 +39,19 @@ export interface HiddenValidation {
   cssChecks?: CssCheckRule[];
   /** Require a worker-generated PNG artifact before an exercise is marked correct. */
   requireArtifact?: boolean;
+  /** Server-only CTF grading mode. */
+  ctfMode?: 'flag' | 'patch' | 'dual' | 'http-probe';
+  /** Server-only expected flag; never serialized into GraphQL. */
+  expectedFlag?: string;
+  /** Synthetic lab files safe to make available to the learner. */
+  labFiles?: Record<string, string>;
+  /** Server-only bounded request used by deterministic http-probe grading. */
+  probeRequest?: {
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+    path: string;
+    headers?: Array<{ name: string; value: string }>;
+    body?: string;
+  };
 }
 
 export interface LessonExample {

@@ -82,7 +82,7 @@ export const unit7 = {
             "initialCode": "<section>\n  <h2>Temario</h2>\n  <!-- Agrega los 3 details con name=\"modulos\" -->\n</section>",
             "expectedOutput": "DOM verificado: details[name=\"modulos\"]=3 | exactamente 1 con [open] (el primero) | cada details con summary:first-child",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><section><h2>Temario</h2><details name=\"modulos\" open><summary>Módulo 1: Estructura</summary><p>Documentos y jerarqu?a.</p></details><details name=\"modulos\"><summary>Módulo 2: Tablas</summary><p>Datos bidimensionales.</p></details><details name=\"modulos\"><summary>Módulo 3: Formularios</summary><p>Controles y validaci?n.</p></details></section></body></html>",
+            "referenceSolution": "<!doctype html><html lang=\"es\"><body><section><h2>Temario</h2><details name=\"modulos\" open><summary>Módulo 1: Estructura</summary><p>Documentos y jerarquía.</p></details><details name=\"modulos\"><summary>Módulo 2: Tablas</summary><p>Datos bidimensionales.</p></details><details name=\"modulos\"><summary>Módulo 3: Formularios</summary><p>Controles y validación.</p></details></section></body></html>",
             "mustContain": [
               "name=\"modulos\"",
               "<details name=\"modulos\" open>",
@@ -94,24 +94,13 @@ export const unit7 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
-                },
-                {
                   "selector": "section > h2",
                   "minCount": 1,
                   "textIncludes": "Temario"
                 },
                 {
-                  "selector": "section > details",
-                  "minCount": 1,
-                  "attr": {
-                    "name": "modulos",
-                    "open": ""
-                  }
+                  "selector": "section > details[name=\"modulos\"][open]",
+                  "minCount": 1
                 },
                 {
                   "selector": "details > summary",
@@ -121,14 +110,11 @@ export const unit7 = {
                 {
                   "selector": "details > p",
                   "minCount": 1,
-                  "textIncludes": "Documentos y jerarqu?a."
+                  "textIncludes": "Documentos y jerarquía."
                 },
                 {
-                  "selector": "section > details",
-                  "minCount": 1,
-                  "attr": {
-                    "name": "modulos"
-                  }
+                  "selector": "section > details[name=\"modulos\"]",
+                  "minCount": 3
                 },
                 {
                   "selector": "details > summary",
@@ -141,13 +127,6 @@ export const unit7 = {
                   "textIncludes": "Datos bidimensionales."
                 },
                 {
-                  "selector": "section > details",
-                  "minCount": 1,
-                  "attr": {
-                    "name": "modulos"
-                  }
-                },
-                {
                   "selector": "details > summary",
                   "minCount": 1,
                   "textIncludes": "Módulo 3: Formularios"
@@ -155,7 +134,7 @@ export const unit7 = {
                 {
                   "selector": "details > p",
                   "minCount": 1,
-                  "textIncludes": "Controles y validaci?n."
+                  "textIncludes": "Controles y validación."
                 }
               ]
             }
@@ -223,13 +202,6 @@ export const unit7 = {
             ],
             "hiddenValidation": {
               "domChecks": [
-                {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
-                },
                 {
                   "selector": "main > h1",
                   "minCount": 1,
@@ -334,23 +306,54 @@ export const unit7 = {
         "previewHtml": "<!doctype html><html lang=\"es\"><body><main><h1>Vista previa</h1><p>Ejemplo HTML</p></main></body></html>",
         "examples": [
           {
+            "id": "html-u7-l2-example-1",
+            "title": "Plantilla <template> con atributos data-*",
+            "explanation": "Molde reutilizable para tarjetas de lección con metadatos data-* en minúsculas.",
+            "code": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Plantilla de Tarjeta</title>\n</head>\n<body>\n  <ul id=\"lista-lecciones\">\n    <li data-unidad=\"1\" data-nivel=\"basico\">Anatomía HTML5</li>\n  </ul>\n\n  <template id=\"tpl-leccion\">\n    <li data-unidad=\"\" data-nivel=\"\">\n      <h3></h3>\n      <p></p>\n    </li>\n  </template>\n</body>\n</html>",
+            "expectedOutput": "DOM verificado: ul#lista-lecciones > li[data-unidad=\"1\"][data-nivel=\"basico\"] | template#tpl-leccion presente y oculto del flujo visible",
+            "previewHtml": "<!doctype html><html lang=\"es\"><body><ul id=\"lista-lecciones\"><li data-unidad=\"1\" data-nivel=\"basico\">Anatomía HTML5</li></ul></body></html>"
+          },
+          {
             "id": "html-u7-l2-example-2",
             "title": "Uso de inert en el fondo junto a <dialog open> y hidden",
             "explanation": "Diálogo activo sobre un <main inert> para impedir navegación hacia el fondo, más un bloque auxiliar oculto con hidden.",
             "code": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Estados hidden e inert</title>\n</head>\n<body>\n  <main inert>\n    <h1>Panel principal</h1>\n    <button type=\"button\">Acción bloqueada mientras el aviso esté abierto</button>\n    <p id=\"nota-oculta\" hidden>Detalle oculto hasta activarse.</p>\n  </main>\n\n  <dialog open aria-labelledby=\"dlg-titulo\">\n    <h2 id=\"dlg-titulo\">Confirmar cierre</h2>\n    <form method=\"dialog\">\n      <button type=\"submit\">Aceptar</button>\n    </form>\n  </dialog>\n</body>\n</html>",
             "expectedOutput": "DOM verificado: main[inert] > (h1, button, p#nota-oculta[hidden]) | dialog[open][aria-labelledby=\"dlg-titulo\"]",
-            "previewHtml": "<!doctype html><html lang=\"es\"><body><main><h1>Vista previa</h1><p>Ejemplo HTML</p></main></body></html>"
-          },
-          {
-            "id": "html-u7-l02-example-2",
-            "title": "Ejemplo aplicado 2",
-            "explanation": "Prueba un patrón pequeño y observa su representación en el navegador.",
-            "code": "<!doctype html><html lang=\"es\"><body><main><h1>Ejemplo</h1><p>Contenido accesible.</p></main></body></html>",
-            "expectedOutput": "Resultado visible en la vista previa.",
-            "previewHtml": "<!doctype html><html lang=\"es\"><body><main><h1>Vista previa</h1></main></body></html>"
+            "previewHtml": "<!doctype html><html lang=\"es\"><body><main inert><h1>Panel principal</h1></main><dialog open><h2>Confirmar cierre</h2></dialog></body></html>"
           }
         ],
         "exercises": [
+          {
+            "id": "html-u7-l2-ex1",
+            "title": "Añadir atributos data-* en kebab-case",
+            "prompt": "Añade a cada <li> de la lista los atributos data-codigo y data-duracion-min: el primero con \"html-1\" y \"12\", y el segundo con \"html-2\" y \"15\".",
+            "hint": "Escribe <li data-codigo=\"html-1\" data-duracion-min=\"12\">...</li> en el primero y de forma análoga en el segundo.",
+            "initialCode": "<ul>\n  <li>Anatomía de documento</li>\n  <li>Jerarquía de encabezados</li>\n</ul>",
+            "expectedOutput": "DOM verificado: li[0][data-codigo=\"html-1\"][data-duracion-min=\"12\"] | li[1][data-codigo=\"html-2\"][data-duracion-min=\"15\"]",
+            "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
+            "referenceSolution": "<ul>\n  <li data-codigo=\"html-1\" data-duracion-min=\"12\">Anatomía de documento</li>\n  <li data-codigo=\"html-2\" data-duracion-min=\"15\">Jerarquía de encabezados</li>\n</ul>",
+            "mustContain": [
+              "data-codigo=\"html-1\"",
+              "data-duracion-min=\"12\"",
+              "data-codigo=\"html-2\"",
+              "data-duracion-min=\"15\""
+            ],
+            "mustNotContain": [],
+            "hiddenValidation": {
+              "domChecks": [
+                {
+                  "selector": "ul > li[data-codigo=\"html-1\"][data-duracion-min=\"12\"]",
+                  "minCount": 1,
+                  "textIncludes": "Anatomía de documento"
+                },
+                {
+                  "selector": "ul > li[data-codigo=\"html-2\"][data-duracion-min=\"15\"]",
+                  "minCount": 1,
+                  "textIncludes": "Jerarquía de encabezados"
+                }
+              ]
+            }
+          },
           {
             "id": "html-u7-l2-ex2",
             "title": "Definir plantilla reutilizable <template>",
@@ -359,7 +362,7 @@ export const unit7 = {
             "initialCode": "<!-- Define el template reutilizable aquí -->",
             "expectedOutput": "DOM verificado: template#tpl-alerta con fragmento interno div[role=\"status\"][aria-live=\"polite\"][data-tipo=\"info\"] > p=\"Mensaje de plantilla\"",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><template id=\"tpl-alerta\"><div role=\"status\" aria-live=\"polite\" data-tipo=\"info\"><p>Mensaje de plantilla</p></div></template></body></html>",
+            "referenceSolution": "<template id=\"tpl-alerta\"><div role=\"status\" aria-live=\"polite\" data-tipo=\"info\"><p>Mensaje de plantilla</p></div></template>",
             "mustContain": [
               "<template id=\"tpl-alerta\">",
               "role=\"status\"",
@@ -372,18 +375,8 @@ export const unit7 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
-                },
-                {
-                  "selector": "body > template",
-                  "minCount": 1,
-                  "attr": {
-                    "id": "tpl-alerta"
-                  }
+                  "selector": "template#tpl-alerta",
+                  "minCount": 1
                 }
               ]
             }
@@ -425,33 +418,55 @@ export const unit7 = {
             }
           },
           {
-            "id": "html-u7-l02-ex3",
-            "title": "Práctica guiada 3",
-            "prompt": "Aplica el concepto de la lección al fragmento del laboratorio.",
-            "hint": "Usa la estructura o selector que acabas de estudiar.",
-            "initialCode": "<!-- Completa el fragmento -->",
-            "expectedOutput": "El ejercicio cumple las comprobaciones del laboratorio.",
+            "id": "html-u7-l2-ex4",
+            "title": "Arquitectura combinada de plantilla, data-* y estado inert",
+            "prompt": "Construye una página con: 1) <main inert><article data-curso=\"html\" data-unidad=\"7\"><h1>Arquitectura</h1><section id=\"panel-avanzado\" hidden><h2>Detalles ocultos</h2></section></article></main>; 2) <template id=\"tpl-tarjeta\"><article data-curso=\"\"><h2 class=\"titulo\"></h2></article></template>; 3) <dialog open aria-labelledby=\"dlg-bienvenida\"><h2 id=\"dlg-bienvenida\">Aviso</h2><form method=\"dialog\"><button type=\"submit\">Continuar</button></form></dialog>.",
+            "hint": "Asegúrate de que main, template y dialog sean hermanos directos en el documento.",
+            "initialCode": "<!-- Construye main[inert], template y dialog[open] -->",
+            "expectedOutput": "DOM verificado: main[inert] > article[data-curso=\"html\"][data-unidad=\"7\"] > section#panel-avanzado[hidden] | template#tpl-tarjeta | dialog[open][aria-labelledby=\"dlg-bienvenida\"]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!DOCTYPE html>\n<html><head><meta charset=\"UTF-8\"><title>Práctica guiada 3</title></head><body></body></html>",
-            "mustContain": [],
+            "referenceSolution": "<main inert><article data-curso=\"html\" data-unidad=\"7\"><h1>Arquitectura</h1><section id=\"panel-avanzado\" hidden><h2>Detalles ocultos</h2></section></article></main>\n<template id=\"tpl-tarjeta\"><article data-curso=\"\"><h2 class=\"titulo\"></h2></article></template>\n<dialog open aria-labelledby=\"dlg-bienvenida\"><h2 id=\"dlg-bienvenida\">Aviso</h2><form method=\"dialog\"><button type=\"submit\">Continuar</button></form></dialog>",
+            "mustContain": [
+              "<main inert>",
+              "data-curso=\"html\"",
+              "data-unidad=\"7\"",
+              "id=\"panel-avanzado\" hidden",
+              "<template id=\"tpl-tarjeta\">",
+              "aria-labelledby=\"dlg-bienvenida\"",
+              "method=\"dialog\""
+            ],
             "mustNotContain": [],
             "hiddenValidation": {
-              "domChecks": []
-            }
-          },
-          {
-            "id": "html-u7-l02-ex4",
-            "title": "Práctica guiada 4",
-            "prompt": "Aplica el concepto de la lección al fragmento del laboratorio.",
-            "hint": "Usa la estructura o selector que acabas de estudiar.",
-            "initialCode": "<!-- Completa el fragmento -->",
-            "expectedOutput": "El ejercicio cumple las comprobaciones del laboratorio.",
-            "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!DOCTYPE html>\n<html><head><meta charset=\"UTF-8\"><title>Práctica guiada 4</title></head><body></body></html>",
-            "mustContain": [],
-            "mustNotContain": [],
-            "hiddenValidation": {
-              "domChecks": []
+              "domChecks": [
+                {
+                  "selector": "main[inert] > article[data-curso=\"html\"][data-unidad=\"7\"]",
+                  "minCount": 1
+                },
+                {
+                  "selector": "article > h1",
+                  "minCount": 1,
+                  "textIncludes": "Arquitectura"
+                },
+                {
+                  "selector": "article > section#panel-avanzado[hidden] > h2",
+                  "minCount": 1,
+                  "textIncludes": "Detalles ocultos"
+                },
+                {
+                  "selector": "template#tpl-tarjeta",
+                  "minCount": 1
+                },
+                {
+                  "selector": "dialog[open][aria-labelledby=\"dlg-bienvenida\"] > h2#dlg-bienvenida",
+                  "minCount": 1,
+                  "textIncludes": "Aviso"
+                },
+                {
+                  "selector": "dialog > form[method=\"dialog\"] > button[type=\"submit\"]",
+                  "minCount": 1,
+                  "textIncludes": "Continuar"
+                }
+              ]
             }
           }
         ]
@@ -474,8 +489,8 @@ export const unit7 = {
             "id": "html-u7-l3-example-1",
             "title": "<head> optimizado con preload, defer y async",
             "explanation": "Declaración no bloqueante en <head> evaluada por estructura DOM en el entorno sandbox sin descargas externas.",
-            "code": "<!doctype html><html lang=\"es\"><head><link rel=\"preload\" href=\"assets/brand.woff2\" as=\"font\" type=\"font/woff2\" crossorigin><meta name=\"description\" content=\"Interfaz preparada para cargar recursos de forma segura.\"></head><body><main><h1>Rendimiento seguro</h1><p>La vista de lecci?n bloquea JavaScript; los recursos se muestran como metadatos y el c?digo ejecutable permanece deshabilitado.</p><a href=\"assets/app.js\">Revisar el recurso de aplicaci?n (no ejecutado)</a></main></body></html>",
-            "expectedOutput": "Vista previa HTML segura: preload de fuente y descripci?n disponibles; los scripts ejecutables permanecen bloqueados por la pol?tica del navegador.",
+            "code": "<!doctype html><html lang=\"es\"><head><link rel=\"preload\" href=\"assets/brand.woff2\" as=\"font\" type=\"font/woff2\" crossorigin><meta name=\"description\" content=\"Interfaz preparada para cargar recursos de forma segura.\"></head><body><main><h1>Rendimiento seguro</h1><p>La vista de lección bloquea JavaScript; los recursos se muestran como metadatos y el código ejecutable permanece deshabilitado.</p><a href=\"assets/app.js\">Revisar el recurso de aplicación (no ejecutado)</a></main></body></html>",
+            "expectedOutput": "Vista previa HTML segura: preload de fuente y descripción disponibles; los scripts ejecutables permanecen bloqueados por la política del navegador.",
             "previewHtml": "<!doctype html><html lang=\"es\"><body><main><h1>Vista previa</h1><p>Ejemplo HTML</p></main></body></html>"
           },
           {
@@ -591,7 +606,7 @@ export const unit7 = {
             "initialCode": "<main>\n  <h1>Portal de Noticias</h1>\n  <img src=\"img/hero.webp\" alt=\"Redacción central del diario\" loading=\"lazy\">\n</main>",
             "expectedOutput": "DOM verificado: img[src=\"img/hero.webp\"][width=\"960\"][height=\"540\"][fetchpriority=\"high\"] (sin loading=\"lazy\")",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><img src=\"img/hero.webp\" alt=\"Ilustración principal\" width=\"960\" height=\"540\" fetchpriority=\"high\"></body></html>",
+            "referenceSolution": "<main>\n  <h1>Portal de Noticias</h1>\n  <img src=\"img/hero.webp\" alt=\"Redacción central del diario\" width=\"960\" height=\"540\" fetchpriority=\"high\">\n</main>",
             "mustContain": [
               "width=\"960\"",
               "height=\"540\"",
@@ -603,22 +618,13 @@ export const unit7 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
+                  "selector": "main > h1",
                   "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
+                  "textIncludes": "Portal de Noticias"
                 },
                 {
-                  "selector": "body > img",
-                  "minCount": 1,
-                  "attr": {
-                    "src": "img/hero.webp",
-                    "alt": "Ilustración principal",
-                    "width": "960",
-                    "height": "540",
-                    "fetchpriority": "high"
-                  }
+                  "selector": "main > img[src=\"img/hero.webp\"][alt=\"Redacción central del diario\"][width=\"960\"][height=\"540\"][fetchpriority=\"high\"]",
+                  "minCount": 1
                 }
               ]
             }
@@ -626,15 +632,16 @@ export const unit7 = {
           {
             "id": "html-u7-l3-ex4",
             "title": "Cabecera y portada completas orientadas a Core Web Vitals",
-            "prompt": "Construye un documento HTML5 con <head> que contenga UTF-8, viewport, <title>Rendimiento Web</title>, <link rel=\"preload\" href=\"assets/portada.webp\" as=\"image\">, <link rel=\"preload\" href=\"assets/sans.woff2\" as=\"font\" type=\"font/woff2\" crossorigin> y <script src=\"assets/ui.js\" defer></script>. En <body>, añade <main><h1>Rendimiento Web</h1><img src=\"assets/portada.webp\" alt=\"Gráfica de velocidad\" width=\"1000\" height=\"500\" fetchpriority=\"high\"><img src=\"assets/anexo.webp\" alt=\"Comparativa secundaria\" width=\"600\" height=\"300\" loading=\"lazy\" decoding=\"async\"></main>.",
+            "prompt": "Construye un documento HTML5 con <head> que contenga UTF-8, viewport, <title>Rendimiento Web</title>, <link rel=\"preload\" href=\"assets/portada.webp\" as=\"image\">, <link rel=\"preload\" href=\"assets/sans.woff2\" as=\"font\" type=\"font/woff2\" crossorigin> y <link rel=\"preload\" href=\"assets/ui.js\" as=\"script\">. En <body>, añade <main><h1>Rendimiento Web</h1><img src=\"assets/portada.webp\" alt=\"Gráfica de velocidad\" width=\"1000\" height=\"500\" fetchpriority=\"high\"><img src=\"assets/anexo.webp\" alt=\"Comparativa secundaria\" width=\"600\" height=\"300\" loading=\"lazy\" decoding=\"async\"></main>.",
             "hint": "Revisa que el primer <img> NO tenga loading=\"lazy\" y el segundo sí lo incluya junto a decoding=\"async\".",
-            "initialCode": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <!-- Agrega title, dos link preload y script defer -->\n</head>\n<body>\n  <!-- Agrega main con h1 y ambas imágenes optimizadas -->\n</body>\n</html>",
-            "expectedOutput": "DOM verificado: head(2 link[rel=\"preload\"] + script[defer]) | main > (h1, img[0][fetchpriority=\"high\"][width=\"1000\"][height=\"500\"], img[1][loading=\"lazy\"][decoding=\"async\"][width=\"600\"][height=\"300\"])",
+            "initialCode": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <!-- Agrega title y los tres link preload -->\n</head>\n<body>\n  <!-- Agrega main con h1 y ambas imágenes optimizadas -->\n</body>\n</html>",
+            "expectedOutput": "DOM verificado: head(3 link[rel=\"preload\"]) | main > (h1, img[0][fetchpriority=\"high\"][width=\"1000\"][height=\"500\"], img[1][loading=\"lazy\"][decoding=\"async\"][width=\"600\"][height=\"300\"])",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Rendimiento Web</title><link rel=\"preload\" href=\"assets/portada.webp\" as=\"image\"><link rel=\"preload\" href=\"assets/sans.woff2\" as=\"font\" type=\"font/woff2\" crossorigin></head><body><main><h1>Rendimiento Web</h1><img src=\"assets/portada.webp\" alt=\"Gráfica de velocidad\" width=\"1000\" height=\"500\" fetchpriority=\"high\"><img src=\"assets/anexo.webp\" alt=\"Comparativa secundaria\" width=\"600\" height=\"300\" loading=\"lazy\" decoding=\"async\"></main></body></html>",
+            "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>Rendimiento Web</title><link rel=\"preload\" href=\"assets/portada.webp\" as=\"image\"><link rel=\"preload\" href=\"assets/sans.woff2\" as=\"font\" type=\"font/woff2\" crossorigin><link rel=\"preload\" href=\"assets/ui.js\" as=\"script\"></head><body><main><h1>Rendimiento Web</h1><img src=\"assets/portada.webp\" alt=\"Gráfica de velocidad\" width=\"1000\" height=\"500\" fetchpriority=\"high\"><img src=\"assets/anexo.webp\" alt=\"Comparativa secundaria\" width=\"600\" height=\"300\" loading=\"lazy\" decoding=\"async\"></main></body></html>",
             "mustContain": [
               "as=\"image\"",
               "as=\"font\"",
+              "as=\"script\"",
               "crossorigin",
               "fetchpriority=\"high\"",
               "loading=\"lazy\"",
@@ -644,25 +651,18 @@ export const unit7 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
+                  "selector": "html[lang=\"es\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "head > meta",
-                  "minCount": 1,
-                  "attr": {
-                    "charset": "UTF-8"
-                  }
+                  "selector": "head > meta[charset=\"UTF-8\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "head > meta",
+                  "selector": "head > meta[name=\"viewport\"]",
                   "minCount": 1,
-                  "attr": {
-                    "name": "viewport",
-                    "content": "width=device-width, initial-scale=1"
+                  "attrIncludes": {
+                    "content": "width=device-width"
                   }
                 },
                 {
@@ -671,24 +671,16 @@ export const unit7 = {
                   "textIncludes": "Rendimiento Web"
                 },
                 {
-                  "selector": "head > link",
-                  "minCount": 1,
-                  "attr": {
-                    "rel": "preload",
-                    "href": "assets/portada.webp",
-                    "as": "image"
-                  }
+                  "selector": "head > link[rel=\"preload\"][href=\"assets/portada.webp\"][as=\"image\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "head > link",
-                  "minCount": 1,
-                  "attr": {
-                    "rel": "preload",
-                    "href": "assets/sans.woff2",
-                    "as": "font",
-                    "type": "font/woff2",
-                    "crossorigin": ""
-                  }
+                  "selector": "head > link[rel=\"preload\"][href=\"assets/sans.woff2\"][as=\"font\"][type=\"font/woff2\"][crossorigin]",
+                  "minCount": 1
+                },
+                {
+                  "selector": "head > link[rel=\"preload\"][href=\"assets/ui.js\"][as=\"script\"]",
+                  "minCount": 1
                 },
                 {
                   "selector": "main > h1",
@@ -696,27 +688,12 @@ export const unit7 = {
                   "textIncludes": "Rendimiento Web"
                 },
                 {
-                  "selector": "main > img",
-                  "minCount": 1,
-                  "attr": {
-                    "src": "assets/portada.webp",
-                    "alt": "Gráfica de velocidad",
-                    "width": "1000",
-                    "height": "500",
-                    "fetchpriority": "high"
-                  }
+                  "selector": "main > img[src=\"assets/portada.webp\"][alt=\"Gráfica de velocidad\"][width=\"1000\"][height=\"500\"][fetchpriority=\"high\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "main > img",
-                  "minCount": 1,
-                  "attr": {
-                    "src": "assets/anexo.webp",
-                    "alt": "Comparativa secundaria",
-                    "width": "600",
-                    "height": "300",
-                    "loading": "lazy",
-                    "decoding": "async"
-                  }
+                  "selector": "main > img[src=\"assets/anexo.webp\"][alt=\"Comparativa secundaria\"][width=\"600\"][height=\"300\"][loading=\"lazy\"][decoding=\"async\"]",
+                  "minCount": 1
                 }
               ]
             }
@@ -763,7 +740,7 @@ export const unit7 = {
             "initialCode": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Guía HTML5 Pro</title>\n  <!-- Añade description, canonical, og:title y script JSON-LD -->\n</head>\n<body>\n  <main><h1>Guía HTML5 Pro</h1></main>\n</body>\n</html>",
             "expectedOutput": "DOM verificado: head > (meta[name=\"description\"], link[rel=\"canonical\"], meta[property=\"og:title\"], script[type=\"application/ld+json\"] JSON válido)",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta charset=\"UTF-8\"><title>Guía HTML5 Pro</title><meta name=\"description\" content=\"Especificación práctica de HTML5 accesible y SEO.\"><link rel=\"canonical\" href=\"https://ejemplo.org/guia-html5\"><meta property=\"og:title\" content=\"Guía HTML5 Pro\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"headline\":\"Guía HTML5 Pro\"}</script></head><body><main><h1>Guía HTML5 Pro</h1></main></body></html>",
+            "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>Guía HTML5 Pro</title><meta name=\"description\" content=\"Especificación práctica de HTML5 accesible y SEO.\"><link rel=\"canonical\" href=\"https://ejemplo.org/guia-html5\"><meta property=\"og:title\" content=\"Guía HTML5 Pro\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"headline\":\"Guía HTML5 Pro\"}</script></head><body><main><h1>Guía HTML5 Pro</h1></main></body></html>",
             "mustContain": [
               "name=\"description\"",
               "rel=\"canonical\"",
@@ -817,11 +794,9 @@ export const unit7 = {
                   }
                 },
                 {
-                  "selector": "head > script",
+                  "selector": "head > script[type=\"application/ld+json\"]",
                   "minCount": 1,
-                  "attr": {
-                    "type": "application/ld+json"
-                  }
+                  "textIncludes": "Guía HTML5 Pro"
                 },
                 {
                   "selector": "main > h1",
@@ -853,13 +828,6 @@ export const unit7 = {
             ],
             "hiddenValidation": {
               "domChecks": [
-                {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
-                },
                 {
                   "selector": "body > a",
                   "minCount": 1,
@@ -925,7 +893,7 @@ export const unit7 = {
           {
             "id": "html-u7-l4-ex3",
             "title": "Integrar tabla accesible y acordeón FAQ sin errores",
-            "prompt": "Corrige los 4 fallos en este bloque de landing: 1) mueve <summary>¿Incluye ejemplos?</summary> como primer hijo de <details name=\"faq\">; 2) añade scope=\"col\" a los <th> del <thead> y cambia <td>Básico</td> por <th scope=\"row\">Básico</th>; 3) añade rel=\"noopener noreferrer\" al enlace externo con target=\"blank\".",
+            "prompt": "Corrige los 4 fallos en este bloque de landing: 1) mueve <summary>¿Incluye ejemplos?</summary> como primer hijo de <details name=\"faq\">; 2) añade scope=\"col\" a los <th> del <thead> y cambia <td>Básico</td> por <th scope=\"row\">Básico</th>; 3) añade rel=\"noopener noreferrer\" al enlace externo con target=\"_blank\".",
             "hint": "Sube <summary>...</summary> justo debajo de <details name=\"faq\" open>.",
             "initialCode": "<section id=\"temario\">\n  <h2>Planes y dudas</h2>\n  <table>\n    <caption>Comparativa de acceso</caption>\n    <thead>\n      <tr>\n        <th>Nivel</th>\n        <th>Incluye</th>\n      </tr>\n    </thead>\n    <tbody>\n      <tr>\n        <td>Básico</td>\n        <td>25 lecciones</td>\n      </tr>\n    </tbody>\n  </table>\n  <details name=\"faq\" open>\n    <p>Sí, 50 ejemplos verificables.</p>\n    <summary>¿Incluye ejemplos?</summary>\n  </details>\n  <p><a href=\"https://html.spec.whatwg.org/\" target=\"_blank\">Consultar especificación</a></p>\n</section>",
             "expectedOutput": "DOM verificado: th[scope=\"col\"]=2 | th[scope=\"row\"]=\"Básico\" | details > summary:first-child | a[target=\"_blank\"][rel=\"noopener noreferrer\"]",
@@ -943,18 +911,21 @@ export const unit7 = {
               "domChecks": [
                 {
                   "selector": "th[scope=\"col\"]",
-                  "minCount": 1
+                  "minCount": 2
                 },
                 {
                   "selector": "th[scope=\"row\"]",
-                  "minCount": 1
+                  "minCount": 1,
+                  "textIncludes": "Básico"
                 },
                 {
-                  "selector": "a",
+                  "selector": "details[name=\"faq\"] > summary:first-child",
                   "minCount": 1,
-                  "attr": {
-                    "rel": "noopener noreferrer"
-                  }
+                  "textIncludes": "¿Incluye ejemplos?"
+                },
+                {
+                  "selector": "a[target=\"_blank\"][rel=\"noopener noreferrer\"]",
+                  "minCount": 1
                 }
               ]
             }
@@ -1103,7 +1074,7 @@ export const unit7 = {
           "C: Oculto completamente como si tuviera hidden.",
           "D: Deshabilitado como si tuviera inert."
         ],
-        "correctIndex": 0,
+        "correctIndex": 1,
         "explanation": "En HTML5 los atributos booleanos (open, required, disabled, hidden, inert) son verdaderos por el mero hecho de estar presentes; para desactivarlos deben omitirse del elemento."
       },
       {
@@ -1115,7 +1086,7 @@ export const unit7 = {
           "C: inert",
           "D: defer"
         ],
-        "correctIndex": 0,
+        "correctIndex": 2,
         "explanation": "inert desactiva la interactividad, el foco y la exposición accesible manteniendo el contenido visible; hidden lo ocultaría completamente de pantalla."
       },
       {
@@ -1127,7 +1098,7 @@ export const unit7 = {
           "C: <article scope=\"405\">",
           "D: <article data-product-id=\"405\">"
         ],
-        "correctIndex": 0,
+        "correctIndex": 3,
         "explanation": "Todo atributo personalizado debe iniciar con el prefijo data- seguido de caracteres en minúsculas separados por guiones."
       },
       {
@@ -1151,7 +1122,7 @@ export const unit7 = {
           "C: Poner sandbox=\"\" en la etiqueta <img>.",
           "D: Colocar la imagen dentro de <template>."
         ],
-        "correctIndex": 0,
+        "correctIndex": 1,
         "explanation": "width y height permiten reservar el espacio exacto antes de cargar la imagen (CLS = 0), mientras fetchpriority=\"high\" sin loading=\"lazy\" acelera su descarga temprana."
       }
     ],
@@ -1167,13 +1138,6 @@ export const unit7 = {
         "referenceSolution": "<!doctype html><html lang=\"es\"><body><main inert><details name=\"guia\" open><summary>Paso 1</summary><p>Leer teoría.</p></details><details name=\"guia\"><summary>Paso 2</summary><p>Resolver práctica.</p></details></main><template id=\"tpl-nota\"><p data-origen=\"sistema\">Nota reutilizable</p></template><dialog open aria-labelledby=\"tit-fin\"><h2 id=\"tit-fin\">Unidad completada</h2><form method=\"dialog\"><button type=\"submit\">Cerrar</button></form></dialog></body></html>",
         "hiddenValidation": {
           "domChecks": [
-            {
-              "selector": "html",
-              "minCount": 1,
-              "attr": {
-                "lang": "es"
-              }
-            },
             {
               "selector": "body > main",
               "minCount": 1,
@@ -1279,34 +1243,27 @@ export const unit7 = {
       {
         "id": "html-u7-p2",
         "title": "<head> de alto rendimiento con SEO y JSON-LD",
-        "prompt": "Crea un documento con <head> que contenga: UTF-8, viewport, <title>Arquitectura HTML5</title>, <meta name=\"description\" content=\"Buenas prácticas de rendimiento y estructura HTML5.\">, <link rel=\"canonical\" href=\"https://ejemplo.org/arquitectura\">, <link rel=\"preload\" href=\"assets/fuente.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>, <script src=\"assets/app.js\" defer></script>, <script type=\"application/ld+json\"> válido (@context: \"https://schema.org\", @type: \"Article\", headline: \"Arquitectura HTML5\"), y en <body> un <main><h1>Arquitectura HTML5</h1><img src=\"assets/portada.webp\" alt=\"Esquema general\" width=\"1200\" height=\"630\" fetchpriority=\"high\"></main>.",
+        "prompt": "Crea un documento con <head> que contenga: UTF-8, viewport, <title>Arquitectura HTML5</title>, <meta name=\"description\" content=\"Buenas prácticas de rendimiento y estructura HTML5.\">, <link rel=\"canonical\" href=\"https://ejemplo.org/arquitectura\">, <link rel=\"preload\" href=\"assets/fuente.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>, <link rel=\"preload\" href=\"assets/app.js\" as=\"script\">, <script type=\"application/ld+json\"> válido (@context: \"https://schema.org\", @type: \"Article\", headline: \"Arquitectura HTML5\"), y en <body> un <main><h1>Arquitectura HTML5</h1><img src=\"assets/portada.webp\" alt=\"Esquema general\" width=\"1200\" height=\"630\" fetchpriority=\"high\"></main>.",
         "hint": "Revisa que el <link rel=\"preload\"> de fuente incluya type=\"font/woff2\" y crossorigin.",
-        "initialCode": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <!-- Configura SEO, preload, defer y JSON-LD -->\n</head>\n<body>\n  <!-- Agrega main con h1 e imagen LCP optimizada -->\n</body>\n</html>",
+        "initialCode": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <!-- Configura SEO, preload y JSON-LD -->\n</head>\n<body>\n  <!-- Agrega main con h1 e imagen LCP optimizada -->\n</body>\n</html>",
         "expectedOutput": "La práctica cumple las comprobaciones de la unidad.",
         "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-        "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Arquitectura HTML5</title><meta name=\"description\" content=\"Buenas prácticas de rendimiento y estructura HTML5.\"><link rel=\"canonical\" href=\"https://ejemplo.org/arquitectura\"><link rel=\"preload\" href=\"assets/fuente.woff2\" as=\"font\" type=\"font/woff2\" crossorigin><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"headline\":\"Arquitectura HTML5\"}</script></head><body><main><h1>Arquitectura HTML5</h1><img src=\"assets/portada.webp\" alt=\"Esquema general\" width=\"1200\" height=\"630\" fetchpriority=\"high\"></main></body></html>",
+        "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>Arquitectura HTML5</title><meta name=\"description\" content=\"Buenas prácticas de rendimiento y estructura HTML5.\"><link rel=\"canonical\" href=\"https://ejemplo.org/arquitectura\"><link rel=\"preload\" href=\"assets/fuente.woff2\" as=\"font\" type=\"font/woff2\" crossorigin><link rel=\"preload\" href=\"assets/app.js\" as=\"script\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"headline\":\"Arquitectura HTML5\"}</script></head><body><main><h1>Arquitectura HTML5</h1><img src=\"assets/portada.webp\" alt=\"Esquema general\" width=\"1200\" height=\"630\" fetchpriority=\"high\"></main></body></html>",
         "hiddenValidation": {
           "domChecks": [
             {
-              "selector": "html",
-              "minCount": 1,
-              "attr": {
-                "lang": "es"
-              }
+              "selector": "html[lang=\"es\"]",
+              "minCount": 1
             },
             {
-              "selector": "head > meta",
-              "minCount": 1,
-              "attr": {
-                "charset": "UTF-8"
-              }
+              "selector": "head > meta[charset=\"UTF-8\"]",
+              "minCount": 1
             },
             {
-              "selector": "head > meta",
+              "selector": "head > meta[name=\"viewport\"]",
               "minCount": 1,
-              "attr": {
-                "name": "viewport",
-                "content": "width=device-width, initial-scale=1"
+              "attrIncludes": {
+                "content": "width=device-width"
               }
             },
             {
@@ -1315,38 +1272,28 @@ export const unit7 = {
               "textIncludes": "Arquitectura HTML5"
             },
             {
-              "selector": "head > meta",
+              "selector": "head > meta[name=\"description\"]",
               "minCount": 1,
               "attr": {
-                "name": "description",
                 "content": "Buenas prácticas de rendimiento y estructura HTML5."
               }
             },
             {
-              "selector": "head > link",
-              "minCount": 1,
-              "attr": {
-                "rel": "canonical",
-                "href": "https://ejemplo.org/arquitectura"
-              }
+              "selector": "head > link[rel=\"canonical\"][href=\"https://ejemplo.org/arquitectura\"]",
+              "minCount": 1
             },
             {
-              "selector": "head > link",
-              "minCount": 1,
-              "attr": {
-                "rel": "preload",
-                "href": "assets/fuente.woff2",
-                "as": "font",
-                "type": "font/woff2",
-                "crossorigin": ""
-              }
+              "selector": "head > link[rel=\"preload\"][href=\"assets/fuente.woff2\"][as=\"font\"][type=\"font/woff2\"][crossorigin]",
+              "minCount": 1
             },
             {
-              "selector": "head > script",
+              "selector": "head > link[rel=\"preload\"][href=\"assets/app.js\"][as=\"script\"]",
+              "minCount": 1
+            },
+            {
+              "selector": "head > script[type=\"application/ld+json\"]",
               "minCount": 1,
-              "attr": {
-                "type": "application/ld+json"
-              }
+              "textIncludes": "Arquitectura HTML5"
             },
             {
               "selector": "main > h1",
@@ -1354,15 +1301,8 @@ export const unit7 = {
               "textIncludes": "Arquitectura HTML5"
             },
             {
-              "selector": "main > img",
-              "minCount": 1,
-              "attr": {
-                "src": "assets/portada.webp",
-                "alt": "Esquema general",
-                "width": "1200",
-                "height": "630",
-                "fetchpriority": "high"
-              }
+              "selector": "main > img[src=\"assets/portada.webp\"][alt=\"Esquema general\"][width=\"1200\"][height=\"630\"][fetchpriority=\"high\"]",
+              "minCount": 1
             }
           ]
         },
@@ -1388,16 +1328,9 @@ export const unit7 = {
         "initialCode": "<!-- Construye la página documental completa con skip link, landmarks, tabla y formulario -->",
         "expectedOutput": "La práctica cumple las comprobaciones de la unidad.",
         "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-        "referenceSolution": "<!doctype html><html lang=\"es\"><body><a href=\"#doc-principal\" class=\"skip-link\">Saltar al contenido</a><header><nav aria-label=\"Navegación principal\"><a href=\"index.html\" aria-current=\"page\">Documentación</a></nav></header><main id=\"doc-principal\" tabindex=\"-1\"><h1>Documentación de API</h1><table><caption>Endpoints</caption><thead><tr><th scope=\"col\">Ruta</th><th scope=\"col\">Método</th></tr></thead><tbody><tr><th scope=\"row\">/cursos</th><td>GET</td></tr></tbody></table><form action=\"/feedback\" method=\"post\"><fieldset><legend>Valoración</legend><label for=\"nota-fb\">Comentario</label><textarea id=\"nota-fb\" name=\"comentario\" rows=\"3\" required></textarea><button type=\"submit\">Enviar</button></fieldset></form></main><footer><nav aria-label=\"Pie legal\"><a href=\"terminos.html\">Términos</a></nav></footer></body></html>",
+        "referenceSolution": "<!doctype html><html lang=\"es\"><body><a href=\"#doc-principal\" class=\"skip-link\">Saltar al contenido</a><header><nav aria-label=\"Navegación principal\"><a href=\"index.html\" aria-current=\"page\">Documentación</a></nav></header><main id=\"doc-principal\" tabindex=\"-1\"><h1>Documentación de API</h1><table><caption>Endpoints</caption><thead><tr><th scope=\"col\">Ruta</th><th scope=\"col\">Método</th></tr></thead><tbody><tr><th scope=\"row\">/cursos</th><td>GET</td></tr></tbody></table><form action=\"/feedback\" method=\"post\"><fieldset><legend>Valoración</legend><label for=\"nota-fb\">Comentario</label><textarea id=\"nota-fb\" name=\"comentario\" rows=\"3\" required></textarea></fieldset><button type=\"submit\">Enviar</button></form></main><footer><nav aria-label=\"Pie legal\"><a href=\"terminos.html\">Términos</a></nav></footer></body></html>",
         "hiddenValidation": {
           "domChecks": [
-            {
-              "selector": "html",
-              "minCount": 1,
-              "attr": {
-                "lang": "es"
-              }
-            },
             {
               "selector": "body > a",
               "minCount": 1,
@@ -1516,14 +1449,14 @@ export const unit7 = {
               }
             },
             {
-              "selector": "fieldset > button",
+              "selector": "form > button",
               "minCount": 1,
               "attr": {
                 "type": "submit"
               }
             },
             {
-              "selector": "fieldset > button",
+              "selector": "form > button",
               "minCount": 1,
               "textIncludes": "Enviar"
             },

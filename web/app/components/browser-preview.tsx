@@ -41,6 +41,27 @@ function escapeCssMarkup(source: string): string {
   return source.replace(/</g, "\\3C ");
 }
 
+function extractHtmlDocumentParts(source: string): { headStyles: string; bodyMarkup: string } {
+  const headMatches = Array.from(source.matchAll(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/gi));
+  const headStyles = headMatches
+    .flatMap((headMatch) => Array.from(headMatch[1].matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)))
+    .map((styleMatch) => escapeCssMarkup(styleMatch[1]))
+    .join("\n");
+
+  const bodyMatch = /<body\b[^>]*>([\s\S]*?)<\/body\s*>/i.exec(source);
+  if (bodyMatch) {
+    return { headStyles, bodyMarkup: bodyMatch[1] };
+  }
+
+  const strippedWrapper = source
+    .replace(/<!doctype[^>]*>/gi, "")
+    .replace(/<\/?html\b[^>]*>/gi, "")
+    .replace(/<head\b[^>]*>[\s\S]*?<\/head\s*>/gi, "")
+    .replace(/<\/?body\b[^>]*>/gi, "");
+
+  return { headStyles, bodyMarkup: strippedWrapper };
+}
+
 export function BrowserPreview({ language, code, previewHtml, locale, title }: BrowserPreviewProps) {
   const t = messages(locale);
   const [viewport, setViewport] = useState<"mobile" | "desktop">("desktop");
@@ -49,11 +70,13 @@ export function BrowserPreview({ language, code, previewHtml, locale, title }: B
     const codeResult = stripUnsafeMarkup(code);
     const fixtureResult = stripUnsafeMarkup(previewHtml || DEFAULT_SAMPLE_HTML);
     const htmlSource = language === "html" ? codeResult.markup : fixtureResult.markup;
-    const styles = language === "css" ? escapeCssMarkup(codeResult.markup) : "";
+    const { headStyles, bodyMarkup } = extractHtmlDocumentParts(htmlSource);
+    const styles = language === "css"
+      ? [headStyles, escapeCssMarkup(codeResult.markup)].filter(Boolean).join("\n")
+      : headStyles;
     const parsed = typeof DOMParser === "undefined"
       ? null
       : new DOMParser().parseFromString(htmlSource, "text/html");
-    const bodyMarkup = parsed ? Array.from(parsed.body.childNodes).map((node) => new XMLSerializer().serializeToString(node)).join("") : htmlSource;
     const tree = parsed ? Array.from(parsed.body.querySelectorAll("*")).map((node) => node.tagName.toLowerCase()) : [];
     const cssRules = language === "css" ? Array.from(codeResult.markup.matchAll(/([^{}]+)\{[^{}]*\}/g)) : [];
     const selectors = cssRules.map((match) => match[1].trim()).filter((selector) => selector && !selector.startsWith("@"));
@@ -68,9 +91,9 @@ export function BrowserPreview({ language, code, previewHtml, locale, title }: B
   }, [code, language, previewHtml]);
 
   const srcDoc = useMemo(() => {
-    const stylesheet = language === "css" ? `<style>${safe.styles}</style>` : "";
+    const stylesheet = safe.styles ? `<style>${safe.styles}</style>` : "";
     return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none';"><style>${BASE_STYLES}</style>${stylesheet}</head><body>${safe.html}</body></html>`;
-  }, [language, locale, safe.html, safe.styles]);
+  }, [locale, safe.html, safe.styles]);
 
   return (
     <section className="browser-preview-card" aria-label={title ?? t.browserPreview.title}>

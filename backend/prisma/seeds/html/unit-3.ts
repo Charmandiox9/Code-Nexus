@@ -47,7 +47,7 @@ export const unit3 = {
             "initialCode": "<table>\n  <!-- Agrega caption y dos filas aquí -->\n</table>",
             "expectedOutput": "DOM verificado: table > caption=\"Planes mensuales\" | tr=2 | th=2 (\"Plan\", \"Precio\") | td=2 (\"Básico\", \"9 EUR\")",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head></head><body><table><caption></caption><tbody><tr><th></th><td></td><th>Plan</th><th>Precio</th><td>Básico</td><td>9 EUR</td></tr></tbody><caption>Planes mensuales</caption></table></body></html>",
+            "referenceSolution": "<table>\n  <caption>Planes mensuales</caption>\n  <tr><th>Plan</th><th>Precio</th></tr>\n  <tr><td>Básico</td><td>9 EUR</td></tr>\n</table>",
             "mustContain": [
               "<caption>Planes mensuales</caption>",
               "<th>Plan</th>",
@@ -59,16 +59,17 @@ export const unit3 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "caption",
-                  "minCount": 1
+                  "selector": "table > caption:first-child",
+                  "minCount": 1,
+                  "textIncludes": "Planes mensuales"
                 },
                 {
-                  "selector": "th",
-                  "minCount": 1
+                  "selector": "table th",
+                  "minCount": 2
                 },
                 {
-                  "selector": "td",
-                  "minCount": 1
+                  "selector": "table td",
+                  "minCount": 2
                 }
               ]
             }
@@ -76,12 +77,12 @@ export const unit3 = {
           {
             "id": "html-u3-l1-ex2",
             "title": "Reemplazar falsos encabezados en negrita",
-            "prompt": "Corrige la primera fila de la tabla cambiando los <td><strong>...</strong></td> por <th>...</th> sin alterar los textos (Ruta, Duración), y agrega <p>? No, convierte el <p>Rutas de senderismo</p> superior en <caption>Rutas de senderismo</caption> dentro de <table>.",
+            "prompt": "Corrige la primera fila de la tabla cambiando los <td><strong>...</strong></td> por <th>...</th> sin alterar los textos (Ruta, Duración), y convierte el <p>Rutas de senderismo</p> superior en <caption>Rutas de senderismo</caption> dentro de <table>.",
             "hint": "Mueve el texto del título a <caption> justo después de <table> y usa <th> en lugar de <td><strong>.",
             "initialCode": "<p>Rutas de senderismo</p>\n<table>\n  <tr>\n    <td><strong>Ruta</strong></td>\n    <td><strong>Duración</strong></td>\n  </tr>\n  <tr>\n    <td>Valle Verde</td>\n    <td>2 horas</td>\n  </tr>\n</table>",
             "expectedOutput": "DOM verificado: p=0 | table > caption:first-child=\"Rutas de senderismo\" | tr[0] > th=2 | strong=0",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head></head><body><table><caption></caption><tbody><tr><th></th><th>Ruta</th><th>Duración</th></tr></tbody><caption>Rutas de senderismo</caption></table></body></html>",
+            "referenceSolution": "<table>\n  <caption>Rutas de senderismo</caption>\n  <tr>\n    <th>Ruta</th>\n    <th>Duración</th>\n  </tr>\n  <tr>\n    <td>Valle Verde</td>\n    <td>2 horas</td>\n  </tr>\n</table>",
             "mustContain": [
               "<caption>Rutas de senderismo</caption>",
               "<th>Ruta</th>",
@@ -94,12 +95,21 @@ export const unit3 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "caption",
-                  "minCount": 1
+                  "selector": "table > caption:first-child",
+                  "minCount": 1,
+                  "textIncludes": "Rutas de senderismo"
                 },
                 {
-                  "selector": "th",
-                  "minCount": 1
+                  "selector": "table th",
+                  "minCount": 2
+                },
+                {
+                  "selector": "strong",
+                  "maxCount": 0
+                },
+                {
+                  "selector": "p",
+                  "maxCount": 0
                 }
               ]
             }
@@ -112,7 +122,7 @@ export const unit3 = {
             "initialCode": "<table>\n  <tr>\n    <th>Mes</th>\n    <th>Consumo</th>\n  </tr>\n  <tr>\n    <td>Enero</td>\n    <td>155 kWh</td>\n  </tr>\n  <tr>\n    <td>Febrero</td>\n  </tr>\n  <caption>Consumo eléctrico</caption>\n</table>",
             "expectedOutput": "DOM verificado: table > caption:first-child=\"Consumo eléctrico\" | tr=3 | cada tr tiene exactamente 2 celdas",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head></head><body><table><caption></caption><tbody><tr><td></td><td>140 kWh</td></tr></tbody><caption>Consumo eléctrico</caption></table></body></html>",
+            "referenceSolution": "<table>\n  <caption>Consumo eléctrico</caption>\n  <tr>\n    <th>Mes</th>\n    <th>Consumo</th>\n  </tr>\n  <tr>\n    <td>Enero</td>\n    <td>155 kWh</td>\n  </tr>\n  <tr>\n    <td>Febrero</td>\n    <td>140 kWh</td>\n  </tr>\n</table>",
             "mustContain": [
               "<caption>Consumo eléctrico</caption>",
               "<td>140 kWh</td>"
@@ -121,12 +131,13 @@ export const unit3 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "caption",
-                  "minCount": 1
+                  "selector": "table > caption:first-child",
+                  "minCount": 1,
+                  "textIncludes": "Consumo eléctrico"
                 },
                 {
-                  "selector": "td",
-                  "minCount": 1
+                  "selector": "table td",
+                  "minCount": 4
                 }
               ]
             }
@@ -139,7 +150,7 @@ export const unit3 = {
             "initialCode": "<main>\n  <h1>Evaluación del Módulo</h1>\n  <!-- Construye aquí la tabla completa -->\n</main>",
             "expectedOutput": "DOM verificado: main > h1=\"Evaluación del Módulo\" | main > table > caption | tr=4 | th=3 | td=9",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head></head><body><table><caption></caption><tbody><tr><th></th><td></td><th>Estudiante</th><th>Práctica</th><th>Estado</th><td>Lucía</td><td>9.8</td></tr></tbody><caption>Notas finales del grupo A</caption></table></body></html>",
+            "referenceSolution": "<main>\n  <h1>Evaluación del Módulo</h1>\n  <table>\n    <caption>Notas finales del grupo A</caption>\n    <tr><th>Estudiante</th><th>Práctica</th><th>Estado</th></tr>\n    <tr><td>Lucía</td><td>9.2</td><td>Aprobada</td></tr>\n    <tr><td>Mateo</td><td>8.5</td><td>Aprobado</td></tr>\n    <tr><td>Sofía</td><td>9.8</td><td>Aprobada</td></tr>\n  </table>\n</main>",
             "mustContain": [
               "<table>",
               "<caption>Notas finales del grupo A</caption>",
@@ -153,20 +164,22 @@ export const unit3 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "table",
-                  "minCount": 1
+                  "selector": "main > h1",
+                  "minCount": 1,
+                  "textIncludes": "Evaluación del Módulo"
                 },
                 {
-                  "selector": "caption",
-                  "minCount": 1
+                  "selector": "main > table > caption:first-child",
+                  "minCount": 1,
+                  "textIncludes": "Notas finales del grupo A"
                 },
                 {
-                  "selector": "th",
-                  "minCount": 1
+                  "selector": "table th",
+                  "minCount": 3
                 },
                 {
-                  "selector": "td",
-                  "minCount": 1
+                  "selector": "table td",
+                  "minCount": 9
                 }
               ]
             }
@@ -213,7 +226,7 @@ export const unit3 = {
             "initialCode": "<table>\n  <caption>Catálogo de libros</caption>\n  <tr>\n    <th>Título</th>\n    <th>Páginas</th>\n  </tr>\n  <tr>\n    <td>Semántica Web</td>\n    <td>210</td>\n  </tr>\n</table>",
             "expectedOutput": "DOM verificado: table > caption | thead > tr > th[scope=\"col\"]=2 | tbody > tr > td=2",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head></head><body><table><thead></thead><tbody><tr><th scope=\"col\"></th></tr></tbody></table></body></html>",
+            "referenceSolution": "<table>\n  <caption>Catálogo de libros</caption>\n  <thead>\n    <tr>\n      <th scope=\"col\">Título</th>\n      <th scope=\"col\">Páginas</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Semántica Web</td>\n      <td>210</td>\n    </tr>\n  </tbody>\n</table>",
             "mustContain": [
               "<thead>",
               "</thead>",
@@ -225,16 +238,17 @@ export const unit3 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "thead",
-                  "minCount": 1
+                  "selector": "table > caption:first-child",
+                  "minCount": 1,
+                  "textIncludes": "Catálogo de libros"
                 },
                 {
-                  "selector": "tbody",
-                  "minCount": 1
+                  "selector": "thead th[scope=\"col\"]",
+                  "minCount": 2
                 },
                 {
-                  "selector": "th[scope=\"col\"]",
-                  "minCount": 1
+                  "selector": "tbody td",
+                  "minCount": 2
                 }
               ]
             }
@@ -260,18 +274,12 @@ export const unit3 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "th",
-                  "minCount": 1,
-                  "attr": {
-                    "scope": "row"
-                  }
+                  "selector": "tbody th[scope=\"row\"]",
+                  "minCount": 2
                 },
                 {
-                  "selector": "th",
-                  "minCount": 1,
-                  "attr": {
-                    "scope": "col"
-                  }
+                  "selector": "thead th[scope=\"col\"]",
+                  "minCount": 3
                 }
               ]
             }
@@ -284,7 +292,7 @@ export const unit3 = {
             "initialCode": "<table>\n  <caption>Envíos semanales</caption>\n  <thead>\n    <tr>\n      <th scope=\"col\">Almacén</th>\n      <th scope=\"col\">Paquetes</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <th scope=\"row\">Norte</th>\n      <td>120</td>\n    </tr>\n    <tr>\n      <th scope=\"row\">Sur</th>\n      <td>85</td>\n    </tr>\n    <tr>\n      <td>Total unidades</td>\n      <td>205</td>\n    </tr>\n  </tbody>\n</table>",
             "expectedOutput": "DOM verificado: tbody tr=2 | tfoot=1 | tfoot > tr > th[scope=\"row\"]=\"Total unidades\" + td=\"205\"",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><table><thead><tr><th scope=\"col\">Almacén</th><th scope=\"col\">Paquetes</th></tr></thead><tbody><tr><th scope=\"row\">Norte</th><td>120</td></tr><tr><th scope=\"row\">Sur</th><td>85</td></tr></tbody><tfoot><tr><th scope=\"row\">Total unidades</th><td>205</td></tr></tfoot></table></body></html>",
+            "referenceSolution": "<table>\n  <caption>Envíos semanales</caption>\n  <thead>\n    <tr>\n      <th scope=\"col\">Almacén</th>\n      <th scope=\"col\">Paquetes</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <th scope=\"row\">Norte</th>\n      <td>120</td>\n    </tr>\n    <tr>\n      <th scope=\"row\">Sur</th>\n      <td>85</td>\n    </tr>\n  </tbody>\n  <tfoot>\n    <tr>\n      <th scope=\"row\">Total unidades</th>\n      <td>205</td>\n    </tr>\n  </tfoot>\n</table>",
             "mustContain": [
               "<tfoot>",
               "<th scope=\"row\">Total unidades</th>",
@@ -297,16 +305,19 @@ export const unit3 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "tfoot",
-                  "minCount": 1
+                  "selector": "tbody > tr",
+                  "minCount": 2,
+                  "maxCount": 2
                 },
                 {
-                  "selector": "th[scope=\"row\"]",
-                  "minCount": 1
+                  "selector": "tfoot > tr > th[scope=\"row\"]",
+                  "minCount": 1,
+                  "textIncludes": "Total unidades"
                 },
                 {
-                  "selector": "td",
-                  "minCount": 1
+                  "selector": "tfoot > tr > td",
+                  "minCount": 1,
+                  "textIncludes": "205"
                 }
               ]
             }
@@ -349,12 +360,12 @@ export const unit3 = {
                   "minCount": 1
                 },
                 {
-                  "selector": "th[scope=\"col\"]",
-                  "minCount": 1
+                  "selector": "thead th[scope=\"col\"]",
+                  "minCount": 3
                 },
                 {
                   "selector": "th[scope=\"row\"]",
-                  "minCount": 1
+                  "minCount": 3
                 }
               ]
             }
@@ -401,7 +412,7 @@ export const unit3 = {
             "initialCode": "<table>\n  <caption>Gastos de viaje</caption>\n  <thead>\n    <tr>\n      <th scope=\"col\">Concepto</th>\n      <th scope=\"col\">Ciudad</th>\n      <th scope=\"col\">Importe</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <th scope=\"row\">Tren</th>\n      <td>Valencia</td>\n      <td>120 EUR</td>\n    </tr>\n    <tr>\n      <th scope=\"row\">Hotel</th>\n      <td>Valencia</td>\n      <td>220 EUR</td>\n    </tr>\n  </tbody>\n  <tfoot>\n    <!-- Añade la fila con colspan=\"2\" aquí -->\n  </tfoot>\n</table>",
             "expectedOutput": "DOM verificado: tfoot > tr > th[scope=\"row\"][colspan=\"2\"]=\"Total general\" + td=\"340 EUR\" (suma lógica = 3 columnas)",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head></head><body><table><tfoot></tfoot><tbody><tr><th colspan=\"2\"></th><td></td><td>340 EUR</td></tr></tbody></table><p>Total general</p></body></html>",
+            "referenceSolution": "<table>\n  <caption>Gastos de viaje</caption>\n  <thead>\n    <tr>\n      <th scope=\"col\">Concepto</th>\n      <th scope=\"col\">Ciudad</th>\n      <th scope=\"col\">Importe</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <th scope=\"row\">Tren</th>\n      <td>Valencia</td>\n      <td>120 EUR</td>\n    </tr>\n    <tr>\n      <th scope=\"row\">Hotel</th>\n      <td>Valencia</td>\n      <td>220 EUR</td>\n    </tr>\n  </tbody>\n  <tfoot>\n    <tr>\n      <th scope=\"row\" colspan=\"2\">Total general</th>\n      <td>340 EUR</td>\n    </tr>\n  </tfoot>\n</table>",
             "mustContain": [
               "<tfoot>",
               "colspan=\"2\"",
@@ -412,16 +423,14 @@ export const unit3 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "tfoot",
-                  "minCount": 1
+                  "selector": "tfoot > tr > th[scope=\"row\"][colspan=\"2\"]",
+                  "minCount": 1,
+                  "textIncludes": "Total general"
                 },
                 {
-                  "selector": "th[colspan=\"2\"]",
-                  "minCount": 1
-                },
-                {
-                  "selector": "td",
-                  "minCount": 1
+                  "selector": "tfoot > tr > td",
+                  "minCount": 1,
+                  "textIncludes": "340 EUR"
                 }
               ]
             }
@@ -434,7 +443,7 @@ export const unit3 = {
             "initialCode": "<table>\n  <caption>Guardias de equipo</caption>\n  <thead>\n    <tr>\n      <th scope=\"col\">Área</th>\n      <th scope=\"col\">Inicio</th>\n      <th scope=\"col\">Responsable</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <th scope=\"row\">Soporte</th>\n      <td>09:00</td>\n      <td>Elena</td>\n    </tr>\n    <tr>\n      <th scope=\"row\">Soporte</th>\n      <td>14:00</td>\n      <td>Carlos</td>\n    </tr>\n  </tbody>\n</table>",
             "expectedOutput": "DOM verificado: tbody > tr[0] > th[rowspan=\"2\"]=\"Soporte\" (3 celdas) | tbody > tr[1] tiene 2 td (\"14:00\", \"Carlos\")",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head></head><body><table><tbody><tr><th rowspan=\"2\"></th><td></td><td>14:00</td><td>Carlos</td></tr></tbody></table></body></html>",
+            "referenceSolution": "<table>\n  <caption>Guardias de equipo</caption>\n  <thead>\n    <tr>\n      <th scope=\"col\">Área</th>\n      <th scope=\"col\">Inicio</th>\n      <th scope=\"col\">Responsable</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <th scope=\"row\" rowspan=\"2\">Soporte</th>\n      <td>09:00</td>\n      <td>Elena</td>\n    </tr>\n    <tr>\n      <td>14:00</td>\n      <td>Carlos</td>\n    </tr>\n  </tbody>\n</table>",
             "mustContain": [
               "rowspan=\"2\"",
               "<td>14:00</td>",
@@ -444,12 +453,17 @@ export const unit3 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "th[rowspan=\"2\"]",
-                  "minCount": 1
+                  "selector": "tbody th[scope=\"row\"][rowspan=\"2\"]",
+                  "minCount": 1,
+                  "maxCount": 1
                 },
                 {
-                  "selector": "td",
-                  "minCount": 1
+                  "selector": "tbody th",
+                  "maxCount": 1
+                },
+                {
+                  "selector": "tbody td",
+                  "minCount": 4
                 }
               ]
             }
@@ -462,7 +476,7 @@ export const unit3 = {
             "initialCode": "<table>\n  <caption>Ventas por trimestre</caption>\n  <thead>\n    <tr>\n      <th id=\"vend\" rowspan=\"2\" scope=\"col\">Comercial</th>\n      <th id=\"eu\" colspan=\"2\" scope=\"colgroup\">Europa</th>\n    </tr>\n    <tr>\n      <th id=\"q1\" headers=\"eu\" scope=\"col\">Q1</th>\n      <th id=\"q2\" headers=\"eu\" scope=\"col\">Q2</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <th id=\"ana\" scope=\"row\">Ana</th>\n      <td>40</td>\n      <td>55</td>\n    </tr>\n  </tbody>\n</table>",
             "expectedOutput": "DOM verificado: td[0][headers=\"ana eu q1\"]=\"40\" | td[1][headers=\"ana eu q2\"]=\"55\"",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><table><thead><tr><th id=\"ana\">Ana</th><th id=\"eu\">Europa</th><th id=\"q1\">T1</th><th id=\"q2\">T2</th></tr></thead><tbody><tr><th scope=\"row\">Ana</th><td headers=\"ana eu q1\">12</td><td headers=\"ana eu q2\">15</td></tr></tbody></table></body></html>",
+            "referenceSolution": "<table>\n  <caption>Ventas por trimestre</caption>\n  <thead>\n    <tr>\n      <th id=\"vend\" rowspan=\"2\" scope=\"col\">Comercial</th>\n      <th id=\"eu\" colspan=\"2\" scope=\"colgroup\">Europa</th>\n    </tr>\n    <tr>\n      <th id=\"q1\" headers=\"eu\" scope=\"col\">Q1</th>\n      <th id=\"q2\" headers=\"eu\" scope=\"col\">Q2</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <th id=\"ana\" scope=\"row\">Ana</th>\n      <td headers=\"ana eu q1\">40</td>\n      <td headers=\"ana eu q2\">55</td>\n    </tr>\n  </tbody>\n</table>",
             "mustContain": [
               "headers=\"ana eu q1\"",
               "headers=\"ana eu q2\""
@@ -507,13 +521,6 @@ export const unit3 = {
             "mustNotContain": [],
             "hiddenValidation": {
               "domChecks": [
-                {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
-                },
                 {
                   "selector": "body > div",
                   "minCount": 1,
@@ -604,7 +611,7 @@ export const unit3 = {
           "C: Va dentro de <td> para resaltar cifras en negrita.",
           "D: Sustituye al atributo alt de las imágenes dentro de la tabla."
         ],
-        "correctIndex": 0,
+        "correctIndex": 1,
         "explanation": "<caption> debe ser el primer hijo directo de <table> para que lectores de pantalla y navegadores asocien inmediatamente el título con los datos tabulares."
       },
       {
@@ -628,7 +635,7 @@ export const unit3 = {
           "C: <th scope=\"row\">",
           "D: <caption scope=\"row\">"
         ],
-        "correctIndex": 0,
+        "correctIndex": 2,
         "explanation": "scope=\"row\" solo se aplica sobre celdas <th> para indicar que ese encabezado identifica todos los datos de su fila horizontal."
       },
       {
@@ -640,7 +647,7 @@ export const unit3 = {
           "C: 5 celdas.",
           "D: 3 celdas."
         ],
-        "correctIndex": 0,
+        "correctIndex": 3,
         "explanation": "La celda con rowspan=\"2\" ocupa automáticamente la primera columna de la fila siguiente, por lo que esa segunda fila solo debe declarar las 3 celdas restantes."
       },
       {
@@ -652,7 +659,7 @@ export const unit3 = {
           "C: Convierte automáticamente la tabla en un formulario editable.",
           "D: Elimina la necesidad de usar <tr> en el cuerpo de la tabla."
         ],
-        "correctIndex": 0,
+        "correctIndex": 1,
         "explanation": "En tablas complejas con encabezados jerárquicos, headers enumera los id exactos de todas las cabeceras que describen una celda <td>."
       },
       {
@@ -677,32 +684,26 @@ export const unit3 = {
         "initialCode": "<!-- Construye la tabla presupuestaria completa -->",
         "expectedOutput": "La práctica cumple las comprobaciones de la unidad.",
         "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-        "referenceSolution": "<!doctype html><html lang=\"es\"><body><table><caption>Presupuesto anual</caption><thead><tr><th scope=\"col\">Crea</th><th scope=\"col\">Monto</th></tr></thead><tbody><tr><th scope=\"row\">Operaciones</th><td>100</td></tr></tbody><tfoot><tr><th scope=\"row\">Total</th><td>100</td></tr></tfoot></table></body></html>",
+        "referenceSolution": "<table>\n  <caption>Presupuesto anual</caption>\n  <thead>\n    <tr><th scope=\"col\">Partida</th><th scope=\"col\">Asignado</th><th scope=\"col\">Ejecutado</th></tr>\n  </thead>\n  <tbody>\n    <tr><th scope=\"row\">Materiales</th><td>500</td><td>460</td></tr>\n    <tr><th scope=\"row\">Logística</th><td>300</td><td>290</td></tr>\n  </tbody>\n  <tfoot>\n    <tr><th scope=\"row\">Total</th><td>800</td><td>750</td></tr>\n  </tfoot>\n</table>",
         "hiddenValidation": {
           "domChecks": [
             {
-              "selector": "caption",
-              "minCount": 1
+              "selector": "table > caption:first-child",
+              "minCount": 1,
+              "textIncludes": "Presupuesto anual"
             },
             {
-              "selector": "thead",
-              "minCount": 1
+              "selector": "thead th[scope=\"col\"]",
+              "minCount": 3
             },
             {
-              "selector": "tbody",
-              "minCount": 1
+              "selector": "tbody th[scope=\"row\"]",
+              "minCount": 2
             },
             {
-              "selector": "tfoot",
-              "minCount": 1
-            },
-            {
-              "selector": "th[scope=\"col\"]",
-              "minCount": 1
-            },
-            {
-              "selector": "th[scope=\"row\"]",
-              "minCount": 1
+              "selector": "tfoot th[scope=\"row\"]",
+              "minCount": 1,
+              "textIncludes": "Total"
             }
           ]
         },
@@ -725,23 +726,28 @@ export const unit3 = {
         "initialCode": "<table>\n  <caption>Agenda de salas</caption>\n  <!-- Completa thead y tbody -->\n</table>",
         "expectedOutput": "La práctica cumple las comprobaciones de la unidad.",
         "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-        "referenceSolution": "<!doctype html><html lang=\"es\"><body><table><thead><tr><th scope=\"col\">Aula</th><th scope=\"col\">Horario</th><th scope=\"col\">Día</th></tr></thead><tbody><tr><th scope=\"row\" rowspan=\"2\">Aula A</th><td>Mañana</td><td>Lunes</td></tr><tr><td>Tarde</td><td>Martes</td></tr></tbody><tfoot><tr><th scope=\"row\" colspan=\"2\">Cierre general</th><td>16:00</td></tr></tfoot></table></body></html>",
+        "referenceSolution": "<table>\n  <caption>Agenda de salas</caption>\n  <thead>\n    <tr><th scope=\"col\">Sala</th><th scope=\"col\">Franja</th><th scope=\"col\">Actividad</th></tr>\n  </thead>\n  <tbody>\n    <tr><th scope=\"row\" rowspan=\"2\">Aula A</th><td>09:00</td><td>Seminario</td></tr>\n    <tr><td>11:00</td><td>Debate</td></tr>\n    <tr><th scope=\"row\" colspan=\"2\">Cierre general</th><td>13:00</td></tr>\n  </tbody>\n</table>",
         "hiddenValidation": {
           "domChecks": [
             {
-              "selector": "th[rowspan=\"2\"]",
+              "selector": "table > caption:first-child",
+              "minCount": 1,
+              "textIncludes": "Agenda de salas"
+            },
+            {
+              "selector": "thead th[scope=\"col\"]",
+              "minCount": 3
+            },
+            {
+              "selector": "tbody > tr",
+              "minCount": 3
+            },
+            {
+              "selector": "tbody th[scope=\"row\"][rowspan=\"2\"]",
               "minCount": 1
             },
             {
-              "selector": "th[colspan=\"2\"]",
-              "minCount": 1
-            },
-            {
-              "selector": "th[scope=\"row\"][rowspan=\"2\"]",
-              "minCount": 1
-            },
-            {
-              "selector": "th[scope=\"row\"][colspan=\"2\"]",
+              "selector": "tbody th[scope=\"row\"][colspan=\"2\"]",
               "minCount": 1
             }
           ]
@@ -765,13 +771,6 @@ export const unit3 = {
         "referenceSolution": "<!doctype html><html lang=\"es\"><body><div role=\"region\" aria-labelledby=\"cap-rep\" tabindex=\"0\"><table><caption id=\"cap-rep\">Comparativa regional</caption><thead><tr><th id=\"prod\" rowspan=\"2\" scope=\"col\">Producto</th><th id=\"amer\" colspan=\"2\" scope=\"colgroup\">América</th></tr><tr><th id=\"sur\" headers=\"amer\" scope=\"col\">Sur</th><th id=\"norte\" headers=\"amer\" scope=\"col\">Norte</th></tr></thead><tbody><tr><th id=\"cafe\" scope=\"row\">Café</th><td headers=\"cafe amer sur\">80</td><td headers=\"cafe amer norte\">65</td></tr></tbody></table></div></body></html>",
         "hiddenValidation": {
           "domChecks": [
-            {
-              "selector": "html",
-              "minCount": 1,
-              "attr": {
-                "lang": "es"
-              }
-            },
             {
               "selector": "body > div",
               "minCount": 1,

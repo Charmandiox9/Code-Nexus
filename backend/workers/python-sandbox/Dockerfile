@@ -17,7 +17,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     postgresql-client \
     && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
     && apt-get install -y nodejs \
-    && npm install -g typescript @types/node \
+    && npm install -g typescript @types/node express@4.21.2 \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
@@ -36,7 +36,8 @@ RUN set -eux; \
     /usr/local/go/bin/go version
 
 ENV PATH="/usr/local/go/bin:${PATH}" \
-    GOTOOLCHAIN=local
+    GOTOOLCHAIN=local \
+    NODE_PATH=/usr/lib/node_modules
 
 # Instalar Rust via rustup (versión estable, evita el rustc desactualizado de apt)
 ENV RUSTUP_HOME=/usr/local/rustup \

@@ -32,6 +32,9 @@ export class ExecutionResult {
   @Field(() => Boolean, { nullable: true })
   correct?: boolean | null;
 
+  @Field(() => Boolean, { nullable: true })
+  flagValidated?: boolean;
+
   @Field(() => String, { nullable: true })
   feedback?: string;
 

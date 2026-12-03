@@ -39,8 +39,10 @@ export type SandboxTemplate = {
 const EXECUTABLE_EXTENSIONS_BY_LANGUAGE: Record<string, readonly string[]> = {
   python: [".py"],
   "python-cientifico": [".py"],
+  "ciberseguridad-ctf": [".py"],
   go: [".go"],
   javascript: [".js"],
+  "express-node": [".js"],
   typescript: [".ts"],
   java: [".java"],
   c: [".c"],
@@ -278,6 +280,37 @@ export function getSandboxTemplate(
   sqlMode: SandboxSqlMode = "pagila",
 ): SandboxTemplate {
   switch (language) {
+    case "ciberseguridad-ctf":
+      return getSandboxTemplate("python", sqlMode);
+    case "express-node":
+      return {
+        entryFile: "server.js",
+        files: [
+          {
+            path: "server.js",
+            content: [
+              'const express = require("express");',
+              'const registerRoutes = require("./routes");',
+              "const app = express();",
+              "registerRoutes(app);",
+              'const server = app.listen(0, "127.0.0.1", () => {',
+              '  console.log("Express sandbox ready");',
+              "  server.close();",
+              "});",
+              "",
+            ].join("\n"),
+          },
+          {
+            path: "routes.js",
+            content: [
+              "module.exports = function registerRoutes(app) {",
+              '  app.get("/health", (_req, res) => res.json({ status: "ok" }));',
+              "};",
+              "",
+            ].join("\n"),
+          },
+        ],
+      };
     case "html":
       return {
         entryFile: "index.html",

@@ -1230,10 +1230,16 @@ export function SandboxWorkbench({
 
           {(language === "html" || language === "css") && (() => {
             const previewFile = language === "html"
-              ? files.find((file) => getFileExtension(file.path) === ".html")
-              : files.find((file) => file.path === currentFile?.path && getFileExtension(file.path) === ".css")
+              ? (currentFile && getFileExtension(currentFile.path) === ".html" ? currentFile : undefined)
+                ?? files.find((file) => file.path === entryFile && getFileExtension(file.path) === ".html")
+                ?? files.find((file) => getFileExtension(file.path) === ".html")
+              : (currentFile && getFileExtension(currentFile.path) === ".css" ? currentFile : undefined)
+                ?? files.find((file) => file.path === entryFile && getFileExtension(file.path) === ".css")
                 ?? files.find((file) => getFileExtension(file.path) === ".css");
-            const fixture = language === "css" ? files.find((file) => getFileExtension(file.path) === ".html")?.content : undefined;
+            const fixture = language === "css"
+              ? ((currentFile && getFileExtension(currentFile.path) === ".html" ? currentFile : undefined)
+                ?? files.find((file) => getFileExtension(file.path) === ".html"))?.content
+              : undefined;
             return previewFile ? (
               <BrowserPreview language={language} code={previewFile.content} previewHtml={fixture} locale={locale} />
             ) : null;

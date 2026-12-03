@@ -199,6 +199,8 @@ La arquitectura web separa tokens y layout puro CSS en `web/app/globals.css`, re
 - Barra de progreso de lectura: `web/app/components/reading-progress.tsx`
 - Visualizador interactivo de 3 pasos: `web/app/components/concept-visualizer.tsx`
 - Ejemplos ejecutables aislados en artículo: `web/app/components/runnable-example.tsx`
+- Vista previa sandboxed HTML/CSS (`<iframe sandbox="" srcDoc>`): `web/app/components/browser-preview.tsx`
+- Toolkit educativo del curso CTF (decodificador, hashes, registros sintéticos, SQLite en memoria, inspector HTTP por worker y envío de bandera): `web/app/components/ctf-toolkit-panel.tsx`
 - Editor de práctica multi-ejercicio y consola: `web/app/components/lesson-workbench.tsx`
 - Workbench de examen teórico + práctico de unidad: `web/app/components/unit-exam-workbench.tsx`
 - Puerta de bloqueo progresivo para lecciones y exámenes: `web/app/components/locked-gate.tsx`
@@ -206,6 +208,10 @@ La arquitectura web separa tokens y layout puro CSS en `web/app/globals.css`, re
 - Catálogo de interfaz y rutas localizadas: `web/lib/i18n.ts`
 - Traducción de las primeras cinco lecciones por lenguaje: `web/lib/lesson-localization.ts`
 - Nombres, acentos (`--lang-accent-*`) y resúmenes de lenguajes: `web/lib/catalog.ts`
+
+### Tema de laboratorio CTF
+
+El curso `ciberseguridad-ctf` activa `data-course-theme="ctf-terminal"` en `CourseShell`. Conserva el sistema de color global y cambia sus tokens de superficie, borde, texto y acento para un terminal verde legible en tema claro y oscuro. El toolkit usa pestañas accesibles con navegación de teclado y controles de al menos 44 px; los fixtures que presenta son sintéticos. Las consultas SQLite se ejecutan en el worker Python contra una base nueva `:memory:` y el inspector HTTP solo se comunica con el servidor efímero del mismo worker mediante la API de CodeNexus.
 - Seguimiento de fases y criterios de aceptación: `PLAN_MEJORAS_WEB.md`
 
 ## Checklist de cambios de diseño

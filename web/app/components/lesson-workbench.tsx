@@ -9,6 +9,9 @@ import { localizedPath, localizeBackendMessage, messages, type Locale } from "@/
 import { RichContent } from "./rich-content";
 import { BrowserPreview } from "./browser-preview";
 import { ExecutionArtifacts, normalizeExecutionArtifacts } from "./execution-artifacts";
+import { CtfToolkitPanel, type CtfHttpProbe } from "./ctf-toolkit-panel";
+
+type LessonLabFile = { path: string; content: string };
 
 const PracticeEditor = dynamic(() => import("./practice-editor").then((module) => module.PracticeEditor), { ssr: false });
 
@@ -20,6 +23,7 @@ export type LessonExercise = {
   initialCode: string;
   expectedOutput: string;
   previewHtml?: string | null;
+  labFiles?: LessonLabFile[] | null;
 };
 
 type Props = {
@@ -30,6 +34,8 @@ type Props = {
   accountId?: string;
   initialCode: string;
   expectedOutput: string | null;
+  previewHtml?: string | null;
+  labFiles?: LessonLabFile[] | null;
   fallbackPrompt?: string | null;
   exercises?: LessonExercise[] | null;
   initialPassedExercises?: string[];
@@ -50,6 +56,8 @@ export function LessonWorkbench({
   accountId,
   initialCode,
   expectedOutput,
+  previewHtml,
+  labFiles,
   fallbackPrompt,
   exercises,
   initialPassedExercises,
@@ -74,9 +82,11 @@ export function LessonWorkbench({
         hint: "",
         initialCode,
         expectedOutput: expectedOutput ?? "",
+        previewHtml,
+        labFiles,
       },
     ];
-  }, [exercises, title, fallbackPrompt, initialCode, expectedOutput]);
+  }, [exercises, title, fallbackPrompt, initialCode, expectedOutput, previewHtml, labFiles]);
 
   const [passedIds, setPassedIds] = useState<string[]>(() => Array.from(new Set(initialPassedExercises ?? [])));
   const [activeIndex, setActiveIndex] = useState<number>(() => {
@@ -97,6 +107,7 @@ export function LessonWorkbench({
   const [resultState, setResultState] = useState<"idle" | "success" | "incorrect" | "error">("idle");
   const [feedback, setFeedback] = useState("");
   const [artifacts, setArtifacts] = useState<ReturnType<typeof normalizeExecutionArtifacts>>([]);
+  const [validatedFlagIds, setValidatedFlagIds] = useState<string[]>([]);
 
   const draftKey = `codenexus-code-draft:${accountId ?? "guest"}:${language}:${lessonId}:${activeExercise.id}:${starterRevision}`;
 
@@ -163,7 +174,7 @@ export function LessonWorkbench({
 
   const passedSet = useMemo(() => new Set(passedIds), [passedIds]);
 
-  async function runCode(source = code) {
+  async function runCode(source = code, options?: { flagSubmission?: string; httpProbe?: CtfHttpProbe }) {
     if (running) return;
     setRunning(true);
     setResultState("idle");
@@ -180,6 +191,8 @@ export function LessonWorkbench({
           lessonId,
           exerciseId: activeExercise.id,
           timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          ...(options?.flagSubmission ? { flagSubmission: options.flagSubmission } : {}),
+          ...(options?.httpProbe ? { httpProbe: options.httpProbe } : {}),
         }),
       });
       const result = await response.json();
@@ -203,6 +216,9 @@ export function LessonWorkbench({
       setFeedback(typeof result.feedback === "string" ? localizeBackendMessage(result.feedback, locale) : "");
 
       if (success) {
+        if (result.flagValidated === true) {
+          setValidatedFlagIds((previous) => previous.includes(activeExercise.id) ? previous : [...previous, activeExercise.id]);
+        }
         const serverPassed = Array.isArray(result.passedExercises)
           ? result.passedExercises.filter((id: unknown): id is string => typeof id === "string")
           : [];
@@ -316,6 +332,15 @@ export function LessonWorkbench({
         )}
       </div>
 
+      {language === "ciberseguridad-ctf" && (
+        <CtfToolkitPanel
+          locale={locale}
+          labFiles={activeExercise.labFiles ?? labFiles}
+          flagsFound={validatedFlagIds.length}
+          onSubmitFlag={(flag) => void runCode(code, { flagSubmission: flag })}
+          onHttpProbe={(httpProbe) => void runCode(code, { httpProbe })}
+        />
+      )}
       <section className="workbench" aria-label={`${t.editorName}: ${activeExercise.title}`}>
         {showExpectedOutput && (
           <div className="expected-output">

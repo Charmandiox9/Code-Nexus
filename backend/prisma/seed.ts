@@ -45,6 +45,8 @@ const SEEDER_MAP: Record<string, SeederFunction> = {
   css: async () => getCssSeed(),
   go: async () => getGoSeed(),
   'python-cientifico': getPythonScientificSeed,
+  'express-node': async () => require('./seeds/express-node').expressNodeSeed,
+  'ciberseguridad-ctf': async () => require('./seeds/ciberseguridad-ctf').getCiberseguridadCtfSeed(),
 };
 
 type PracticalItemWithSolution = {
@@ -65,12 +67,6 @@ function cloneHiddenValidation(
   hiddenValidation?: HiddenValidation,
 ): HiddenValidation | undefined {
   if (!hiddenValidation) return undefined;
-  if ('domChecks' in hiddenValidation || 'cssChecks' in hiddenValidation) {
-    return {
-      ...('domChecks' in hiddenValidation && hiddenValidation.domChecks ? { domChecks: hiddenValidation.domChecks.map((check) => ({ ...check, attr: check.attr ? { ...check.attr } : undefined, attrIncludes: check.attrIncludes ? { ...check.attrIncludes } : undefined })) } : {}),
-      ...('cssChecks' in hiddenValidation && hiddenValidation.cssChecks ? { cssChecks: hiddenValidation.cssChecks.map((check) => ({ ...check })) } : {}),
-    };
-  }
   return {
     ...(hiddenValidation.prefixCode !== undefined
       ? { prefixCode: hiddenValidation.prefixCode }
@@ -78,8 +74,15 @@ function cloneHiddenValidation(
     ...(hiddenValidation.sampleHarness !== undefined
       ? { sampleHarness: hiddenValidation.sampleHarness }
       : {}),
-    hiddenHarness: hiddenValidation.hiddenHarness,
-    hiddenExpectedOutput: hiddenValidation.hiddenExpectedOutput,
+    ...(hiddenValidation.hiddenHarness !== undefined ? { hiddenHarness: hiddenValidation.hiddenHarness } : {}),
+    ...(hiddenValidation.hiddenExpectedOutput !== undefined ? { hiddenExpectedOutput: hiddenValidation.hiddenExpectedOutput } : {}),
+    ...(hiddenValidation.domChecks ? { domChecks: hiddenValidation.domChecks.map((check) => ({ ...check, attr: check.attr ? { ...check.attr } : undefined, attrIncludes: check.attrIncludes ? { ...check.attrIncludes } : undefined })) } : {}),
+    ...(hiddenValidation.cssChecks ? { cssChecks: hiddenValidation.cssChecks.map((check) => ({ ...check })) } : {}),
+    ...(hiddenValidation.requireArtifact !== undefined ? { requireArtifact: hiddenValidation.requireArtifact } : {}),
+    ...(hiddenValidation.ctfMode !== undefined ? { ctfMode: hiddenValidation.ctfMode } : {}),
+    ...(hiddenValidation.expectedFlag !== undefined ? { expectedFlag: hiddenValidation.expectedFlag } : {}),
+    ...(hiddenValidation.labFiles !== undefined ? { labFiles: { ...hiddenValidation.labFiles } } : {}),
+    ...(hiddenValidation.probeRequest !== undefined ? { probeRequest: { ...hiddenValidation.probeRequest, headers: hiddenValidation.probeRequest.headers?.map((header) => ({ ...header })) } } : {}),
   };
 }
 

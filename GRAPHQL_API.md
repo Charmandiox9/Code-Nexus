@@ -117,7 +117,7 @@ Endpoints responsible for delivering content and validating user code.
 ### Queries
 
 #### `concepts`
-Retrieves active units and their lessons and exams. Pass an optional `languageSlug: String` to retrieve a single course. An exam includes public theory questions and practical prompts. HTML/CSS examples, exercises and exam tasks may include the public `previewHtml` fixture used by the isolated browser preview; hidden DOM/CSS grading rules and reference solutions are never returned.
+Retrieves active units and their lessons and exams. Pass an optional `languageSlug: String` to retrieve a single course. An exam includes public theory questions and practical prompts. HTML/CSS examples, exercises and exam tasks may include the public `previewHtml` fixture used by the isolated browser preview. CTF lessons and practical tasks may expose synthetic `labFiles { path content }`; expected flags, probe requests, hidden harnesses and reference solutions are never returned.
 *   **Returns**: `[Concept!]!`
 
 #### `learningProgress`
@@ -155,12 +155,15 @@ mutation {
     # sqlScope: "sandbox"
     # sandboxSessionId: "guest-session-uuid"
     # previewHtml: "<main><h1>Reference fixture</h1></main>" (CSS sandbox only)
+    # flagSubmission: "FLAG{...}" (CTF graded submissions only)
+    # httpProbe: { method: GET, path: "/health", headers: [{ name: "accept", value: "application/json" }] }
   }) {
     status
     stdout
     stderr
     executionTimeMs
     correct
+    flagValidated
     feedback
     artifacts {
       filename
@@ -177,8 +180,13 @@ mutation {
     *   `sandboxSessionId`: `String` identifying a guest sandbox session when isolating SQL without an authenticated user.
     *   `timeZone`: `String` (IANA timezone, e.g. `"America/Santiago"`) used for daily streak calculation on verified practice/exam runs.
     *   `previewHtml`: `String` (optional read-only HTML fixture for CSS evaluation in the free sandbox; graded tasks use their server-stored fixture).
+    *   `flagSubmission`: `String` (CTF flag candidate; checked server-side without revealing the expected flag).
+    *   `httpProbe`: `HttpProbeInput` with a fixed method, relative path, allowlisted headers and bounded body. It cannot specify a host, URL, port, or external target; the worker sends it only to the exercise server on its own loopback interface.
+        *   Shape: `{ method: GET | POST | PUT | PATCH | DELETE, path: String!, headers?: [{ name: String!, value: String! }], body?: String }`.
 *   **Note**: Multi-file `files` and `sqlScope: "sandbox"` are rejected on graded `lessonId`/`examId` submissions.
 *   **HTML/CSS validation**: `html` rejects executable scripts (except JSON-LD), inline event handlers and `javascript:` URLs. `css` rejects unsafe constructs and syntax errors. Graded tasks use server-side DOM/CSS checks; free runs return `correct: null` and do not affect learning progress or XP.
+*   **Express and Node.js**: `express-node` uses the JavaScript grammar and a preinstalled Express runtime. Exercise servers bind to `127.0.0.1` on an ephemeral port and are stopped after each bounded probe.
+*   **CTF labs**: `ciberseguridad-ctf` uses synthetic offline fixtures and a Python sandbox. Its toolkit performs local decoding/hashing/log filtering, runs SQLite in a fresh `:memory:` database, and sends HTTP probes through the worker. No browser request targets loopback, and hidden grading data is not part of GraphQL content.
 *   **Go and Python Científico**: `go` uses the pinned Go toolchain with module downloads disabled. `python-cientifico` runs NumPy, Pandas, SciPy and Matplotlib with bounded resources.
 *   **Execution artifacts**: `ExecutionResult.artifacts` contains at most four validated PNGs (`filename`, `mimeType: "image/png"`, `dataBase64`), each at most 512 KiB; SVG is rejected.
 *   **Returns**: `ExecutionResult!`

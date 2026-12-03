@@ -25,7 +25,9 @@ const grammars = {
   go,
   java,
   javascript,
+  "express-node": javascript,
   python,
+  "ciberseguridad-ctf": python,
   "python-cientifico": python,
   rust,
   sql: () => sql({ dialect: PostgreSQL }),
@@ -50,7 +52,7 @@ export function PracticeEditor({ language, label, value, readOnly = false, onCha
   useEffect(() => {
     if (!mount.current) return;
     const grammar = grammars[language as keyof typeof grammars];
-    const width = ["javascript", "typescript", "sql"].includes(language) ? 2 : 4;
+    const width = ["javascript", "express-node", "typescript", "sql"].includes(language) ? 2 : 4;
     const editor = new EditorView({
       parent: mount.current,
       state: EditorState.create({

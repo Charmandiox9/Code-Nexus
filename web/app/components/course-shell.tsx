@@ -123,6 +123,7 @@ export function CourseShell({
   return (
     <div
       className="course-shell"
+      data-course-theme={language.slug === "ciberseguridad-ctf" ? "ctf-terminal" : undefined}
       style={
         {
           "--lang-accent-light": language.color,

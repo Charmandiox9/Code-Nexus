@@ -67,12 +67,14 @@ export const unit1 = {
                   "minCount": 1
                 },
                 {
-                  "selector": "title",
-                  "minCount": 1
+                  "selector": "head > title",
+                  "minCount": 1,
+                  "textIncludes": "Portal de Lectura"
                 },
                 {
-                  "selector": "p",
-                  "minCount": 1
+                  "selector": "body > p",
+                  "minCount": 1,
+                  "textIncludes": "Bienvenido al portal"
                 }
               ]
             }
@@ -85,7 +87,7 @@ export const unit1 = {
             "initialCode": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <!-- Añade aquí el meta viewport y el title -->\n</head>\n<body>\n  <p>Lectura adaptada a pantalla</p>\n</body>\n</html>",
             "expectedOutput": "DOM verificado: html[lang=\"es\"] | meta[name=\"viewport\"][content=\"width=device-width, initial-scale=1.0\"] | title=\"Manual de Campo\" | p=\"Lectura adaptada a pantalla\"",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>Manual de Campo</title></head><body><p>Lectura adaptada a pantalla.</p></body></html>",
+            "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>Manual de Campo</title></head><body><p>Lectura adaptada a pantalla</p></body></html>",
             "mustContain": [
               "name=\"viewport\"",
               "width=device-width, initial-scale=1.0",
@@ -95,12 +97,25 @@ export const unit1 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "meta[name=\"viewport\"]",
+                  "selector": "html[lang=\"es\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "title",
-                  "minCount": 1
+                  "selector": "head > meta[name=\"viewport\"]",
+                  "minCount": 1,
+                  "attrIncludes": {
+                    "content": "width=device-width"
+                  }
+                },
+                {
+                  "selector": "head > title",
+                  "minCount": 1,
+                  "textIncludes": "Manual de Campo"
+                },
+                {
+                  "selector": "body > p",
+                  "minCount": 1,
+                  "textIncludes": "Lectura adaptada a pantalla"
                 }
               ]
             }
@@ -129,12 +144,22 @@ export const unit1 = {
                   "minCount": 1
                 },
                 {
-                  "selector": "title",
-                  "minCount": 1
+                  "selector": "head > title",
+                  "minCount": 1,
+                  "textIncludes": "Ficha Técnica"
                 },
                 {
-                  "selector": "p",
-                  "minCount": 1
+                  "selector": "head p",
+                  "maxCount": 0
+                },
+                {
+                  "selector": "body title",
+                  "maxCount": 0
+                },
+                {
+                  "selector": "body > p",
+                  "minCount": 1,
+                  "textIncludes": "Estado operativo"
                 }
               ]
             }
@@ -172,11 +197,10 @@ export const unit1 = {
                   }
                 },
                 {
-                  "selector": "head > meta",
+                  "selector": "head > meta[name=\"viewport\"]",
                   "minCount": 1,
-                  "attr": {
-                    "name": "viewport",
-                    "content": "width=device-width, initial-scale=1"
+                  "attrIncludes": {
+                    "content": "width=device-width"
                   }
                 },
                 {
@@ -246,7 +270,7 @@ export const unit1 = {
             "initialCode": "<h1>Boletín de Seguridad</h1>\n<!-- Añade h2, p, h3 y p aquí -->",
             "expectedOutput": "DOM verificado: h1=\"Boletín de Seguridad\" | h2=\"Actualizaciones\" | p[0]=\"Parche aplicado en servidores.\" | h3=\"Detalles técnicos\" | p[1]=\"Sin reinicios requeridos.\"",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!DOCTYPE html>\n<html><head><meta charset=\"UTF-8\"><title>Encabezados en secuencia correcta</title></head><body><h1>Boletín de Seguridad</h1>\n<h2>Actualizaciones</h2>\n<h3>Detalles técnicos</h3></body></html>",
+            "referenceSolution": "<h1>Boletín de Seguridad</h1>\n<h2>Actualizaciones</h2>\n<p>Parche aplicado en servidores.</p>\n<h3>Detalles técnicos</h3>\n<p>Sin reinicios requeridos.</p>",
             "mustContain": [
               "<h1>Boletín de Seguridad</h1>",
               "<h2>Actualizaciones</h2>",
@@ -259,15 +283,32 @@ export const unit1 = {
               "domChecks": [
                 {
                   "selector": "h1",
-                  "minCount": 1
+                  "minCount": 1,
+                  "textIncludes": "Boletín de Seguridad"
                 },
                 {
                   "selector": "h2",
-                  "minCount": 1
+                  "minCount": 1,
+                  "textIncludes": "Actualizaciones"
                 },
                 {
                   "selector": "h3",
-                  "minCount": 1
+                  "minCount": 1,
+                  "textIncludes": "Detalles técnicos"
+                },
+                {
+                  "selector": "p",
+                  "minCount": 2
+                },
+                {
+                  "selector": "p",
+                  "minCount": 1,
+                  "textIncludes": "Parche aplicado en servidores."
+                },
+                {
+                  "selector": "p",
+                  "minCount": 1,
+                  "textIncludes": "Sin reinicios requeridos."
                 }
               ]
             }
@@ -275,12 +316,12 @@ export const unit1 = {
           {
             "id": "html-u1-l2-ex2",
             "title": "Énfasis e importancia en aviso",
-            "prompt": "Redacta un único párrafo <p> que contenga el texto Atención: dentro de <strong>, seguido de confirma y la palabra ahora dentro de <em>, terminando con tu horario de entrega..",
+            "prompt": "Redacta un único párrafo <p> que contenga el texto Atención: dentro de <strong>, seguido de confirma y la palabra ahora dentro de <em>, terminando con tu horario de entrega.",
             "hint": "Escribe <p><strong>Atención:</strong> confirma <em>ahora</em> tu horario de entrega.</p>.",
             "initialCode": "<p><!-- Completa el texto con strong y em --></p>",
             "expectedOutput": "DOM verificado: p=1 | p > strong=\"Atención:\" | p > em=\"ahora\" | texto=\"Atención: confirma ahora tu horario de entrega.\"",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!DOCTYPE html>\n<html><head><meta charset=\"UTF-8\"><title>Énfasis e importancia en aviso</title></head><body><strong>Atención:</strong>\n<em>ahora</em></body></html>",
+            "referenceSolution": "<p><strong>Atención:</strong> confirma <em>ahora</em> tu horario de entrega.</p>",
             "mustContain": [
               "<strong>Atención:</strong>",
               "<em>ahora</em>"
@@ -292,12 +333,20 @@ export const unit1 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "strong",
-                  "minCount": 1
+                  "selector": "p",
+                  "minCount": 1,
+                  "maxCount": 1,
+                  "textIncludes": "Atención: confirma ahora tu horario de entrega."
                 },
                 {
-                  "selector": "em",
-                  "minCount": 1
+                  "selector": "p > strong",
+                  "minCount": 1,
+                  "textIncludes": "Atención:"
+                },
+                {
+                  "selector": "p > em",
+                  "minCount": 1,
+                  "textIncludes": "ahora"
                 }
               ]
             }
@@ -310,7 +359,7 @@ export const unit1 = {
             "initialCode": "<h1>Notas de Versión</h1>\n<p>Primera mejora de velocidad.<br><br>Corrección en el buscador.</p>\n<h4>Compatibilidad</h4>\n<p>Disponible en navegadores modernos.</p>",
             "expectedOutput": "DOM verificado: h1=1 | h2=\"Compatibilidad\" | h4=0 | br=0 | hr=1 | p=3",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta charset=\"UTF-8\"><title>Notas de versión</title></head><body><main><h1>Notas de Versión</h1><p>Primera mejora de velocidad.</p><p>Corrección en el buscador.</p><hr><h2>Compatibilidad</h2><p>Disponible en navegadores modernos.</p></main></body></html>",
+            "referenceSolution": "<h1>Notas de Versión</h1>\n<p>Primera mejora de velocidad.</p>\n<p>Corrección en el buscador.</p>\n<hr>\n<h2>Compatibilidad</h2>\n<p>Disponible en navegadores modernos.</p>",
             "mustContain": [
               "<h1>Notas de Versión</h1>",
               "<p>Primera mejora de velocidad.</p>",
@@ -361,7 +410,7 @@ export const unit1 = {
             "initialCode": "<!-- Construye la ficha completa con h1, p, hr, h2 y p con br -->",
             "expectedOutput": "DOM verificado: h1=\"Sede Central\" | p[0] > strong=\"09:00 a 18:00\" | hr=1 | h2=\"Dirección postal\" | p[1] con 1 br (\"Calle Roble 12\" / \"28001 Madrid\")",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!DOCTYPE html>\n<html><head><meta charset=\"UTF-8\"><title>Ficha postal y cambio temático</title></head><body><h1>Sede Central</h1>\n<strong>09:00 a 18:00</strong>\n<hr>\n<h2>Dirección postal</h2>\n<br></body></html>",
+            "referenceSolution": "<h1>Sede Central</h1>\n<p>Horario: <strong>09:00 a 18:00</strong></p>\n<hr>\n<h2>Dirección postal</h2>\n<p>Calle Roble 12<br>28001 Madrid</p>",
             "mustContain": [
               "<h1>Sede Central</h1>",
               "<strong>09:00 a 18:00</strong>",
@@ -376,23 +425,28 @@ export const unit1 = {
               "domChecks": [
                 {
                   "selector": "h1",
-                  "minCount": 1
+                  "minCount": 1,
+                  "textIncludes": "Sede Central"
                 },
                 {
-                  "selector": "strong",
-                  "minCount": 1
+                  "selector": "p > strong",
+                  "minCount": 1,
+                  "textIncludes": "09:00 a 18:00"
                 },
                 {
                   "selector": "hr",
-                  "minCount": 1
+                  "minCount": 1,
+                  "maxCount": 1
                 },
                 {
                   "selector": "h2",
-                  "minCount": 1
+                  "minCount": 1,
+                  "textIncludes": "Dirección postal"
                 },
                 {
-                  "selector": "br",
-                  "minCount": 1
+                  "selector": "p > br",
+                  "minCount": 1,
+                  "maxCount": 1
                 }
               ]
             }
@@ -406,9 +460,9 @@ export const unit1 = {
       "xpReward": 110,
       "content": {
         "context": "Los enlaces conectan páginas, saltan a secciones largas y activan acciones como enviar un correo (mailto:). Sin embargo, textos genéricos como \"Haz clic aquí\" desorientan a usuarios de lectores de pantalla que listan los enlaces fuera de contexto, y abrir pestañas externas sin rel=\"noopener noreferrer\" expone brechas históricas de seguridad y rendimiento.",
-        "theory": "El elemento <a> (ancla) convierte su contenido en un hipervínculo mediante el atributo href (Hypertext Reference). Existen cuatro patrones principales de href: 1. Ruta absoluta: incluye protocolo y dominio completos (https://ejemplo.org/guia). 2. Ruta relativa: apunta a un recurso dentro del mismo sitio (productos.html, ./docs/manual.html, ../index.html). 3. Ancla interna (fragmento): empieza con # y apunta al atributo id de un elemento en la misma página (<a href=\"#contacto\">Ir a contacto</a> hacia <h2 id=\"contacto\">). 4. Esquemas de acción: mailto:soporte@ejemplo.org o tel:+34910000000. Cuando un enlace externo abre una nueva pestaña con target=\"blank\", debes incluir rel=\"noopener noreferrer\". Esto evita que la página de destino manipule window.opener y protege la privacidad de la URL de origen. Además, el texto del enlace debe describir su destino por sí solo (por ejemplo, Leer guía de instalación en lugar de Aquí).",
-        "comparison": "- Texto vacío o ambiguo (\"Haz clic aquí\", \"Ver más\"): impide saber adónde lleva el enlace cuando se navega por lista de vínculos. - Usar target=\"blank\" sin rel=\"noopener noreferrer\": permite interferencia de proceso y fugas de origen en navegadores antiguos. - Olvidar el # en anclas internas: href=\"resumen\" busca un archivo llamado resumen, mientras que href=\"#resumen\" salta al elemento con id=\"resumen\".",
-        "instructions": "Crear hipervínculos claros y seguros con <a> y href, distinguir entre rutas absolutas, relativas y fragmentos internos (#id), aplicar rel=\"noopener noreferrer\" cuando se usa target=\"blank\" y redactar textos de enlace descriptivos.",
+        "theory": "El elemento <a> (ancla) convierte su contenido en un hipervínculo mediante el atributo href (Hypertext Reference). Existen cuatro patrones principales de href: 1. Ruta absoluta: incluye protocolo y dominio completos (https://ejemplo.org/guia). 2. Ruta relativa: apunta a un recurso dentro del mismo sitio (productos.html, ./docs/manual.html, ../index.html). 3. Ancla interna (fragmento): empieza con # y apunta al atributo id de un elemento en la misma página (<a href=\"#contacto\">Ir a contacto</a> hacia <h2 id=\"contacto\">). 4. Esquemas de acción: mailto:soporte@ejemplo.org o tel:+34910000000. Cuando un enlace externo abre una nueva pestaña con target=\"_blank\", debes incluir rel=\"noopener noreferrer\". Esto evita que la página de destino manipule window.opener y protege la privacidad de la URL de origen. Además, el texto del enlace debe describir su destino por sí solo (por ejemplo, Leer guía de instalación en lugar de Aquí).",
+        "comparison": "- Texto vacío o ambiguo (\"Haz clic aquí\", \"Ver más\"): impide saber adónde lleva el enlace cuando se navega por lista de vínculos. - Usar target=\"_blank\" sin rel=\"noopener noreferrer\": permite interferencia de proceso y fugas de origen en navegadores antiguos. - Olvidar el # en anclas internas: href=\"resumen\" busca un archivo llamado resumen, mientras que href=\"#resumen\" salta al elemento con id=\"resumen\".",
+        "instructions": "Crear hipervínculos claros y seguros con <a> y href, distinguir entre rutas absolutas, relativas y fragmentos internos (#id), aplicar rel=\"noopener noreferrer\" cuando se usa target=\"_blank\" y redactar textos de enlace descriptivos.",
         "initialCode": "<!-- Escribe tu HTML aquí -->",
         "expectedOutput": "El navegador muestra una vista previa válida.",
         "previewHtml": "<!doctype html><html lang=\"es\"><body><main><h1>Vista previa</h1><p>Ejemplo HTML</p></main></body></html>",
@@ -424,7 +478,7 @@ export const unit1 = {
           {
             "id": "html-u1-l3-example-2",
             "title": "Enlace externo seguro y correo electrónico",
-            "explanation": "Uso correcto de target=\"blank\" acompañado de rel=\"noopener noreferrer\" y enlace mailto:.",
+            "explanation": "Uso correcto de target=\"_blank\" acompañado de rel=\"noopener noreferrer\" y enlace mailto:.",
             "code": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Recursos Externos</title>\n</head>\n<body>\n  <p>\n    Consulta la <a href=\"https://developer.mozilla.org/es/\" target=\"_blank\" rel=\"noopener noreferrer\">documentación oficial de MDN</a>.\n  </p>\n  <p>\n    ¿Necesitas ayuda? Escribe a <a href=\"mailto:ayuda@ejemplo.org\">ayuda@ejemplo.org</a>.\n  </p>\n</body>\n</html>",
             "expectedOutput": "DOM verificado: a[0][target=\"_blank\"][rel=\"noopener noreferrer\"] | a[1][href=\"mailto:ayuda@ejemplo.org\"]",
             "previewHtml": "<!doctype html><html lang=\"es\"><body><main><h1>Vista previa</h1><p>Ejemplo HTML</p></main></body></html>"
@@ -439,9 +493,10 @@ export const unit1 = {
             "initialCode": "<p><!-- Agrega el enlace relativo aquí --></p>",
             "expectedOutput": "DOM verificado: a[href=\"catalogo/libros.html\"]=\"Explorar catálogo de libros\"",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><p><a href=\"catalogo/libros.html\">Explorar catalogo de libros</a></p></body></html>",
+            "referenceSolution": "<p><a href=\"catalogo/libros.html\">Explorar catálogo de libros</a></p>",
             "mustContain": [
               "href=\"catalogo/libros.html\"",
+              "Explorar catálogo de libros",
               "</a>"
             ],
             "mustNotContain": [
@@ -450,8 +505,9 @@ export const unit1 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "a[href=\"catalogo/libros.html\"]",
-                  "minCount": 1
+                  "selector": "p > a[href=\"catalogo/libros.html\"]",
+                  "minCount": 1,
+                  "textIncludes": "Explorar catálogo de libros"
                 }
               ]
             }
@@ -487,12 +543,12 @@ export const unit1 = {
           {
             "id": "html-u1-l3-ex3",
             "title": "Blindar enlace externo y corregir texto ambiguo",
-            "prompt": "El enlace siguiente usa target=\"blank\" sin rel de seguridad y tiene el texto genérico Haz clic aquí. Agrega rel=\"noopener noreferrer\" y cambia el texto del enlace a Ver estándar HTML5 en W3C.",
+            "prompt": "El enlace siguiente usa target=\"_blank\" sin rel de seguridad y tiene el texto genérico Haz clic aquí. Agrega rel=\"noopener noreferrer\" y cambia el texto del enlace a Ver estándar HTML5 en W3C.",
             "hint": "Añade rel=\"noopener noreferrer\" dentro de la etiqueta de apertura <a ...> y reemplaza el texto interior.",
             "initialCode": "<p>Consulta el documento oficial: <a href=\"https://html.spec.whatwg.org/\" target=\"_blank\">Haz clic aquí</a>.</p>",
             "expectedOutput": "DOM verificado: a[href=\"https://html.spec.whatwg.org/\"][target=\"_blank\"][rel=\"noopener noreferrer\"]=\"Ver estándar HTML5 en W3C\"",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head></head><body><a target=\"_blank\" rel=\"noopener noreferrer\"></a><p>Ver estándar HTML5 en W3C</p></body></html>",
+            "referenceSolution": "<p>Consulta el documento oficial: <a href=\"https://html.spec.whatwg.org/\" target=\"_blank\" rel=\"noopener noreferrer\">Ver estándar HTML5 en W3C</a>.</p>",
             "mustContain": [
               "target=\"_blank\"",
               "rel=\"noopener noreferrer\"",
@@ -504,12 +560,9 @@ export const unit1 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "a[target=\"_blank\"]",
-                  "minCount": 1
-                },
-                {
-                  "selector": "a[rel=\"noopener noreferrer\"]",
-                  "minCount": 1
+                  "selector": "a[href=\"https://html.spec.whatwg.org/\"][target=\"_blank\"][rel=\"noopener noreferrer\"]",
+                  "minCount": 1,
+                  "textIncludes": "Ver estándar HTML5 en W3C"
                 }
               ]
             }
@@ -518,11 +571,11 @@ export const unit1 = {
             "id": "html-u1-l3-ex4",
             "title": "Barra de enlaces mixta con mailto: y regreso arriba",
             "prompt": "Crea una página con <h1 id=\"inicio\">Centro de Ayuda</h1>, un párrafo con un enlace de correo <a href=\"mailto:soporte@ejemplo.org\">Escribir a soporte</a>, un enlace externo a https://ejemplo.org/estado en pestaña nueva segura con el texto Estado del servicio, y un párrafo final con <a href=\"#inicio\">Volver arriba</a>.",
-            "hint": "Usa dos <p> o separa los enlaces claramente; asegúrate de incluir target=\"blank\" y rel=\"noopener noreferrer\" en el enlace a https://ejemplo.org/estado.",
+            "hint": "Usa dos <p> o separa los enlaces claramente; asegúrate de incluir target=\"_blank\" y rel=\"noopener noreferrer\" en el enlace a https://ejemplo.org/estado.",
             "initialCode": "<h1 id=\"inicio\">Centro de Ayuda</h1>\n<!-- Completa los enlaces solicitados -->",
             "expectedOutput": "DOM verificado: h1#inicio | a[href=\"mailto:soporte@ejemplo.org\"] | a[href=\"https://ejemplo.org/estado\"][target=\"_blank\"][rel=\"noopener noreferrer\"] | a[href=\"#inicio\"]=\"Volver arriba\"",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head></head><body><h2 id=\"inicio\"></h2><a rel=\"noopener noreferrer\" id=\"inicio\" href=\"#inicio\"></a><p>mailto:soporte@ejemplo.org https://ejemplo.org/estado</p></body></html>",
+            "referenceSolution": "<h1 id=\"inicio\">Centro de Ayuda</h1>\n<p><a href=\"mailto:soporte@ejemplo.org\">Escribir a soporte</a> | <a href=\"https://ejemplo.org/estado\" target=\"_blank\" rel=\"noopener noreferrer\">Estado del servicio</a></p>\n<p><a href=\"#inicio\">Volver arriba</a></p>",
             "mustContain": [
               "id=\"inicio\"",
               "mailto:soporte@ejemplo.org",
@@ -534,16 +587,22 @@ export const unit1 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "h2[id=\"inicio\"]",
+                  "selector": "h1#inicio",
                   "minCount": 1
                 },
                 {
-                  "selector": "a[rel=\"noopener noreferrer\"]",
+                  "selector": "a[href=\"mailto:soporte@ejemplo.org\"]",
                   "minCount": 1
+                },
+                {
+                  "selector": "a[href=\"https://ejemplo.org/estado\"][target=\"_blank\"][rel=\"noopener noreferrer\"]",
+                  "minCount": 1,
+                  "textIncludes": "Estado del servicio"
                 },
                 {
                   "selector": "a[href=\"#inicio\"]",
-                  "minCount": 1
+                  "minCount": 1,
+                  "textIncludes": "Volver arriba"
                 }
               ]
             }
@@ -634,7 +693,7 @@ export const unit1 = {
             "initialCode": "<img src=\"img/borde-floral.svg\" width=\"320\" height=\"20\">\n<img src=\"img/telescopio.jpg\" alt=\"Foto de img/telescopio.jpg\" width=\"480\" height=\"320\">",
             "expectedOutput": "DOM verificado: img[0][alt=\"\"] | img[1][alt=\"Telescopio refractor sobre trípode\"]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><main><img src=\"img/borde-floral.svg\" alt=\"\"><img src=\"img/telescopio.jpg\" alt=\"Telescopio refractor sobre trípode\"></main></body></html>",
+            "referenceSolution": "<img src=\"img/borde-floral.svg\" alt=\"\" width=\"320\" height=\"20\">\n<img src=\"img/telescopio.jpg\" alt=\"Telescopio refractor sobre trípode\" width=\"480\" height=\"320\">",
             "mustContain": [
               "alt=\"\"",
               "Telescopio refractor sobre trípode"
@@ -645,18 +704,15 @@ export const unit1 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "img",
+                  "selector": "img[src=\"img/borde-floral.svg\"]",
                   "minCount": 1,
                   "attr": {
                     "alt": ""
                   }
                 },
                 {
-                  "selector": "img",
-                  "minCount": 1,
-                  "attr": {
-                    "alt": "Telescopio refractor sobre trípode"
-                  }
+                  "selector": "img[src=\"img/telescopio.jpg\"][alt=\"Telescopio refractor sobre trípode\"]",
+                  "minCount": 1
                 }
               ]
             }
@@ -688,19 +744,11 @@ export const unit1 = {
                   "minCount": 1
                 },
                 {
-                  "selector": "img[alt=\"Esquema del ciclo del agua\"]",
+                  "selector": "figure > img[alt=\"Esquema del ciclo del agua\"][width=\"500\"][height=\"300\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "img[width=\"500\"]",
-                  "minCount": 1
-                },
-                {
-                  "selector": "img[height=\"300\"]",
-                  "minCount": 1
-                },
-                {
-                  "selector": "figcaption",
+                  "selector": "figure > figcaption",
                   "minCount": 1
                 }
               ]
@@ -726,11 +774,15 @@ export const unit1 = {
               "domChecks": [
                 {
                   "selector": "figure",
-                  "minCount": 1
+                  "minCount": 2
                 },
                 {
-                  "selector": "figcaption",
-                  "minCount": 1
+                  "selector": "figure > img",
+                  "minCount": 2
+                },
+                {
+                  "selector": "figure > figcaption",
+                  "minCount": 2
                 }
               ]
             }
@@ -754,7 +806,7 @@ export const unit1 = {
           "C: Importa automáticamente hojas de estilo CSS por defecto desde la red.",
           "D: Declara la codificación de caracteres UTF-8 del documento."
         ],
-        "correctIndex": 0,
+        "correctIndex": 1,
         "explanation": "<!DOCTYPE html> instruye al navegador para interpretar el documento conforme al estándar HTML5 en lugar de usar reglas heredadas de compatibilidad (quirks mode)."
       },
       {
@@ -766,7 +818,7 @@ export const unit1 = {
           "C: <title>Documentación Oficial</title>",
           "D: <figcaption>Pie de ilustración</figcaption>"
         ],
-        "correctIndex": 0,
+        "correctIndex": 2,
         "explanation": "<title> define el título de la pestaña y los marcadores del navegador y debe residir en <head>; los encabezados, párrafos y leyendas visibles van en <body>."
       },
       {
@@ -790,19 +842,19 @@ export const unit1 = {
           "C: No existe diferencia semántica; ambos son alias de <span>.",
           "D: <strong> indica importancia o urgencia fuerte, mientras que <em> marca énfasis de entonación que matiza el sentido de la frase."
         ],
-        "correctIndex": 0,
+        "correctIndex": 3,
         "explanation": "<strong> comunica relevancia grave o urgencia y <em> resalta un término dentro de la lectura; ambos aportan significado más allá del estilo visual."
       },
       {
         "id": "html-u1-q5",
-        "prompt": "Al usar <a href=\"https://externo.org\" target=\"blank\">, ¿qué atributo debes añadir por seguridad y privacidad?",
+        "prompt": "Al usar <a href=\"https://externo.org\" target=\"_blank\">, ¿qué atributo debes añadir por seguridad y privacidad?",
         "options": [
           "A: alt=\"ventana nueva\"",
           "B: rel=\"noopener noreferrer\"",
           "C: charset=\"UTF-8\"",
           "D: lang=\"es\""
         ],
-        "correctIndex": 0,
+        "correctIndex": 1,
         "explanation": "rel=\"noopener noreferrer\" bloquea el acceso a window.opener y evita enviar la cabecera Referer hacia el sitio externo."
       },
       {
@@ -814,7 +866,7 @@ export const unit1 = {
           "C: Escribir alt=\"\" (cadena vacía explícita).",
           "D: Poner la ruta del archivo dentro de alt."
         ],
-        "correctIndex": 0,
+        "correctIndex": 2,
         "explanation": "alt=\"\" indica explícitamente a los lectores de pantalla que omitan la imagen; omitir el atributo alt hace que anuncien el nombre del archivo."
       }
     ],
@@ -873,29 +925,28 @@ export const unit1 = {
       {
         "id": "html-u1-p2",
         "title": "Índice navegable con ancla y recurso externo seguro",
-        "prompt": "Añade un párrafo inicial con dos enlaces: un ancla <a href=\"#resumen\">Saltar al resumen</a> y un enlace externo a https://ejemplo.org/datos que abra en pestaña nueva de forma segura (target=\"blank\" y rel=\"noopener noreferrer\") con texto Fuente abierta de datos. Debajo, agrega <h2 id=\"resumen\">Resumen anual</h2> y <p>Informe disponible para consulta.</p>.",
-        "hint": "Verifica que id=\"resumen\" esté en <h2> y que rel=\"noopener noreferrer\" esté junto a target=\"blank\".",
+        "prompt": "Añade un párrafo inicial con dos enlaces: un ancla <a href=\"#resumen\">Saltar al resumen</a> y un enlace externo a https://ejemplo.org/datos que abra en pestaña nueva de forma segura (target=\"_blank\" y rel=\"noopener noreferrer\") con texto Fuente abierta de datos. Debajo, agrega <h2 id=\"resumen\">Resumen anual</h2> y <p>Informe disponible para consulta.</p>.",
+        "hint": "Verifica que id=\"resumen\" esté en <h2> y que rel=\"noopener noreferrer\" esté junto a target=\"_blank\".",
         "initialCode": "<!-- Agrega la navegación y la sección #resumen -->",
         "expectedOutput": "La práctica cumple las comprobaciones de la unidad.",
         "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-        "referenceSolution": "<!doctype html><html lang=\"es\"><head></head><body><a id=\"resumen\" href=\"#resumen\" target=\"_blank\" rel=\"noopener noreferrer\"></a><h2 id=\"resumen\"></h2><p>https://ejemplo.org/datos</p></body></html>",
+        "referenceSolution": "<p><a href=\"#resumen\">Saltar al resumen</a> | <a href=\"https://ejemplo.org/datos\" target=\"_blank\" rel=\"noopener noreferrer\">Fuente abierta de datos</a></p>\n<h2 id=\"resumen\">Resumen anual</h2>\n<p>Informe disponible para consulta.</p>",
         "hiddenValidation": {
           "domChecks": [
             {
-              "selector": "a[href=\"#resumen\"]",
-              "minCount": 1
+              "selector": "p > a[href=\"#resumen\"]",
+              "minCount": 1,
+              "textIncludes": "Saltar al resumen"
             },
             {
-              "selector": "a[target=\"_blank\"]",
-              "minCount": 1
+              "selector": "p > a[href=\"https://ejemplo.org/datos\"][target=\"_blank\"][rel=\"noopener noreferrer\"]",
+              "minCount": 1,
+              "textIncludes": "Fuente abierta de datos"
             },
             {
-              "selector": "a[rel=\"noopener noreferrer\"]",
-              "minCount": 1
-            },
-            {
-              "selector": "h2[id=\"resumen\"]",
-              "minCount": 1
+              "selector": "h2#resumen",
+              "minCount": 1,
+              "textIncludes": "Resumen anual"
             }
           ]
         },
@@ -916,16 +967,9 @@ export const unit1 = {
         "initialCode": "<!-- Construye la figura accesible y el separador temático -->",
         "expectedOutput": "La práctica cumple las comprobaciones de la unidad.",
         "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-        "referenceSolution": "<!doctype html><html lang=\"es\"><body><figure><img src=\"img/prisma.svg\" alt=\"Haz de luz blanca descomponiéndose en siete colores\" width=\"420\" height=\"240\"><figcaption>Dispersión cromática en un prisma de vidrio.</figcaption></figure><hr></body></html>",
+        "referenceSolution": "<figure><img src=\"img/prisma.svg\" alt=\"Haz de luz blanca descomponiéndose en siete colores\" width=\"420\" height=\"240\"><figcaption>Dispersión cromática en un prisma de vidrio.</figcaption></figure>\n<hr>",
         "hiddenValidation": {
           "domChecks": [
-            {
-              "selector": "html",
-              "minCount": 1,
-              "attr": {
-                "lang": "es"
-              }
-            },
             {
               "selector": "figure > img",
               "minCount": 1,
@@ -940,6 +984,14 @@ export const unit1 = {
               "selector": "figure > figcaption",
               "minCount": 1,
               "textIncludes": "Dispersión cromática en un prisma de vidrio."
+            },
+            {
+              "selector": "hr",
+              "minCount": 1
+            },
+            {
+              "selector": "figure hr",
+              "maxCount": 0
             }
           ]
         },

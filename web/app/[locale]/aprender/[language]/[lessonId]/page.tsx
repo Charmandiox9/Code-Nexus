@@ -324,6 +324,8 @@ export default async function LessonPage({ params }: Props) {
                     starterRevision={starterRevision}
                     isDemo={isDemo}
                     expectedOutput={lesson.content?.expectedOutput ?? null}
+                    previewHtml={lesson.content?.previewHtml ?? null}
+                    labFiles={lesson.content?.labFiles}
                     exercises={lesson.content?.exercises}
                     initialPassedExercises={progression.passedExercisesByLesson[lesson.id] ?? []}
                     fallbackPrompt={lesson.content?.instructions ?? t.fallbackInstruction}

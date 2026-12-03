@@ -13,6 +13,73 @@ import worker
 
 
 class WorkerSandboxHelpersTest(unittest.TestCase):
+    def test_express_alias_uses_javascript_executor_with_requested_timeout(self):
+        with patch.object(worker, "execute_javascript", return_value={"status": "SUCCESS"}) as run:
+            result = worker.execute_express_node("console.log('ok')", timeout_seconds=25, files=[{"path": "main.js", "content": "console.log('ok')"}], entry_file="main.js")
+        self.assertEqual(result["status"], "SUCCESS")
+        run.assert_called_once_with("console.log('ok')", timeout_seconds=25, files=[{"path": "main.js", "content": "console.log('ok')"}], entry_file="main.js", loopback_only=True)
+
+    def test_express_uses_wasm_no_trap_handler_under_existing_memory_cap(self):
+        completed = worker.subprocess.CompletedProcess([], 0, "ok", "")
+        with patch.object(worker, "run_limited", return_value=completed) as run:
+            worker.execute_express_node("console.log('ok')")
+            worker.execute_javascript("console.log('ok')")
+        calls = run.call_args_list
+        self.assertEqual(calls[0].kwargs["address_space"], worker.DEFAULT_ADDRESS_SPACE)
+        self.assertIn("--disable-wasm-trap-handler", calls[0].kwargs["extra_env"]["NODE_OPTIONS"])
+        self.assertEqual(calls[1].kwargs["address_space"], worker.DEFAULT_ADDRESS_SPACE)
+
+    def test_http_probe_rejects_urls_hosts_and_traversal(self):
+        for probe in (
+            {"method": "GET", "path": "https://example.com/"},
+            {"method": "GET", "path": "//backend:3000/"},
+            {"method": "GET", "path": "/", "host": "backend"},
+            {"method": "GET", "path": "/%2e%2e/admin"},
+        ):
+            with self.subTest(probe=probe), self.assertRaises(ValueError):
+                worker.validate_http_probe(probe)
+
+    def test_http_probe_enforces_method_header_and_body_limits(self):
+        with self.assertRaises(ValueError):
+            worker.validate_http_probe({"method": "TRACE", "path": "/"})
+        with self.assertRaises(ValueError):
+            worker.validate_http_probe({"method": "GET", "path": "/", "headers": [{"name": "Host", "value": "localhost"}]})
+        with self.assertRaises(ValueError):
+            worker.validate_http_probe({"method": "POST", "path": "/", "body": "x" * 4097})
+
+    def test_ctf_http_probe_stays_on_ephemeral_loopback_and_returns_bounded_response(self):
+        source = '''from http.server import BaseHTTPRequestHandler, HTTPServer
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        body = b"offline"
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+    def log_message(self, fmt, *args): pass
+server = HTTPServer(("127.0.0.1", 0), Handler)
+print(f"CNX_HTTP_PORT:{server.server_address[1]}", flush=True)
+server.handle_request()
+server.server_close()
+'''
+        result = worker.execute_ctf_http_probe(source, http_probe={"method": "GET", "path": "/health"})
+        self.assertEqual(result["status"], "SUCCESS", result["stderr"])
+        self.assertIn('"status": 200', result["stdout"])
+        self.assertIn('"body": "offline"', result["stdout"])
+
+    def test_ctf_python_executor_blocks_non_loopback_socket_connects(self):
+        result = worker.execute_ciberseguridad_ctf(
+            'import socket\ns = socket.socket()\ns.connect(("203.0.113.7", 80))\n'
+        )
+        self.assertEqual(result["status"], "ERROR")
+        self.assertIn("loopback", result["stderr"])
+
+    def test_ctf_worker_alias_exists_for_isolated_python(self):
+        self.assertTrue(callable(worker.execute_ciberseguridad_ctf))
+        self.assertEqual(worker.DEFAULT_ENTRY_FILES["express-node"], "main.js")
+        self.assertIn(".js", worker.LANGUAGE_ENTRY_EXTENSIONS["express-node"])
+
     def test_validate_sandbox_path_accepts_valid_paths(self):
         for rel_path in (
             "main.py",

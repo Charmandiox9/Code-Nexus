@@ -9,6 +9,9 @@ import { localizeBackendMessage, messages, type Locale } from "@/lib/i18n";
 import { CodeBlock, RichContent } from "./rich-content";
 import { BrowserPreview } from "./browser-preview";
 import { ExecutionArtifacts, normalizeExecutionArtifacts } from "./execution-artifacts";
+import { CtfToolkitPanel, type CtfHttpProbe } from "./ctf-toolkit-panel";
+
+type LessonLabFile = { path: string; content: string };
 
 function InlineExamText({ source }: { source: string }) {
   return source.split(/(`[^`]+`)/g).map((part, index) =>
@@ -33,6 +36,7 @@ export type UnitExamPracticalTask = {
   initialCode: string;
   expectedOutput: string;
   previewHtml?: string | null;
+  labFiles?: LessonLabFile[] | null;
 };
 
 export type UnitExam = {
@@ -123,6 +127,7 @@ export function UnitExamWorkbench({
   const [resultState, setResultState] = useState<"idle" | "success" | "incorrect" | "error">("idle");
   const [feedback, setFeedback] = useState("");
   const [artifacts, setArtifacts] = useState<ReturnType<typeof normalizeExecutionArtifacts>>([]);
+  const [validatedFlagIds, setValidatedFlagIds] = useState<string[]>([]);
 
   const draftKey = activeTask ? `codenexus-exam-draft:${accountId}:${exam.id}:${activeTask.id}` : "";
 
@@ -255,7 +260,7 @@ export function UnitExamWorkbench({
     setArtifacts([]);
   }
 
-  async function runPractical(source = code) {
+  async function runPractical(source = code, options?: { flagSubmission?: string; httpProbe?: CtfHttpProbe }) {
     if (!activeTask || running) return;
     setRunning(true);
     setResultState("idle");
@@ -272,6 +277,8 @@ export function UnitExamWorkbench({
           examId: exam.id,
           taskId: activeTask.id,
           timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          ...(options?.flagSubmission ? { flagSubmission: options.flagSubmission } : {}),
+          ...(options?.httpProbe ? { httpProbe: options.httpProbe } : {}),
         }),
       });
       const result = await response.json();
@@ -298,6 +305,9 @@ export function UnitExamWorkbench({
       setFeedback(typeof result.feedback === "string" ? localizeBackendMessage(result.feedback, locale) : "");
 
       if (success) {
+        if (result.flagValidated === true) {
+          setValidatedFlagIds((previous) => previous.includes(activeTask.id) ? previous : [...previous, activeTask.id]);
+        }
         const serverPassed = Array.isArray(result.passedPracticals)
           ? result.passedPracticals.filter((id: unknown): id is string => typeof id === "string")
           : [];
@@ -587,6 +597,15 @@ export function UnitExamWorkbench({
                 )}
               </div>
 
+              {language === "ciberseguridad-ctf" && (
+                <CtfToolkitPanel
+                  locale={locale}
+                  labFiles={activeTask.labFiles}
+                  flagsFound={validatedFlagIds.length}
+                  onSubmitFlag={(flag) => void runPractical(code, { flagSubmission: flag })}
+                  onHttpProbe={(httpProbe) => void runPractical(code, { httpProbe })}
+                />
+              )}
               <section className="workbench" aria-label={`${t.editorName}: ${activeTask.title}`}>
                 <div className="expected-output">
                   <span>{t.expected}</span>

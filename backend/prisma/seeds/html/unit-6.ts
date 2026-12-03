@@ -47,7 +47,7 @@ export const unit6 = {
             "initialCode": "<!-- Agrega aquí el skip link -->\n<header>\n  <nav aria-label=\"Menú superior\">\n    <a href=\"index.html\">Inicio</a>\n  </nav>\n</header>\n<main>\n  <h1>Artículo del día</h1>\n  <p>Lectura accesible por teclado.</p>\n</main>",
             "expectedOutput": "DOM verificado: a.skip-link[href=\"#contenido\"] antes de header | main#contenido[tabindex=\"-1\"]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><a href=\"#principal\" class=\"skip-link\">Ir al contenido</a><main id=\"principal\" tabindex=\"-1\"><h1>Contenido principal</h1><p>Documentación de apoyo.</p></main></body></html>",
+            "referenceSolution": "<a href=\"#contenido\" class=\"skip-link\">Saltar al contenido</a>\n<header>\n  <nav aria-label=\"Menú superior\">\n    <a href=\"index.html\">Inicio</a>\n  </nav>\n</header>\n<main id=\"contenido\" tabindex=\"-1\">\n  <h1>Artículo del día</h1>\n  <p>Lectura accesible por teclado.</p>\n</main>",
             "mustContain": [
               "class=\"skip-link\"",
               "tabindex=\"-1\""
@@ -56,37 +56,13 @@ export const unit6 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
+                  "selector": "body > a.skip-link[href=\"#contenido\"]",
                   "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
+                  "textIncludes": "Saltar al contenido"
                 },
                 {
-                  "selector": "body > a",
-                  "minCount": 1,
-                  "attr": {
-                    "href": "#principal",
-                    "class": "skip-link"
-                  }
-                },
-                {
-                  "selector": "body > main",
-                  "minCount": 1,
-                  "attr": {
-                    "id": "principal",
-                    "tabindex": "-1"
-                  }
-                },
-                {
-                  "selector": "main > h1",
-                  "minCount": 1,
-                  "textIncludes": "Contenido principal"
-                },
-                {
-                  "selector": "main > p",
-                  "minCount": 1,
-                  "textIncludes": "Documentación de apoyo."
+                  "selector": "body > main#contenido[tabindex=\"-1\"]",
+                  "minCount": 1
                 }
               ]
             }
@@ -99,55 +75,21 @@ export const unit6 = {
             "initialCode": "<header>\n  <nav>\n    <a href=\"cursos.html\">Cursos</a>\n  </nav>\n</header>\n<main>\n  <h1>Catálogo</h1>\n</main>\n<footer>\n  <nav>\n    <a href=\"contacto.html\">Contacto</a>\n  </nav>\n</footer>",
             "expectedOutput": "DOM verificado: header > nav[aria-label=\"Navegación principal\"] | footer > nav[aria-label=\"Navegación secundaria\"]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><header><nav aria-label=\"Navegación principal\"><ul><li><a href=\"inicio.html\">Inicio</a></li></ul></nav></header><main><h1>Portal del curso</h1></main><footer><nav aria-label=\"Navegación secundaria\"><a href=\"contacto.html\">Contacto</a></nav></footer></body></html>",
-            "mustContain": [],
+            "referenceSolution": "<header>\n  <nav aria-label=\"Navegación principal\">\n    <a href=\"cursos.html\">Cursos</a>\n  </nav>\n</header>\n<main>\n  <h1>Catálogo</h1>\n</main>\n<footer>\n  <nav aria-label=\"Navegación secundaria\">\n    <a href=\"contacto.html\">Contacto</a>\n  </nav>\n</footer>",
+            "mustContain": [
+              "aria-label=\"Navegación principal\"",
+              "aria-label=\"Navegación secundaria\""
+            ],
             "mustNotContain": [],
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
+                  "selector": "header > nav[aria-label=\"Navegación principal\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "header > nav",
-                  "minCount": 1,
-                  "attr": {
-                    "aria-label": "Navegación principal"
-                  }
-                },
-                {
-                  "selector": "ul > li",
-                  "minCount": 1,
-                  "textIncludes": "Inicio"
-                },
-                {
-                  "selector": "li > a",
-                  "minCount": 1,
-                  "attr": {
-                    "href": "inicio.html"
-                  }
-                },
-                {
-                  "selector": "main > h1",
-                  "minCount": 1,
-                  "textIncludes": "Portal del curso"
-                },
-                {
-                  "selector": "footer > nav",
-                  "minCount": 1,
-                  "attr": {
-                    "aria-label": "Navegación secundaria"
-                  }
-                },
-                {
-                  "selector": "nav > a",
-                  "minCount": 1,
-                  "attr": {
-                    "href": "contacto.html"
-                  }
+                  "selector": "footer > nav[aria-label=\"Navegación secundaria\"]",
+                  "minCount": 1
                 }
               ]
             }
@@ -227,13 +169,6 @@ export const unit6 = {
             "mustNotContain": [],
             "hiddenValidation": {
               "domChecks": [
-                {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
-                },
                 {
                   "selector": "body > a",
                   "minCount": 1,
@@ -337,13 +272,24 @@ export const unit6 = {
             "initialCode": "<nav aria-label=\"Navegación del curso\">\n  <ul>\n    <li><a href=\"inicio.html\">Inicio</a></li>\n    <li><a href=\"guia.html\">Guía</a></li>\n    <li><a href=\"ejercicios.html\">Ejercicios</a></li>\n  </ul>\n</nav>",
             "expectedOutput": "DOM verificado: a[href=\"guia.html\"][aria-current=\"page\"]=\"Guía\" | otros enlaces sin aria-current",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><nav aria-label=\"Navegación del curso\"><ul><li><a href=\"inicio.html\">Inicio</a></li><li><a href=\"guia.html\" aria-current=\"page\">Guía</a></li><li><a href=\"ejercicios.html\">Ejercicios</a></li></ul></nav></body></html>",
+            "referenceSolution": "<nav aria-label=\"Navegación del curso\">\n  <ul>\n    <li><a href=\"inicio.html\">Inicio</a></li>\n    <li><a href=\"guia.html\" aria-current=\"page\">Guía</a></li>\n    <li><a href=\"ejercicios.html\">Ejercicios</a></li>\n  </ul>\n</nav>",
             "mustContain": [
-              "href=\"guia.html\" aria-current=\"page\""
+              "href=\"guia.html\"",
+              "aria-current=\"page\""
             ],
             "mustNotContain": [],
             "hiddenValidation": {
-              "domChecks": []
+              "domChecks": [
+                {
+                  "selector": "nav[aria-label=\"Navegación del curso\"] a[href=\"guia.html\"][aria-current=\"page\"]",
+                  "minCount": 1,
+                  "textIncludes": "Guía"
+                },
+                {
+                  "selector": "a[aria-current=\"page\"]",
+                  "maxCount": 1
+                }
+              ]
             }
           },
           {
@@ -354,7 +300,7 @@ export const unit6 = {
             "initialCode": "<button type=\"button\">Mostrar opciones</button>\n<div id=\"menu-opciones\" hidden>\n  <ul>\n    <li><a href=\"#perfil\">Perfil</a></li>\n    <li><a href=\"#salir\">Salir</a></li>\n  </ul>\n</div>",
             "expectedOutput": "DOM verificado: button[type=\"button\"][aria-expanded=\"false\"][aria-controls=\"menu-opciones\"] -> div#menu-opciones[hidden]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><button type=\"button\" aria-expanded=\"false\" aria-controls=\"menu-opciones\">Mostrar opciones</button><div id=\"menu-opciones\" hidden><p>Opciones disponibles</p></div></body></html>",
+            "referenceSolution": "<button type=\"button\" aria-expanded=\"false\" aria-controls=\"menu-opciones\">Mostrar opciones</button>\n<div id=\"menu-opciones\" hidden>\n  <ul>\n    <li><a href=\"#perfil\">Perfil</a></li>\n    <li><a href=\"#salir\">Salir</a></li>\n  </ul>\n</div>",
             "mustContain": [
               "aria-expanded=\"false\"",
               "aria-controls=\"menu-opciones\"",
@@ -364,38 +310,13 @@ export const unit6 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
-                },
-                {
-                  "selector": "body > button",
-                  "minCount": 1,
-                  "attr": {
-                    "type": "button",
-                    "aria-expanded": "false",
-                    "aria-controls": "menu-opciones"
-                  }
-                },
-                {
-                  "selector": "body > button",
+                  "selector": "body > button[type=\"button\"][aria-expanded=\"false\"][aria-controls=\"menu-opciones\"]",
                   "minCount": 1,
                   "textIncludes": "Mostrar opciones"
                 },
                 {
-                  "selector": "body > div",
-                  "minCount": 1,
-                  "attr": {
-                    "id": "menu-opciones",
-                    "hidden": ""
-                  }
-                },
-                {
-                  "selector": "div > p",
-                  "minCount": 1,
-                  "textIncludes": "Opciones disponibles"
+                  "selector": "body > div#menu-opciones[hidden]",
+                  "minCount": 1
                 }
               ]
             }
@@ -408,7 +329,7 @@ export const unit6 = {
             "initialCode": "<div role=\"navigation\" aria-label=\"Menú\">\n  <a href=\"panel.html\" aria-current=\"page\">Panel</a>\n</div>\n<div role=\"button\" tabindex=\"0\">Actualizar</div>\n<div role=\"status\" aria-live=\"assertive\">Datos actualizados correctamente.</div>",
             "expectedOutput": "DOM verificado: nav[aria-label=\"Menú\"] (sin role=\"navigation\") | button[type=\"button\"]=\"Actualizar\" | div[role=\"status\"][aria-live=\"polite\"]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><body><nav aria-label=\"Menú\"><a href=\"inicio.html\">Inicio</a></nav><button type=\"button\">Actualizar</button><div role=\"status\" aria-live=\"polite\">Contenido actualizado</div></body></html>",
+            "referenceSolution": "<nav aria-label=\"Menú\">\n  <a href=\"panel.html\" aria-current=\"page\">Panel</a>\n</nav>\n<button type=\"button\">Actualizar</button>\n<div role=\"status\" aria-live=\"polite\">Datos actualizados correctamente.</div>",
             "mustContain": [
               "<button type=\"button\">Actualizar</button>",
               "aria-live=\"polite\""
@@ -421,45 +342,25 @@ export const unit6 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
+                  "selector": "body > nav[aria-label=\"Menú\"] > a[href=\"panel.html\"][aria-current=\"page\"]",
+                  "minCount": 1
                 },
                 {
-                  "selector": "body > nav",
-                  "minCount": 1,
-                  "attr": {
-                    "aria-label": "Menú"
-                  }
-                },
-                {
-                  "selector": "nav > a",
-                  "minCount": 1,
-                  "attr": {
-                    "href": "inicio.html"
-                  }
-                },
-                {
-                  "selector": "body > button",
-                  "minCount": 1,
-                  "attr": {
-                    "type": "button"
-                  }
-                },
-                {
-                  "selector": "body > button",
+                  "selector": "body > button[type=\"button\"]",
                   "minCount": 1,
                   "textIncludes": "Actualizar"
                 },
                 {
-                  "selector": "body > div",
-                  "minCount": 1,
-                  "attr": {
-                    "role": "status",
-                    "aria-live": "polite"
-                  }
+                  "selector": "body > div[role=\"status\"][aria-live=\"polite\"]",
+                  "minCount": 1
+                },
+                {
+                  "selector": "div[role=\"navigation\"]",
+                  "maxCount": 0
+                },
+                {
+                  "selector": "div[role=\"button\"]",
+                  "maxCount": 0
                 }
               ]
             }
@@ -486,13 +387,6 @@ export const unit6 = {
             ],
             "hiddenValidation": {
               "domChecks": [
-                {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
-                },
                 {
                   "selector": "body > nav",
                   "minCount": 1,
@@ -667,7 +561,7 @@ export const unit6 = {
             "initialCode": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Manual de Accesibilidad</title>\n  <!-- Añade las 4 etiquetas meta property=\"og:*\" -->\n</head>\n<body>\n  <main><h1>Manual de Accesibilidad</h1></main>\n</body>\n</html>",
             "expectedOutput": "DOM verificado: head > meta[property=\"og:type\"] + meta[property=\"og:title\"] + meta[property=\"og:url\"] + meta[property=\"og:image\"]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!DOCTYPE html>\n<html><head><meta charset=\"UTF-8\"><title>Tarjeta Open Graph básica</title><meta property=\"og:image\"><meta property=\"og:type\"><meta property=\"og:title\"><meta property=\"og:url\"></head><body><p>https://ejemplo.org/img/portada.png</p></body></html>",
+            "referenceSolution": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Manual de Accesibilidad</title>\n  <meta property=\"og:type\" content=\"website\">\n  <meta property=\"og:title\" content=\"Manual de Accesibilidad\">\n  <meta property=\"og:url\" content=\"https://ejemplo.org/accesibilidad\">\n  <meta property=\"og:image\" content=\"https://ejemplo.org/img/portada.png\">\n</head>\n<body>\n  <main><h1>Manual de Accesibilidad</h1></main>\n</body>\n</html>",
             "mustContain": [
               "property=\"og:type\"",
               "property=\"og:title\"",
@@ -681,19 +575,19 @@ export const unit6 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "meta[property=\"og:type\"]",
+                  "selector": "head > meta[property=\"og:type\"][content=\"website\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "meta[property=\"og:title\"]",
+                  "selector": "head > meta[property=\"og:title\"][content=\"Manual de Accesibilidad\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "meta[property=\"og:url\"]",
+                  "selector": "head > meta[property=\"og:url\"][content=\"https://ejemplo.org/accesibilidad\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "meta[property=\"og:image\"]",
+                  "selector": "head > meta[property=\"og:image\"][content=\"https://ejemplo.org/img/portada.png\"]",
                   "minCount": 1
                 }
               ]
@@ -707,7 +601,7 @@ export const unit6 = {
             "initialCode": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Guía de Formularios</title>\n  <meta name=\"robots\" content=\"noindex, nofollow\">\n  <link rel=\"canonical\" href=\"/guia\">\n  <meta name=\"og:title\" content=\"Guía de Formularios\">\n</head>\n<body>\n  <main><h1>Guía de Formularios</h1></main>\n</body>\n</html>",
             "expectedOutput": "DOM verificado: meta[name=\"robots\"][content=\"index, follow\"] | link[rel=\"canonical\"][href=\"https://ejemplo.org/guia\"] | meta[property=\"og:title\"]",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta property=\"og:title\" content=\"index, follow\"></head><body><a class=\"org\" href=\"https://ejemplo.org/guia\"></a></body></html>",
+            "referenceSolution": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Guía de Formularios</title>\n  <meta name=\"robots\" content=\"index, follow\">\n  <link rel=\"canonical\" href=\"https://ejemplo.org/guia\">\n  <meta property=\"og:title\" content=\"Guía de Formularios\">\n</head>\n<body>\n  <main><h1>Guía de Formularios</h1></main>\n</body>\n</html>",
             "mustContain": [
               "content=\"index, follow\"",
               "href=\"https://ejemplo.org/guia\"",
@@ -721,15 +615,15 @@ export const unit6 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "meta[content=\"index, follow\"]",
+                  "selector": "head > meta[name=\"robots\"][content=\"index, follow\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "a[href=\"https://ejemplo.org/guia\"]",
+                  "selector": "head > link[rel=\"canonical\"][href=\"https://ejemplo.org/guia\"]",
                   "minCount": 1
                 },
                 {
-                  "selector": "meta[property=\"og:title\"]",
+                  "selector": "head > meta[property=\"og:title\"][content=\"Guía de Formularios\"]",
                   "minCount": 1
                 }
               ]
@@ -738,12 +632,12 @@ export const unit6 = {
           {
             "id": "html-u6-l3-ex4",
             "title": "Cabecera SEO y social completa para ficha de curso",
-            "prompt": "Completa el <head> para la página https://ejemplo.org/curso-aria: charset=\"UTF-8\", viewport, <title>Curso Práctico de ARIA</title>, meta description con Domina aria-label, aria-expanded y regiones vivas en HTML5., robots en index, follow, canonical hacia esa URL, og:type (\"article\"), og:title (\"Curso Práctico de ARIA\"), og:description, og:url, og:image (\"https://ejemplo.org/img/aria.png\") y meta name=\"twitter:card\" (\"summarylargeimage\").",
+            "prompt": "Completa el <head> para la página https://ejemplo.org/curso-aria: charset=\"UTF-8\", viewport, <title>Curso Práctico de ARIA</title>, meta description con Domina aria-label, aria-expanded y regiones vivas en HTML5., robots en index, follow, canonical hacia esa URL, og:type (\"article\"), og:title (\"Curso Práctico de ARIA\"), og:description, og:url, og:image (\"https://ejemplo.org/img/aria.png\") y meta name=\"twitter:card\" (\"summary_large_image\").",
             "hint": "Recuerda usar property para los og: y name para description, robots y twitter:card.",
             "initialCode": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <!-- Completa aquí todos los metadatos SEO y sociales -->\n</head>\n<body>\n  <main>\n    <h1>Curso Práctico de ARIA</h1>\n  </main>\n</body>\n</html>",
             "expectedOutput": "DOM verificado: head contiene title, description, robots, canonical, 5 og:*, twitter:card=\"summary_large_image\"",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>Curso Práctico de ARIA</title><meta name=\"description\" content=\"Domina aria-label, aria-expanded y regiones vivas en HTML5.\"><meta name=\"robots\" content=\"index, follow\"><link rel=\"canonical\" href=\"https://ejemplo.org/curso-aria\"><meta property=\"og:type\" content=\"article\"><meta property=\"og:title\" content=\"Curso Práctico de ARIA\"><meta property=\"og:description\" content=\"Domina aria-label, aria-expanded y regiones vivas en HTML5.\"><meta property=\"og:url\" content=\"https://ejemplo.org/curso-aria\"><meta property=\"og:image\" content=\"https://ejemplo.org/img/aria.png\"><meta name=\"twitter:card\" content=\"summarylargeimage\"></head><body><main><h1>Curso Práctico de ARIA</h1></main></body></html>",
+            "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>Curso Práctico de ARIA</title><meta name=\"description\" content=\"Domina aria-label, aria-expanded y regiones vivas en HTML5.\"><meta name=\"robots\" content=\"index, follow\"><link rel=\"canonical\" href=\"https://ejemplo.org/curso-aria\"><meta property=\"og:type\" content=\"article\"><meta property=\"og:title\" content=\"Curso Práctico de ARIA\"><meta property=\"og:description\" content=\"Domina aria-label, aria-expanded y regiones vivas en HTML5.\"><meta property=\"og:url\" content=\"https://ejemplo.org/curso-aria\"><meta property=\"og:image\" content=\"https://ejemplo.org/img/aria.png\"><meta name=\"twitter:card\" content=\"summary_large_image\"></head><body><main><h1>Curso Práctico de ARIA</h1></main></body></html>",
             "mustContain": [
               "name=\"description\"",
               "content=\"index, follow\"",
@@ -773,11 +667,10 @@ export const unit6 = {
                   }
                 },
                 {
-                  "selector": "head > meta",
+                  "selector": "head > meta[name=\"viewport\"]",
                   "minCount": 1,
-                  "attr": {
-                    "name": "viewport",
-                    "content": "width=device-width, initial-scale=1.0"
+                  "attrIncludes": {
+                    "content": "width=device-width"
                   }
                 },
                 {
@@ -854,7 +747,7 @@ export const unit6 = {
                   "minCount": 1,
                   "attr": {
                     "name": "twitter:card",
-                    "content": "summarylargeimage"
+                    "content": "summary_large_image"
                   }
                 },
                 {
@@ -909,7 +802,10 @@ export const unit6 = {
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
             "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta charset=\"UTF-8\"><title>Introducción a ARIA</title><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"headline\":\"Introducción a ARIA\",\"datePublished\":\"2026-07-01\"}</script></head><body><main><h1>Introducción a ARIA</h1></main></body></html>",
             "mustContain": [
-              "type=\"application/ld+json\""
+              "type=\"application/ld+json\"",
+              "\"Article\"",
+              "\"Introducción a ARIA\"",
+              "\"2026-07-01\""
             ],
             "mustNotContain": [],
             "hiddenValidation": {
@@ -934,11 +830,9 @@ export const unit6 = {
                   "textIncludes": "Introducción a ARIA"
                 },
                 {
-                  "selector": "head > script",
+                  "selector": "head > script[type=\"application/ld+json\"]",
                   "minCount": 1,
-                  "attr": {
-                    "type": "application/ld+json"
-                  }
+                  "textIncludes": "Introducción a ARIA"
                 },
                 {
                   "selector": "main > h1",
@@ -1007,9 +901,11 @@ export const unit6 = {
             "initialCode": "<script type=\"text/javascript\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@type\": 'Article',\n  \"headline\": \"Tablas Semánticas\",\n  inLanguage: \"es\",\n}\n</script>",
             "expectedOutput": "DOM verificado: script[type=\"application/ld+json\"] JSON.parse OK | @type=\"Article\" | headline=\"Tablas Semánticas\" | inLanguage=\"es\"",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta charset=\"UTF-8\"><title>Artículo accesible</title><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"headline\":\"Tablas Semánticas\",\"inLanguage\":\"es\"}</script></head><body><main><h1>Tablas Semánticas</h1></main></body></html>",
+            "referenceSolution": "<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"Article\",\n  \"headline\": \"Tablas Semánticas\",\n  \"inLanguage\": \"es\"\n}\n</script>",
             "mustContain": [
-              "type=\"application/ld+json\""
+              "type=\"application/ld+json\"",
+              "\"inLanguage\"",
+              "\"Article\""
             ],
             "mustNotContain": [
               "text/javascript",
@@ -1018,35 +914,13 @@ export const unit6 = {
             "hiddenValidation": {
               "domChecks": [
                 {
-                  "selector": "html",
-                  "minCount": 1,
-                  "attr": {
-                    "lang": "es"
-                  }
-                },
-                {
-                  "selector": "head > meta",
-                  "minCount": 1,
-                  "attr": {
-                    "charset": "UTF-8"
-                  }
-                },
-                {
-                  "selector": "head > title",
-                  "minCount": 1,
-                  "textIncludes": "Artículo accesible"
-                },
-                {
-                  "selector": "head > script",
-                  "minCount": 1,
-                  "attr": {
-                    "type": "application/ld+json"
-                  }
-                },
-                {
-                  "selector": "main > h1",
+                  "selector": "script[type=\"application/ld+json\"]",
                   "minCount": 1,
                   "textIncludes": "Tablas Semánticas"
+                },
+                {
+                  "selector": "script[type=\"text/javascript\"]",
+                  "maxCount": 0
                 }
               ]
             }
@@ -1059,7 +933,7 @@ export const unit6 = {
             "initialCode": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <!-- Completa title, description, canonical y script application/ld+json -->\n</head>\n<body>\n  <!-- Completa main > article coherente con los datos -->\n</body>\n</html>",
             "expectedOutput": "DOM verificado: title + description + canonical + script[type=\"application/ld+json\"] válido + main > article(h1, time[datetime=\"2026-10-12\"])",
             "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-            "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta charset=\"UTF-8\"><title>Guía de JSON-LD</title><meta name=\"description\" content=\"Cómo estructurar datos con Schema.org en HTML5.\"><link rel=\"canonical\" href=\"https://ejemplo.org/json-ld\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"headline\":\"Guía de JSON-LD\",\"datePublished\":\"2026-10-12\",\"author\":{\"@type\":\"Person\",\"name\":\"Luis Vega\"}}</script></head><body><main><article><h1>Guía de JSON-LD</h1><p>Por Luis Vega y <time datetime=\"2026-10-12\">12 de octubre de 2026</time></p></article></main></body></html>",
+            "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta charset=\"UTF-8\"><title>Guía de JSON-LD</title><meta name=\"description\" content=\"Cómo estructurar datos con Schema.org en HTML5.\"><link rel=\"canonical\" href=\"https://ejemplo.org/json-ld\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"headline\":\"Guía de JSON-LD\",\"datePublished\":\"2026-10-12\",\"author\":{\"@type\":\"Person\",\"name\":\"Luis Vega\"}}</script></head><body><main><article><h1>Guía de JSON-LD</h1><p>Por Luis Vega · <time datetime=\"2026-10-12\">12 de octubre de 2026</time></p></article></main></body></html>",
             "mustContain": [
               "name=\"description\"",
               "rel=\"canonical\"",
@@ -1122,7 +996,7 @@ export const unit6 = {
                 {
                   "selector": "article > p",
                   "minCount": 1,
-                  "textIncludes": "Por Luis Vega y 12 de octubre de 2026"
+                  "textIncludes": "Luis Vega"
                 },
                 {
                   "selector": "p > time",
@@ -1158,7 +1032,7 @@ export const unit6 = {
           "C: Porque desactivan los metadatos <meta> dentro de <head>.",
           "D: Porque bloquean la carga de imágenes SVG."
         ],
-        "correctIndex": 0,
+        "correctIndex": 1,
         "explanation": "Los valores positivos fuerzan un orden artificial previo al resto del documento; basta ordenar bien el HTML y usar tabindex=\"0\" o tabindex=\"-1\" según corresponda."
       },
       {
@@ -1170,7 +1044,7 @@ export const unit6 = {
           "C: <button type=\"submit\">Enviar</button>",
           "D: <p role=\"button\" aria-expanded=\"false\">Enviar</p>"
         ],
-        "correctIndex": 0,
+        "correctIndex": 2,
         "explanation": "Siempre se prefiere el elemento nativo <button>, que aporta semántica, enfoque por teclado y activación automática sin necesitar roles manuales."
       },
       {
@@ -1182,7 +1056,7 @@ export const unit6 = {
           "C: aria-live=\"hidden\"",
           "D: aria-live=\"polite\""
         ],
-        "correctIndex": 0,
+        "correctIndex": 3,
         "explanation": "aria-live=\"polite\" espera a que termine el anuncio en curso antes de leer la actualización de estado."
       },
       {
@@ -1206,7 +1080,7 @@ export const unit6 = {
           "C: Inserta datos JSON-LD automáticamente en el cuerpo del artículo.",
           "D: Activa el modo de pantalla completa en dispositivos móviles."
         ],
-        "correctIndex": 0,
+        "correctIndex": 1,
         "explanation": "rel=\"canonical\" consolida las señales SEO en una única URL absoluta de referencia evitando penalizaciones por duplicidad."
       },
       {
@@ -1218,7 +1092,7 @@ export const unit6 = {
           "C: Dejar una coma final después de la última propiedad o usar comillas simples.",
           "D: Anidar un objeto \"provider\" con \"@type\": \"Organization\"."
         ],
-        "correctIndex": 0,
+        "correctIndex": 2,
         "explanation": "JSON-LD exige sintaxis JSON estricta: comillas dobles obligatorias en claves y cadenas, y cero comas finales antes de cerrar llaves o corchetes."
       }
     ],
@@ -1231,16 +1105,9 @@ export const unit6 = {
         "initialCode": "<!-- Construye el skip link, header/nav y main con controles ARIA -->",
         "expectedOutput": "La práctica cumple las comprobaciones de la unidad.",
         "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-        "referenceSolution": "<!doctype html><html lang=\"es\"><body><a href=\"#zona-principal\" class=\"skip-link\">Saltar al contenido</a><header><nav aria-label=\"Navegación principal\"><a href=\"inicio.html\">Inicio</a><a href=\"faq.html\" aria-current=\"page\">Preguntas</a></nav></header><main id=\"zona-principal\" tabindex=\"-1\"><h1>Preguntas frecuentes</h1><button type=\"button\" aria-expanded=\"false\" aria-controls=\"resp-1\">Ver respuesta</button><div id=\"resp-1\" hidden><p>Disponible todo el año.</p></div><div role=\"status\" aria-live=\"polite\">1 pregunta cargada.</div></main></body></html>",
+        "referenceSolution": "<a href=\"#zona-principal\" class=\"skip-link\">Saltar al contenido</a><header><nav aria-label=\"Navegación principal\"><a href=\"inicio.html\">Inicio</a><a href=\"faq.html\" aria-current=\"page\">Preguntas</a></nav></header><main id=\"zona-principal\" tabindex=\"-1\"><h1>Preguntas frecuentes</h1><button type=\"button\" aria-expanded=\"false\" aria-controls=\"resp-1\">Ver respuesta</button><div id=\"resp-1\" hidden><p>Disponible todo el año.</p></div><div role=\"status\" aria-live=\"polite\">1 pregunta cargada.</div></main>",
         "hiddenValidation": {
           "domChecks": [
-            {
-              "selector": "html",
-              "minCount": 1,
-              "attr": {
-                "lang": "es"
-              }
-            },
             {
               "selector": "body > a",
               "minCount": 1,
@@ -1337,12 +1204,12 @@ export const unit6 = {
       {
         "id": "html-u6-p2",
         "title": "<head> SEO completo y tarjetas sociales",
-        "prompt": "Completa el <head> para https://ejemplo.org/cursos/html: <meta charset=\"UTF-8\">, <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">, <title>Curso de HTML5 | CodeNexus</title>, <meta name=\"description\" content=\"Aprende HTML5 semántico, accesibilidad web y SEO técnico.\">, <meta name=\"robots\" content=\"index, follow\">, <link rel=\"canonical\" href=\"https://ejemplo.org/cursos/html\">, <meta property=\"og:type\" content=\"website\">, <meta property=\"og:title\" content=\"Curso de HTML5 | CodeNexus\">, <meta property=\"og:url\" content=\"https://ejemplo.org/cursos/html\">, <meta property=\"og:image\" content=\"https://ejemplo.org/img/html-og.png\"> y <meta name=\"twitter:card\" content=\"summarylargeimage\">.",
+        "prompt": "Completa el <head> para https://ejemplo.org/cursos/html: <meta charset=\"UTF-8\">, <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">, <title>Curso de HTML5 | CodeNexus</title>, <meta name=\"description\" content=\"Aprende HTML5 semántico, accesibilidad web y SEO técnico.\">, <meta name=\"robots\" content=\"index, follow\">, <link rel=\"canonical\" href=\"https://ejemplo.org/cursos/html\">, <meta property=\"og:type\" content=\"website\">, <meta property=\"og:title\" content=\"Curso de HTML5 | CodeNexus\">, <meta property=\"og:url\" content=\"https://ejemplo.org/cursos/html\">, <meta property=\"og:image\" content=\"https://ejemplo.org/img/html-og.png\"> y <meta name=\"twitter:card\" content=\"summary_large_image\">.",
         "hint": "No confundas property=\"og:...\" con name=\"twitter:card\".",
         "initialCode": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <!-- Agrega todos los metadatos solicitados -->\n</head>\n<body>\n  <main><h1>Curso de HTML5</h1></main>\n</body>\n</html>",
         "expectedOutput": "La práctica cumple las comprobaciones de la unidad.",
         "previewHtml": "<main><h1>Laboratorio HTML</h1><p>Contenido de referencia.</p></main>",
-        "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>Curso de HTML5 | CodeNexus</title><meta name=\"description\" content=\"Aprende HTML5 semántico, accesibilidad web y SEO técnico.\"><meta name=\"robots\" content=\"index, follow\"><link rel=\"canonical\" href=\"https://ejemplo.org/cursos/html\"><meta property=\"og:type\" content=\"website\"><meta property=\"og:title\" content=\"Curso de HTML5 | CodeNexus\"><meta property=\"og:url\" content=\"https://ejemplo.org/cursos/html\"><meta property=\"og:image\" content=\"https://ejemplo.org/img/html-og.png\"><meta name=\"twitter:card\" content=\"summarylargeimage\"></head><body><main><h1>Curso de HTML5 | CodeNexus</h1></main></body></html>",
+        "referenceSolution": "<!doctype html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>Curso de HTML5 | CodeNexus</title><meta name=\"description\" content=\"Aprende HTML5 semántico, accesibilidad web y SEO técnico.\"><meta name=\"robots\" content=\"index, follow\"><link rel=\"canonical\" href=\"https://ejemplo.org/cursos/html\"><meta property=\"og:type\" content=\"website\"><meta property=\"og:title\" content=\"Curso de HTML5 | CodeNexus\"><meta property=\"og:url\" content=\"https://ejemplo.org/cursos/html\"><meta property=\"og:image\" content=\"https://ejemplo.org/img/html-og.png\"><meta name=\"twitter:card\" content=\"summary_large_image\"></head><body><main><h1>Curso de HTML5</h1></main></body></html>",
         "hiddenValidation": {
           "domChecks": [
             {
@@ -1360,11 +1227,10 @@ export const unit6 = {
               }
             },
             {
-              "selector": "head > meta",
+              "selector": "head > meta[name=\"viewport\"]",
               "minCount": 1,
-              "attr": {
-                "name": "viewport",
-                "content": "width=device-width, initial-scale=1.0"
+              "attrIncludes": {
+                "content": "width=device-width"
               }
             },
             {
@@ -1433,13 +1299,13 @@ export const unit6 = {
               "minCount": 1,
               "attr": {
                 "name": "twitter:card",
-                "content": "summarylargeimage"
+                "content": "summary_large_image"
               }
             },
             {
               "selector": "main > h1",
               "minCount": 1,
-              "textIncludes": "Curso de HTML5 | CodeNexus"
+              "textIncludes": "Curso de HTML5"
             }
           ]
         },
@@ -1489,11 +1355,9 @@ export const unit6 = {
               "textIncludes": "Taller de Accesibilidad"
             },
             {
-              "selector": "head > script",
+              "selector": "head > script[type=\"application/ld+json\"]",
               "minCount": 1,
-              "attr": {
-                "type": "application/ld+json"
-              }
+              "textIncludes": "Course"
             },
             {
               "selector": "main > h1",
@@ -1504,6 +1368,9 @@ export const unit6 = {
         },
         "mustContain": [
           "type=\"application/ld+json\"",
+          "\"Course\"",
+          "\"Taller de Accesibilidad\"",
+          "\"Organization\"",
           "\"CodeNexus\""
         ],
         "mustNotContain": []

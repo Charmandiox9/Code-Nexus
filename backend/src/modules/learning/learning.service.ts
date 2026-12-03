@@ -73,6 +73,27 @@ export class LearningService {
     return value.filter((item): item is string => typeof item === 'string');
   }
 
+  private sanitizeLabFiles(hiddenValidation: unknown): Array<{ path: string; content: string }> | undefined {
+    const validation = this.asRecord(hiddenValidation);
+    const files = this.asRecord(validation?.labFiles);
+    if (!files) return undefined;
+    const entries = Object.entries(files);
+    if (entries.length > 15) return undefined;
+    const safe: Array<{ path: string; content: string }> = [];
+    let totalBytes = 0;
+    for (const [path, content] of entries) {
+      if (
+        !/^[A-Za-z0-9][A-Za-z0-9._/-]{0,119}$/.test(path) ||
+        path.split('/').some((part) => !part || part === '.' || part === '..' || part.startsWith('.')) ||
+        typeof content !== 'string' || content.length > 20_000
+      ) return undefined;
+      totalBytes += Buffer.byteLength(content, 'utf8');
+      if (totalBytes > 100 * 1024) return undefined;
+      safe.push({ path, content });
+    }
+    return safe;
+  }
+
   private sanitizeLessonContent(rawContent: unknown): LessonContent | undefined {
     const raw = this.asRecord(rawContent);
     if (!raw) {
@@ -106,6 +127,7 @@ export class LearningService {
             initialCode: this.asString(item.initialCode),
             expectedOutput: this.asString(item.expectedOutput),
             previewHtml: this.asOptionalString(item.previewHtml),
+            labFiles: this.sanitizeLabFiles(item.hiddenValidation),
           }))
       : undefined;
 
@@ -114,6 +136,7 @@ export class LearningService {
       initialCode: this.asOptionalString(raw.initialCode),
       expectedOutput: this.asOptionalString(raw.expectedOutput),
       previewHtml: this.asOptionalString(raw.previewHtml),
+      labFiles: this.sanitizeLabFiles(raw.hiddenValidation),
       theory: this.asOptionalString(raw.theory),
       context: this.asOptionalString(raw.context),
       comparison: this.asOptionalString(raw.comparison),
@@ -162,6 +185,7 @@ export class LearningService {
             initialCode: this.asString(item.initialCode),
             expectedOutput: this.asString(item.expectedOutput),
             previewHtml: this.asOptionalString(item.previewHtml),
+            labFiles: this.sanitizeLabFiles(item.hiddenValidation),
           }))
       : [];
 

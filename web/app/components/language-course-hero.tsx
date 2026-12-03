@@ -34,6 +34,8 @@ const LANGUAGE_SYMBOLS: Record<string, readonly [string, string, string, string,
   css: [".class", "display", "grid", "@media", "clamp()", ":focus"],
   go: ["func", ":=", "chan", "go", "err", "[]"],
   "python-cientifico": ["np.array", "DataFrame", "SciPy", "plt.plot", "mean", "seed"],
+  "express-node": ["app.get", "req", "res", "next()", "middleware", "HTTP"],
+  "ciberseguridad-ctf": ["FLAG{}", "sha256", "grep", "SQL", "HTTP", "patch"],
 };
 
 const FALLBACK_SYMBOLS: readonly [string, string, string, string, string, string] = ["{}", "fn", "=>", "[]", "01", "//"];
@@ -70,9 +72,9 @@ export function LanguageCourseHero({ language, locale, lessonCount, doneCount, e
         </p>
 
         <h1 id="course-hero-title" className="course-hero-title">
-          {es ? "Aprende " : "Learn "}
+          {language.slug === "ciberseguridad-ctf" ? t.ctfHeroPrefix : es ? "Aprende " : "Learn "}
           <span className="course-hero-accent">{language.name}</span>
-          {es ? " desde cero" : " from scratch"}
+          {language.slug === "ciberseguridad-ctf" ? t.ctfHeroSuffix : es ? " desde cero" : " from scratch"}
         </h1>
 
         <p className="course-hero-desc">

@@ -25,6 +25,8 @@ export const languages: Language[] = [
   { slug: "css", name: "CSS", mark: "CS", color: "#1d4ed8", accentDark: "#60a5fa", category: "web", runtime: "browser-css", extension: "css", summary: "Diseña interfaces adaptables con CSS moderno." },
   { slug: "go", name: "Go", mark: "Go", color: "#007d9c", accentDark: "#38bdf8", category: "systems", runtime: "go", extension: "go", summary: "Construye software concurrente con tipado estático y una biblioteca estándar sencilla." },
   { slug: "python-cientifico", name: "Python Científico", mark: "PyΣ", color: "#2f6ea5", accentDark: "#5ca4e6", category: "data", runtime: "Python + NumPy/SciPy", extension: "py", summary: "Analiza datos, resuelve problemas numéricos y crea visualizaciones reproducibles." },
+  { slug: "express-node", name: "Express y Node.js", mark: "Ex", color: "#3c5967", accentDark: "#8dc4d8", category: "web", runtime: "Node.js + Express", extension: "js", summary: "Construye APIs y servicios web pequeños con rutas, middleware y pruebas HTTP." },
+  { slug: "ciberseguridad-ctf", name: "Ciberseguridad y Hacking Ético", mark: "CTF", color: "#137545", accentDark: "#39ff88", category: "systems", runtime: "Python aislado · labs CTF", extension: "py", summary: "Investiga pistas sintéticas y practica defensa en laboratorios seguros y controlados." },
 ];
 
 export function getLanguage(slug: string) {
@@ -45,6 +47,8 @@ export function englishLanguageSummary(slug: string) {
     css: "Design responsive interfaces with modern CSS.",
     go: "Build concurrent software with static typing and a straightforward standard library.",
     "python-cientifico": "Analyze data, solve numerical problems, and create reproducible visualizations.",
+    "express-node": "Build small web APIs and services with routes, middleware, and HTTP tests.",
+    "ciberseguridad-ctf": "Investigate synthetic clues and practice defense in safe, controlled labs.",
   };
   return summaries[slug] ?? "Learn programming through practical lessons.";
 }

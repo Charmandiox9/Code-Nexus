@@ -75,6 +75,34 @@ function LanguageDockIcon({ slug }: { slug: string }) {
           <circle cx="8" cy="8" r="1" fill="currentColor" stroke="none" />
         </svg>
       );
+    case "html":
+      return (
+        <svg {...common}>
+          <rect x="6" y="7" width="32" height="30" rx="6" />
+          <path d="M16 17l-5 5 5 5M28 17l5 5-5 5M24 14l-4 16" />
+        </svg>
+      );
+    case "css":
+      return (
+        <svg {...common}>
+          <path d="M10 8h24l-2.5 23L22 36l-9.5-5L10 8Z" />
+          <path d="M16 16h12l-.6 6-5.4 2-5.4-2-.3-3" />
+          <path d="M16.5 27.5 22 29.5l5.5-2" />
+        </svg>
+      );
+    case "express-node":
+      return (
+        <svg {...common}>
+          <path d="M3 8h4l2-3h6l2 3h4v8H3zM7 8l2 5h6l2-5M10 13v3m4-3v3" />
+        </svg>
+      );
+    case "ciberseguridad-ctf":
+      return (
+        <svg {...common}>
+          <path d="M8 2 13 4.2v3.6c0 3.1-2.1 5.4-5 6.2-2.9-.8-5-3.1-5-6.2V4.2L8 2Z" />
+          <path d="m6 8 1.3 1.3L10 6.5" />
+        </svg>
+      );
     case "cpp":
       return (
         <svg {...common}>
@@ -93,7 +121,7 @@ function LanguageDockIcon({ slug }: { slug: string }) {
     case "html":
       return (
         <svg {...common}>
-          <path d="m5 4 3 4-3 4M11 12h3" />
+          <path d="m5.5 4.5-3 3.5 3 3.5M10.5 4.5l3 3.5-3 3.5M9 3.5l-2 9" />
         </svg>
       );
     case "css":
@@ -203,6 +231,35 @@ function LanguageMascot({ slug }: { slug: string }) {
           <rect x="11" y="11" width="22" height="22" rx="5" />
           <path d="M16 6v5M28 6v5M16 33v5M28 33v5M6 16h5M6 28h5M33 16h5M33 28h5" />
           <path d="M26.2 18.2a5.5 5.5 0 1 0 0 7.6" />
+        </svg>
+      );
+    case "html":
+      return (
+        <svg {...common}>
+          <rect x="6" y="7" width="32" height="30" rx="6" />
+          <path d="M16 17l-5 5 5 5M28 17l5 5-5 5M24 14l-4 16" />
+        </svg>
+      );
+    case "css":
+      return (
+        <svg {...common}>
+          <path d="M10 8h24l-2.5 23L22 36l-9.5-5L10 8Z" />
+          <path d="M16 16h12l-.6 6-5.4 2-5.4-2-.3-3" />
+          <path d="M16.5 27.5 22 29.5l5.5-2" />
+        </svg>
+      );
+    case "express-node":
+      return (
+        <svg {...common}>
+          <path d="M11 8h20l2 4-2 20H13L9 28l2-20Z" />
+          <path d="M17 15v9m0-4h6m0-5v9m4-9v9" />
+        </svg>
+      );
+    case "ciberseguridad-ctf":
+      return (
+        <svg {...common}>
+          <path d="M22 6 35 11.5v10c0 8-5.4 13.8-13 16.5C14.4 35.3 9 29.5 9 21.5v-10L22 6Z" />
+          <path d="m16 22 4 4 8-9" />
         </svg>
       );
     case "cpp":
