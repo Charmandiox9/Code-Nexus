@@ -20,6 +20,8 @@ const SUPPORTED_LANGUAGES = [
   'sql',
   'html',
   'css',
+  'go',
+  'python-cientifico',
 ] as const;
 
 type LanguageSlug = (typeof SUPPORTED_LANGUAGES)[number];
@@ -40,6 +42,8 @@ const SEEDERS: Record<LanguageSlug, () => SeederFunction> = {
   sql: () => require('./sql').getSqlSeed,
   html: () => async () => require('./html').getHtmlSeed(),
   css: () => async () => require('./css').getCssSeed(),
+  go: () => async () => require('./go').getGoSeed(),
+  'python-cientifico': () => require('./python-cientifico').getPythonScientificSeed,
 };
 
 type PracticeTaskSpec = LessonExerciseSeed | ExamPracticalTaskSeed;
@@ -64,6 +68,7 @@ interface RunnableCheck {
   hiddenValidation?: unknown;
   mustContain?: string[];
   mustNotContain?: string[];
+  requireArtifact?: boolean;
 }
 
 interface CheckResult {
@@ -231,11 +236,16 @@ function validateHiddenValidation(hv: unknown, label: string, errors: string[]):
     errors.push(`${label}: hiddenValidation must be an object`);
     return;
   }
-  if (Array.isArray(hv.domChecks) || Array.isArray(hv.cssChecks)) {
+  if (hv.requireArtifact !== undefined && typeof hv.requireArtifact !== 'boolean') {
+    errors.push(`${label}: hiddenValidation.requireArtifact must be a boolean`);
+  }
+  const hasBrowserChecks = Array.isArray(hv.domChecks) || Array.isArray(hv.cssChecks);
+  if (hasBrowserChecks) {
     if (hv.domChecks !== undefined && (!Array.isArray(hv.domChecks) || hv.domChecks.some((rule) => !isRecord(rule) || !isNonEmptyString(rule.selector)))) errors.push(`${label}: hiddenValidation.domChecks must contain selector rules`);
     if (hv.cssChecks !== undefined && (!Array.isArray(hv.cssChecks) || hv.cssChecks.some((rule) => !isRecord(rule) || !isNonEmptyString(rule.property)))) errors.push(`${label}: hiddenValidation.cssChecks must contain property rules`);
     return;
   }
+  if (hv.requireArtifact === true && hv.hiddenHarness === undefined && hv.hiddenExpectedOutput === undefined) return;
   if (hv.prefixCode !== undefined && typeof hv.prefixCode !== 'string') {
     errors.push(`${label}: hiddenValidation.prefixCode must be a string`);
   }
@@ -600,6 +610,7 @@ function pushPracticeChecks(
     hiddenValidation: hv,
     mustContain: task.mustContain,
     mustNotContain: task.mustNotContain,
+    requireArtifact: hv?.requireArtifact === true,
   });
 
   if (hv && !browserValidation) {
@@ -699,6 +710,8 @@ function buildPythonRunnerScript(checks: RunnableCheck[]): string {
     '    "c": worker.execute_c,',
     '    "cpp": worker.execute_cpp,',
     '    "rust": worker.execute_rust,',
+    '    "go": worker.execute_go,',
+    '    "python-cientifico": worker.execute_python_scientific,',
     '    "sql": worker.execute_sql,',
     '}',
     '',
@@ -787,6 +800,8 @@ function buildPythonRunnerScript(checks: RunnableCheck[]): string {
     '        stderr = res.get("stderr", "")',
     '        expected = item["expectedOutput"]',
     '        ok = status == "SUCCESS" and outputs_match(lang, stdout, expected)',
+    '        if item.get("requireArtifact"):',
+    '            ok = ok and bool(res.get("artifacts"))',
     '        if ok:',
     '            out = {"index": item["index"], "ok": True, "status": status}',
     '        else:',

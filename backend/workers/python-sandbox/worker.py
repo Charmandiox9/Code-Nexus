@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import base64
 import json
 import os
 import re
@@ -31,6 +32,9 @@ QUEUE_NAME = "execution_jobs_queue_v2"
 SANDBOX_UID = 10001
 MAX_OUTPUT_BYTES = 1_000_000
 MAX_ARTIFACT_BYTES = 16 * 1024 * 1024
+MAX_RETURNED_ARTIFACTS = 4
+MAX_RETURNED_ARTIFACT_BYTES = 512 * 1024
+SCIENTIFIC_ADDRESS_SPACE = 1536 * 1024 * 1024
 MAX_TRACE_POINTS = 1000
 DEFAULT_ADDRESS_SPACE = 1024 * 1024 * 1024
 JAVA_ADDRESS_SPACE = 1536 * 1024 * 1024
@@ -62,23 +66,27 @@ SQL_CLEANUP_KEYWORD_REGEX = re.compile(r"\b(DROP|TRUNCATE|DELETE)\b", re.IGNOREC
 
 DEFAULT_ENTRY_FILES = {
     "python": "main.py",
+    "python-cientifico": "main.py",
     "javascript": "main.js",
     "typescript": "main.ts",
     "c": "main.c",
     "cpp": "main.cpp",
     "java": "Main.java",
     "rust": "main.rs",
+    "go": "main.go",
     "sql": "main.sql",
 }
 
 LANGUAGE_ENTRY_EXTENSIONS = {
     "python": frozenset({".py"}),
+    "python-cientifico": frozenset({".py"}),
     "javascript": frozenset({".js", ".mjs", ".cjs"}),
     "typescript": frozenset({".ts", ".mts", ".cts"}),
     "c": frozenset({".c"}),
     "cpp": frozenset({".cpp", ".cc", ".cxx"}),
     "java": frozenset({".java"}),
     "rust": frozenset({".rs"}),
+    "go": frozenset({".go"}),
     "sql": frozenset({".sql"}),
 }
 
@@ -255,6 +263,7 @@ def run_limited(args, timeout, *, address_space=DEFAULT_ADDRESS_SPACE, extra_env
         "OMP_NUM_THREADS": "1",
         "NUMEXPR_NUM_THREADS": "1",
         "MKL_NUM_THREADS": "1",
+        "MPLBACKEND": "Agg",
         "PYTHONDONTWRITEBYTECODE": "1",
     }
     if os.name == "nt" and "SYSTEMROOT" in os.environ:
@@ -426,6 +435,112 @@ finally:
         if os.path.exists(wrapper_path):
             os.remove(wrapper_path)
 
+    return result
+
+
+def _artifact_relative_path(workspace, full_path):
+    """Return a bounded safe relative filename for a regular workspace artifact."""
+    workspace_real = os.path.realpath(workspace)
+    path_real = os.path.realpath(full_path)
+    if os.path.commonpath((workspace_real, path_real)) != workspace_real:
+        raise ValueError("Se rechazó un artefacto fuera del workspace.")
+    rel_path = os.path.relpath(full_path, workspace_real).replace(os.sep, "/")
+    if len(rel_path) > 160 or any(
+        not part or part in (".", "..") or part.startswith(".")
+        for part in rel_path.split("/")
+    ):
+        raise ValueError("El nombre del artefacto no es válido.")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,159}", rel_path):
+        raise ValueError("El nombre del artefacto contiene caracteres no permitidos.")
+    return rel_path
+
+
+def collect_png_artifacts(workspace):
+    """Collect at most four bounded PNGs without following symlinks."""
+    artifacts = []
+    workspace_real = os.path.realpath(workspace)
+    inspected = 0
+    for current_dir, dirnames, filenames in os.walk(workspace_real, followlinks=False):
+        dirnames[:] = sorted(
+            name for name in dirnames
+            if not os.path.islink(os.path.join(current_dir, name))
+        )
+        for filename in sorted(filenames):
+            if not filename.lower().endswith(".png"):
+                continue
+            inspected += 1
+            if inspected > 1000:
+                raise ValueError("El workspace contiene demasiados archivos gráficos.")
+            full_path = os.path.join(current_dir, filename)
+            file_stat = os.lstat(full_path)
+            if os.path.islink(full_path) or not os.path.isfile(full_path):
+                raise ValueError("Se rechazó un artefacto que no es un archivo regular.")
+            rel_path = _artifact_relative_path(workspace_real, full_path)
+            if file_stat.st_size <= 0:
+                raise ValueError(f"El artefacto {rel_path!r} está vacío.")
+            if file_stat.st_size > MAX_RETURNED_ARTIFACT_BYTES:
+                raise ValueError(f"El artefacto {rel_path!r} supera el límite de 512 KiB.")
+            with open(full_path, "rb") as artifact_file:
+                data = artifact_file.read(MAX_RETURNED_ARTIFACT_BYTES + 1)
+            if len(data) > MAX_RETURNED_ARTIFACT_BYTES:
+                raise ValueError(f"El artefacto {rel_path!r} supera el límite de 512 KiB.")
+            if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+                raise ValueError(f"El artefacto {rel_path!r} no es un PNG válido.")
+            if len(artifacts) < MAX_RETURNED_ARTIFACTS:
+                artifacts.append({
+                    "filename": rel_path,
+                    "mimeType": "image/png",
+                    "dataBase64": base64.b64encode(data).decode("ascii"),
+                })
+    return artifacts
+
+
+def create_mpl_config_dir(workspace):
+    """Create Matplotlib's cache directory owned by the unprivileged runner."""
+    config_dir = os.path.join(workspace, ".mplconfig")
+    os.makedirs(config_dir, mode=0o700)
+    # Set permissions while the directory is still owned by the worker process;
+    # chown may drop CAP_FOWNER for the next operation in the container.
+    os.chmod(config_dir, 0o700)
+    if hasattr(os, "chown"):
+        os.chown(config_dir, SANDBOX_UID, SANDBOX_UID)
+    return config_dir
+
+
+@in_workspace
+def execute_python_scientific(code_str, workspace, timeout_seconds=20, files=None, entry_file=None):
+    """Execute scientific Python without tracing large NumPy/Pandas locals."""
+    result = _empty_result()
+    try:
+        if files is not None:
+            entry_rel = validate_and_write_workspace_files(
+                workspace, files, entry_file, "python-cientifico"
+            )
+            script_path = os.path.join(workspace, *entry_rel.split("/"))
+        else:
+            script_path = write_source(workspace, "main.py", code_str)
+
+        mpl_config_dir = create_mpl_config_dir(workspace)
+        process = run_limited(
+            [sys.executable, "-B", script_path],
+            timeout=timeout_seconds,
+            address_space=SCIENTIFIC_ADDRESS_SPACE,
+            extra_env={"MPLBACKEND": "Agg", "MPLCONFIGDIR": mpl_config_dir},
+            cwd=workspace,
+        )
+        result["stdout"] = process.stdout
+        result["stderr"] = process.stderr
+        if process.returncode != 0:
+            result["status"] = "ERROR"
+        result["artifacts"] = collect_png_artifacts(workspace)
+    except ValueError as exc:
+        result["status"], result["stderr"] = "ERROR", str(exc)
+    except FileNotFoundError:
+        result["status"], result["stderr"] = "ERROR", "Error: Python no encontrado en el contenedor."
+    except subprocess.TimeoutExpired:
+        result["status"], result["stderr"] = "TIMEOUT", "Scientific Python execution timed out."
+    except Exception:
+        result["status"], result["stderr"] = "ERROR", traceback.format_exc()
     return result
 
 
@@ -729,6 +844,91 @@ def execute_rust(code_str, workspace, timeout_seconds=15, files=None, entry_file
     return result
 
 
+@in_workspace
+def execute_go(code_str, workspace, timeout_seconds=8, files=None, entry_file=None):
+    """Compile and run one Go main package with toolchain downloads disabled."""
+    result = _empty_result()
+    binary_path = os.path.join(workspace, ".codenexus-go-bin")
+    go_env = {
+        "GOCACHE": "/tmp/go-cache",
+        "GOPATH": "/tmp/go",
+        "GOMODCACHE": "/tmp/go/pkg/mod",
+        "GOTOOLCHAIN": "local",
+        "GOENV": "off",
+        "GOWORK": "off",
+        "GOFLAGS": "-mod=readonly",
+        "CGO_ENABLED": "0",
+        "GOPROXY": "off",
+        "GOSUMDB": "off",
+        "GOMAXPROCS": "1",
+    }
+    try:
+        if files is not None:
+            entry_rel = validate_and_write_workspace_files(workspace, files, entry_file, "go")
+        else:
+            entry_rel = "main.go"
+            write_source(workspace, entry_rel, code_str)
+
+        module_path = os.path.join(workspace, "go.mod")
+        if not os.path.exists(module_path):
+            write_source(workspace, "go.mod", "module codenexus.local/sandbox\n\ngo 1.23\n")
+
+        entry_dir = os.path.dirname(entry_rel).replace("\\", "/")
+        source_paths = []
+        for current_dir, dirnames, filenames in os.walk(workspace, followlinks=False):
+            dirnames[:] = [name for name in dirnames if not os.path.islink(os.path.join(current_dir, name))]
+            rel_dir = os.path.relpath(current_dir, workspace).replace("\\", "/")
+            if rel_dir == ".":
+                rel_dir = ""
+            if rel_dir != entry_dir:
+                continue
+            for name in filenames:
+                if name.endswith(".go") and not os.path.islink(os.path.join(current_dir, name)):
+                    rel_path = name if not rel_dir else f"{rel_dir}/{name}"
+                    _artifact_relative_path(workspace, os.path.join(current_dir, name))
+                    source_paths.append(rel_path)
+        source_paths.sort()
+        if entry_rel not in source_paths:
+            result["status"], result["stderr"] = "ERROR", "No se encontró el archivo Go de entrada."
+            return result
+
+        compile_result = run_limited(
+            ["go", "build", "-buildvcs=false", "-mod=readonly", "-o", binary_path, *source_paths],
+            timeout=35,
+            address_space=SCIENTIFIC_ADDRESS_SPACE,
+            extra_env=go_env,
+            cwd=workspace,
+        )
+        if compile_result.returncode != 0:
+            result["status"] = "ERROR"
+            result["stderr"] = compile_result.stderr or compile_result.stdout
+            return result
+
+        process = run_limited(
+            [binary_path],
+            timeout=timeout_seconds,
+            address_space=SCIENTIFIC_ADDRESS_SPACE,
+            extra_env=go_env,
+            cwd=workspace,
+        )
+        result["stdout"] = process.stdout
+        result["stderr"] = process.stderr
+        if process.returncode != 0:
+            result["status"] = "ERROR"
+    except ValueError as exc:
+        result["status"], result["stderr"] = "ERROR", str(exc)
+    except FileNotFoundError:
+        result["status"], result["stderr"] = "ERROR", "Error: Compilador 'go' no encontrado en el contenedor."
+    except subprocess.TimeoutExpired:
+        result["status"], result["stderr"] = "TIMEOUT", "Go compilation/execution timed out."
+    except Exception:
+        result["status"], result["stderr"] = "ERROR", traceback.format_exc()
+    finally:
+        if os.path.exists(binary_path):
+            os.remove(binary_path)
+    return result
+
+
 def _derive_schema_password(schema):
     return hmac.new(
         SANDBOX_RUNNER_PASSWORD.encode("utf-8"),
@@ -1008,12 +1208,14 @@ def on_request(ch, method, props, body):
 
     executors = {
         "python": execute_code,
+        "python-cientifico": execute_python_scientific,
         "javascript": execute_javascript,
         "typescript": execute_typescript,
         "java": execute_java,
         "c": execute_c,
         "cpp": execute_cpp,
         "rust": execute_rust,
+        "go": execute_go,
         "sql": execute_sql,
     }
 

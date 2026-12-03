@@ -14,6 +14,7 @@ import { java } from "@codemirror/lang-java";
 import { sql, PostgreSQL } from "@codemirror/lang-sql";
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
+import { go } from "@codemirror/lang-go";
 import { oneDark } from "@codemirror/theme-one-dark";
 
 const grammars = {
@@ -21,9 +22,11 @@ const grammars = {
   cpp,
   css,
   html,
+  go,
   java,
   javascript,
   python,
+  "python-cientifico": python,
   rust,
   sql: () => sql({ dialect: PostgreSQL }),
   typescript: () => javascript({ typescript: true }),

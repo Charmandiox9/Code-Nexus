@@ -1,6 +1,18 @@
 import { ObjectType, Field, Int } from '@nestjs/graphql';
 
 @ObjectType()
+export class ExecutionArtifact {
+  @Field(() => String)
+  filename: string;
+
+  @Field(() => String)
+  mimeType: string;
+
+  @Field(() => String)
+  dataBase64: string;
+}
+
+@ObjectType()
 export class ExecutionResult {
   @Field(() => String)
   stdout: string;
@@ -22,6 +34,9 @@ export class ExecutionResult {
 
   @Field(() => String, { nullable: true })
   feedback?: string;
+
+  @Field(() => [ExecutionArtifact], { nullable: true })
+  artifacts?: ExecutionArtifact[];
 
   @Field(() => String, { nullable: true })
   exerciseId?: string;

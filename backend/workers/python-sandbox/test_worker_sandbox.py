@@ -1,7 +1,11 @@
 import os
+import base64
+import importlib.util
+import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -136,6 +140,115 @@ class WorkerSandboxHelpersTest(unittest.TestCase):
         )
         self.assertEqual(multi["status"], "SUCCESS")
         self.assertEqual(multi["stdout"].strip(), "42")
+
+    @unittest.skipUnless(shutil.which("go"), "Go toolchain is installed in the sandbox image")
+    def test_execute_go_singlefile_and_multifile(self):
+        single = worker.execute_go(
+            'package main\nimport "fmt"\nfunc main() { fmt.Println("go-single") }'
+        )
+        self.assertEqual(single["status"], "SUCCESS", single["stderr"])
+        self.assertEqual(single["stdout"].strip(), "go-single")
+
+        multi = worker.execute_go(
+            "",
+            files=[
+                {
+                    "path": "main.go",
+                    "content": 'package main\nimport ("fmt"; "codenexus.local/sandbox/pkg/greeting")\nfunc main() { fmt.Println(greeting.Text()) }',
+                },
+                {"path": "helper.go", "content": "package main\nfunc localValue() int { return 42 }\n"},
+                {"path": "pkg/greeting/greeting.go", "content": 'package greeting\nfunc Text() string { return "go-multifile" }\n'},
+            ],
+            entry_file="main.go",
+        )
+        self.assertEqual(multi["status"], "SUCCESS", multi["stderr"])
+        self.assertEqual(multi["stdout"].strip(), "go-multifile")
+
+        cgo = worker.execute_go(
+            'package main\nimport "C"\nfunc main() {}'
+        )
+        self.assertEqual(cgo["status"], "ERROR")
+
+        external = worker.execute_go(
+            'package main\nimport "github.com/example/unavailable"\nfunc main() { _ = unavailable.Value }'
+        )
+        self.assertEqual(external["status"], "ERROR")
+        self.assertTrue(external["stderr"])
+
+    def test_collect_png_artifacts_caps_count_and_payload_size(self):
+        png = b"\x89PNG\r\n\x1a\n" + b"fake-png-data"
+        with tempfile.TemporaryDirectory() as workspace:
+            for index in range(5):
+                with open(os.path.join(workspace, f"plot-{index}.png"), "wb") as artifact:
+                    artifact.write(png)
+            artifacts = worker.collect_png_artifacts(workspace)
+            self.assertEqual(len(artifacts), 4)
+            self.assertTrue(all(item["mimeType"] == "image/png" for item in artifacts))
+            self.assertEqual(base64.b64decode(artifacts[0]["dataBase64"]), png)
+
+            with open(os.path.join(workspace, "too-large.png"), "wb") as artifact:
+                artifact.write(b"\x89PNG\r\n\x1a\n" + b"x" * worker.MAX_RETURNED_ARTIFACT_BYTES)
+            with self.assertRaisesRegex(ValueError, "512 KiB"):
+                worker.collect_png_artifacts(workspace)
+
+    def test_collect_png_artifacts_rejects_symlinks(self):
+        with tempfile.TemporaryDirectory() as workspace, tempfile.TemporaryDirectory() as outside:
+            outside_png = os.path.join(outside, "outside.png")
+            with open(outside_png, "wb") as artifact:
+                artifact.write(b"\x89PNG\r\n\x1a\nexternal")
+            link_path = os.path.join(workspace, "linked.png")
+            try:
+                os.symlink(outside_png, link_path)
+            except (OSError, NotImplementedError):
+                self.skipTest("Symlink creation is unavailable on this host")
+            with self.assertRaisesRegex(ValueError, "archivo regular"):
+                worker.collect_png_artifacts(workspace)
+
+    def test_mpl_config_dir_is_workspace_scoped_and_owned_by_sandbox_user(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            operations = []
+            with patch("worker.os.chown", create=True, side_effect=lambda *args: operations.append(("chown", *args))) as chown, patch(
+                "worker.os.chmod", side_effect=lambda *args: operations.append(("chmod", *args))
+            ) as chmod:
+                config_dir = worker.create_mpl_config_dir(workspace)
+
+            self.assertEqual(config_dir, os.path.join(workspace, ".mplconfig"))
+            chmod.assert_called_once_with(config_dir, 0o700)
+            self.assertEqual(
+                operations,
+                [
+                    ("chmod", config_dir, 0o700),
+                    ("chown", config_dir, worker.SANDBOX_UID, worker.SANDBOX_UID),
+                ],
+            )
+
+    @unittest.skipUnless(
+        all(importlib.util.find_spec(name) for name in ("numpy", "pandas", "scipy", "matplotlib")),
+        "Scientific Python dependencies are installed in the sandbox image",
+    )
+    def test_execute_python_scientific_imports_and_collects_png(self):
+        result = worker.execute_python_scientific(
+            """
+import numpy as np
+import pandas as pd
+from scipy import stats
+import matplotlib.pyplot as plt
+
+values = np.array([1.0, 2.0, 3.0])
+frame = pd.DataFrame({"value": values})
+print(f"mean={frame['value'].mean():.1f}; normal={stats.norm.cdf(0):.1f}")
+fig, ax = plt.subplots()
+ax.plot(values, values * 2)
+fig.savefig("plots/science.png")
+plt.close(fig)
+"""
+        )
+        self.assertEqual(result["status"], "SUCCESS", result["stderr"])
+        self.assertIn("mean=2.0; normal=0.5", result["stdout"])
+        self.assertEqual(len(result["artifacts"]), 1)
+        self.assertEqual(result["artifacts"][0]["filename"], "plots/science.png")
+        self.assertEqual(result["artifacts"][0]["mimeType"], "image/png")
+        self.assertTrue(base64.b64decode(result["artifacts"][0]["dataBase64"]).startswith(b"\x89PNG\r\n\x1a\n"))
 
     def test_run_limited_never_exposes_sandbox_runner_password(self):
         proc = worker.run_limited(

@@ -9,6 +9,8 @@ export const examples = {
   sql: { file: "scores.sql", command: "psql -f scores.sql", code: 'SELECT name, points\nFROM (VALUES (\x27Ada\x27, 8), (\x27Grace\x27, 12)) AS scores(name, points)\nWHERE points >= 10;', output: "Grace | 12", focus: ["Consultas declarativas sobre datos", "Declarative queries over data"] },
   html: { file: "index.html", command: "browser: index.html", code: '<main>\n  <h1>Aprende HTML</h1>\n  <p>Un documento con significado.</p>\n  <a href="/lecciones">Ver lecciones</a>\n</main>', output: "DOM: main → h1, p, a", focus: ["Estructura semántica accesible", "Accessible semantic structure"] },
   css: { file: "styles.css", command: "browser: styles.css", code: '.card {\n  display: grid;\n  gap: 1rem;\n  padding: 1.5rem;\n  border-radius: 1rem;\n}', output: "CSS: 1 regla · 4 declaraciones", focus: ["Diseño adaptable con CSS moderno", "Responsive design with modern CSS"] },
+  go: { file: "main.go", command: "go run main.go", code: 'package main\n\nimport "fmt"\n\nfunc main() {\n\tvalues := []int{3, 5, 8}\n\tfmt.Println(values[0] + values[2])\n}', output: "11", focus: ["Concurrencia y tipos claros", "Concurrency and clear types"] },
+  "python-cientifico": { file: "analisis.py", command: "python3 analisis.py", code: 'import numpy as np\n\nmeasurements = np.array([1.2, 1.8, 2.4])\nprint(f"media={measurements.mean():.1f}")', output: "media=1.8", focus: ["Analisis reproducible de datos", "Reproducible data analysis"] },
 };
 
 export const exampleWalkthroughs: Record<keyof typeof examples, [string, string]> = {
@@ -22,4 +24,6 @@ export const exampleWalkthroughs: Record<keyof typeof examples, [string, string]
   sql: ["`VALUES` aporta dos filas y `AS` asigna nombres a sus columnas. El filtro deja solo las filas con 10 puntos o más. Con un límite de 8 aparecerían ambas.", "`VALUES` supplies two rows and `AS` names the columns. The filter keeps rows with 10 or more points. Changing the threshold to 8 would return both rows."],
   html: ["`main` identifies the primary content. The heading states the document topic, and the link remains semantic navigation.", "`main` identifies primary content. The heading states the document topic, and the link remains semantic navigation."],
   css: ["The `.card` rule uses Grid for layout, while `gap` sets space between its children.", "The `.card` rule uses Grid for layout, while `gap` sets space between its children."],
+  go: ["El slice guarda tres mediciones; al sumar los extremos obtenemos 11.", "The slice stores three measurements; adding its endpoints gives 11."],
+  "python-cientifico": ["NumPy calcula la media vectorizada y la f-string limita la salida a un decimal.", "NumPy computes the vectorized mean, and the f-string formats one decimal place."],
 };

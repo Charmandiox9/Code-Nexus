@@ -37,6 +37,8 @@ export interface HiddenValidation {
   hiddenExpectedOutput?: string;
   domChecks?: DomCheckRule[];
   cssChecks?: CssCheckRule[];
+  /** Require a worker-generated PNG artifact before an exercise is marked correct. */
+  requireArtifact?: boolean;
 }
 
 export interface LessonExample {

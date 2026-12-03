@@ -32,6 +32,8 @@ const LANGUAGE_SYMBOLS: Record<string, readonly [string, string, string, string,
   sql: ["SELECT", "AS", "FROM", "*", "WHERE", "JOIN"],
   html: ["<main>", "<h1>", "alt", "<form>", "<nav>", "<footer>"],
   css: [".class", "display", "grid", "@media", "clamp()", ":focus"],
+  go: ["func", ":=", "chan", "go", "err", "[]"],
+  "python-cientifico": ["np.array", "DataFrame", "SciPy", "plt.plot", "mean", "seed"],
 };
 
 const FALLBACK_SYMBOLS: readonly [string, string, string, string, string, string] = ["{}", "fn", "=>", "[]", "01", "//"];

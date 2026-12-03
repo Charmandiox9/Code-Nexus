@@ -35,8 +35,8 @@ La expansión mantiene intactos los principios rectores de `AGENTS.md` y `design
 flowchart LR
     F0["Fase 0: Rachas TZ + CI + Estabilizacion Docker"] --> F1["Fase 1: Sandbox Libre Multi-archivo + SQL Aislado"]
     F0 --> F2["Fase 2: HTML y CSS en BrowserPreview"]
-    F0 --> F3["Fase 3: Go 1.23+ en Worker"]
-    F1 --> F4["Fase 4: Python Cientifico y Artefactos PNG/SVG"]
+    F0 --> F3["Fase 3: Go 1.27.4 en Worker"]
+    F1 --> F4["Fase 4: Python Cientifico y Artefactos PNG"]
     F1 --> F5["Fase 5: Express y Node.js Loopback"]
     F1 --> F6["Fase 6: Ciberseguridad CTF + Tema Kali + Toolkit"]
     F2 --> F7["Fase 7: i18n ES/EN + Auditoria + E2E + Kiri"]
@@ -51,8 +51,8 @@ flowchart LR
 | **Fase 0** | Cierre de rachas, CI y estabilización base | `gamification.service.spec.ts`, badge de racha en header/home, `.github/workflows/ci.yml`, validación Docker 8 cursos | Estado base (`877d25d`, `71f0f9a`, `eae100a`) |
 | **Fase 1** | Sandbox Libre tipo OnlineGDB | `/[locale]/sandbox`, editor multi-archivo, importación local segura, `files[]`/`entryFile` en API/worker, mini-DB SQL aislada | Fase 0 |
 | **Fase 2** | Cursos de HTML y CSS en navegador | `BrowserPreview` con `<iframe sandbox>`, validador determinista DOM/CSS, cursos `html` y `css` | Fase 0 |
-| **Fase 3** | Curso de Go | Tarball Go 1.23+ en worker, `execute_go`, curso `go` (7 unidades) | Fase 0 |
-| **Fase 4** | Curso de Python Científico | `pandas`/`scipy`/`matplotlib` en worker, captura de artefactos `.png`/`.svg`, visor inline accesible | Fase 1 |
+| **Fase 3** | Curso de Go | Tarball Go 1.27.4 en worker, `execute_go`, curso `go` (7 unidades) | Fase 0 |
+| **Fase 4** | Curso de Python Científico | `pandas`/`scipy`/`matplotlib` en worker, captura segura PNG y visor inline accesible | Fase 1 |
 | **Fase 5** | Curso de Express y Node.js | `express` en `NODE_PATH`, patrón efímero `127.0.0.1:0` + `fetch` + `server.close()`, curso `express-node` | Fase 1 |
 | **Fase 6** | Curso de Ciberseguridad y Hacking Ético | `data-course-theme="ctf-terminal"`, Toolkit de 6 herramientas integradas, validador dual `FLAG{token}` + parcheo | Fase 1 (y patrón loopback Fase 5) |
 | **Fase 7** | Localización ES/EN, Auditoría, E2E y Kiri | Paridad `es`/`en` completa, auditoría de seguridad, Playwright E2E 14 cursos + Sandbox, despliegue en Kiri | Fases 2, 3, 4, 5 y 6 |
@@ -343,10 +343,10 @@ cd ..\web; .\node_modules\.bin\tsc --noEmit; npm run build
 ### Fase 3 — Curso de Go (`go`)
 
 #### Objetivo
-Integrar **Go (`go`)** como nuevo lenguaje compilado de sistemas y concurrencia en `worker.py`, `ExecutionService`, el catálogo web y los seeds modulares (7 unidades progresivas), instalando la distribución oficial de Go 1.23+ en el contenedor del worker y respetando las restricciones estrictas de hilos, memoria y cero red externa.
+Integrar **Go (`go`)** como nuevo lenguaje compilado de sistemas y concurrencia en `worker.py`, `ExecutionService`, el catálogo web y los seeds modulares (7 unidades progresivas), instalando la distribución oficial de Go 1.27.4 en el contenedor del worker y respetando las restricciones estrictas de hilos, memoria y cero red externa.
 
 #### Alcance exacto
-- **Toolchain oficial en `python-sandbox`**: descarga e instalación del tarball oficial `go1.23.x.linux-${TARGETARCH}.tar.gz` desde `go.dev/dl/` con verificación de suma SHA-256 en build time (descartando el paquete `golang` de Debian `apt`, que suele estar desactualizado y carece de mejoras modernas de `range-over-func` / `slices` / `maps`).
+- **Toolchain oficial en `python-sandbox`**: descarga e instalación del tarball oficial `go1.27.4.linux-${TARGETARCH}.tar.gz` desde `go.dev/dl/` con verificación de suma SHA-256 en build time (descartando el paquete `golang` de Debian `apt`).
 - **Ejecutor `execute_go` en `worker.py`**: compilación y ejecución segura bajo `sandboxuser` aprovechando `GOMAXPROCS=1` ya configurado en `safe_env` de `worker.py`.
 - **Curso completo de 7 unidades**: desde fundamentos (`fmt.Println`, variables `:=`, tipos) hasta goroutines deterministas (`sync.WaitGroup`, canales con búfer/cierre) y pruebas básicas en `main()`.
 
@@ -354,7 +354,7 @@ Integrar **Go (`go`)** como nuevo lenguaje compilado de sistemas y concurrencia 
 - `web/package.json`: añadir `@codemirror/lang-go` (o verificar paquete oficial CodeMirror 6 para Go) para resaltado y sangría con tabulaciones/4 espacios en `PracticeEditor`.
 - `web/app/components/practice-editor.tsx`: registrar `go` en `grammars`.
 - `web/lib/catalog.ts`:
-  - Añadir `{ slug: "go", name: "Go", mark: "Go", color: "#007d9c", accentDark: "#38bdf8", category: "systems", runtime: "go 1.23", extension: "go", summary: "Escribe software concurrente, rápido y legible con tipado estático." }` + entrada en `englishLanguageSummary`.
+  - Añadir `{ slug: "go", name: "Go", mark: "Go", color: "#007d9c", accentDark: "#38bdf8", category: "systems", runtime: "go 1.27.4", extension: "go", summary: "Escribe software concurrente, rápido y legible con tipado estático." }` + entrada en `englishLanguageSummary`.
 - `web/app/components/language-course-hero.tsx`: añadir símbolos para `go` (`["func", ":=", "chan", "go", "err", "[]"]`).
 - `web/lib/i18n.ts`: añadir mensajes de error traducidos de `worker.py` para `go` (`"Error: Compilador 'go' no encontrado en el contenedor."`, timeout de compilación/ejecución de Go).
 - `web/app/api/execute/route.ts`: ya valida contra `languages` en `catalog.ts`, por lo que al registrar `go` en `catalog.ts` queda habilitado automáticamente en lecciones, exámenes y Sandbox Libre.
@@ -362,7 +362,7 @@ Integrar **Go (`go`)** como nuevo lenguaje compilado de sistemas y concurrencia 
 #### Cambios en `backend/`
 - `backend/src/modules/execution/execution.service.ts`:
   - Añadir `'go'` a `allowedLanguages`.
-  - Configurar `TIMEOUT_MS` específico para `'go'`: `25000` ms (dando margen a `go build` + ejecución).
+  - Configurar `TIMEOUT_MS` específico para `'go'`: `45000` ms para cubrir el límite de compilación (`35 s`) más la ejecución (`8 s`) del worker.
 - `backend/prisma/seeds/go/` (`unit-1.ts`..`unit-7.ts` e `index.ts`): crear las 7 unidades alineadas con [`./curriculum/go.md`](./curriculum/go.md).
 - `backend/prisma/seed.ts` y `backend/prisma/seeds/validate-seeds.ts`: registrar `'go'` en `SEEDER_MAP`, `SUPPORTED_LANGUAGES` y `SEEDERS`.
 
@@ -394,7 +394,7 @@ Integrar **Go (`go`)** como nuevo lenguaje compilado de sistemas y concurrencia 
 - Puede ejecutarse en paralelo con **Fase 2** tras cerrar Fase 0 y Fase 1.
 
 #### Criterios de aceptación
-1. `docker compose build python-sandbox` instala Go 1.23+ oficial con verificación SHA-256 y `go version` responde dentro del contenedor.
+1. `kiri compose -p codenexus -f docker-compose.yml build python-sandbox` instala Go 1.27.4 oficial con verificación SHA-256 y `go version` responde dentro del contenedor.
 2. `execute_go` compila y ejecuta programas Go de archivo único y multi-archivo bajo `sandboxuser` con `read_only: true` y `network internal: true`.
 3. Intentar `import "C"` o `import "github.com/usuario/modulo"` falla limpiamente con error de compilación controlado, sin colgar el worker.
 4. `validate-seeds.ts --lang=go` valida las 7 unidades al 100 % dentro de Docker.
@@ -413,11 +413,11 @@ cd ..\web; .\node_modules\.bin\tsc --noEmit; npm run build
 ### Fase 4 — Curso de Programación Científica con Python (`python-cientifico`)
 
 #### Objetivo
-Lanzar el curso **Programación Científica con Python (`python-cientifico`)** ampliando la imagen `python-sandbox` con `pandas`, `scipy` y `matplotlib` (además de `numpy` ya instalado), acotando hilos de cómputo BLAS/OMP y habilitando la captura y renderizado accesible inline de gráficos `.png` / `.svg` generados por el código del estudiante.
+Lanzar el curso **Programación Científica con Python (`python-cientifico`)** ampliando la imagen `python-sandbox` con `pandas`, `scipy` y `matplotlib` (además de `numpy` ya instalado), acotando hilos de cómputo BLAS/OMP y habilitando la captura y renderizado accesible inline de gráficos `.png` generados por el código del estudiante.
 
 #### Alcance exacto
 - **Librerías científicas**: `numpy`, `pandas`, `scipy`, `matplotlib` con backend no interactivo `Agg`.
-- **Captura de artefactos gráficos**: cualquier figura guardada en el directorio de trabajo efímero (`plt.savefig("grafica.png")` o captura automática de figuras abiertas si el harness/wrapper la invoca, o guardado explícito en workspace) es recolectada por `worker.py` al finalizar la ejecución, devuelta en `ExecutionResult.artifacts` y mostrada inline en `LessonWorkbench`, `RunnableExample`, `UnitExamWorkbench` y `SandboxWorkbench`.
+- **Captura de artefactos gráficos**: los PNG guardados en el directorio de trabajo efímero (`plt.savefig("grafica.png")`) son recolectados por `worker.py` al finalizar la ejecución, devueltos en `ExecutionResult.artifacts` y mostrados inline en `LessonWorkbench`, `RunnableExample`, `UnitExamWorkbench` y `SandboxWorkbench`. El contrato valida PNG y no acepta SVG crudo.
 - **Currículo de 7 unidades**: álgebra lineal con `numpy`, DataFrames y limpieza con `pandas`, estadística/optimización con `scipy`, visualización con `matplotlib`, y flujo científico reproducible.
 
 #### Cambios en `web/`
@@ -429,7 +429,7 @@ Lanzar el curso **Programación Científica con Python (`python-cientifico`)** a
   - Renderiza figuras devueltas (`ExecutionArtifact[]`: `{ filename, mimeType, dataBase64, width?, height? }`).
   - **Restricción de seguridad y accesibilidad**:
     - Para `image/png`: renderiza `<img src={"data:image/png;base64," + dataBase64} alt={artifactAlt} />` con atributo `alt` descriptivo (`t.plotArtifactAlt` + nombre de archivo), dimensiones acotadas y botón de descarga opcional en `/[locale]/sandbox`.
-    - Para `image/svg+xml`: se recomienda rasterizar a PNG en `matplotlib` por defecto en el currículo y, si se admite SVG en Sandbox, sanitizarlo estrictamente eliminando `<script>`, `<foreignObject>` y atributos `on*`, o servirlo dentro de `<img src="data:image/svg+xml;base64,<contenido>">` (donde los navegadores bloquean ejecución de scripts).
+    - El contrato actual solo permite `image/png`; SVG no se acepta como artefacto para mantener el renderizado pasivo.
 - `web/app/components/lesson-workbench.tsx`, `web/app/components/runnable-example.tsx`, `web/app/components/unit-exam-workbench.tsx` y `web/app/components/sandbox-workbench.tsx`:
   - Leer `result.artifacts` de `/api/execute` y renderizar `<ExecutionArtifacts />` debajo de la consola de salida cuando existan gráficos.
 - `web/app/globals.css`: estilos para `.execution-artifacts-grid`, `.artifact-card`, `.artifact-img` respetando bordes `--ui-line`, fondo blanco/neutro legible para gráficas o soporte transparente controlado, sin desbordamiento horizontal.
@@ -439,7 +439,7 @@ Lanzar el curso **Programación Científica con Python (`python-cientifico`)** a
 - `backend/src/modules/execution/models/execution-result.model.ts`:
   - Nuevo `@ObjectType() export class ExecutionArtifact`:
     - `filename: string`
-    - `mimeType: string` (`"image/png"` | `"image/svg+xml"`)
+    - `mimeType: string` (solo `"image/png"`)
     - `dataBase64: string`
   - Añadir `@Field(() => [ExecutionArtifact], { nullable: true }) artifacts?: ExecutionArtifact[];` en `ExecutionResult`.
 - `backend/src/modules/execution/execution.service.ts`:
@@ -465,9 +465,8 @@ Lanzar el curso **Programación Científica con Python (`python-cientifico`)** a
 - `backend/workers/python-sandbox/worker.py`:
   - En `safe_env`: mantener `OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1`, `NUMEXPR_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, y añadir:
     - `"MPLBACKEND": "Agg"`
-    - `"MPLCONFIGDIR": "/tmp/matplotlib"`
-  - En `execute_code` (y alias `"python-cientifico"` con `timeout_seconds=12` y `address_space=1536 * 1024 * 1024` si la carga de `scipy` + `pandas` + `matplotlib` supera 1 GiB de mapeo virtual de librerías compartidas `.so`):
-    - Al finalizar la ejecución, inspeccionar el `workspace` buscando archivos `.png` / `.svg` regulares (no enlaces simbólicos!) creados por el script:
+  - En `execute_python_scientific`, crea `.mplconfig` dentro del workspace temporal, ajusta permisos antes de asignar propietario/grupo `10001` y la pasa como `MPLCONFIGDIR`; usa límite de memoria `1536 * 1024 * 1024` y timeout de hasta `45 s`.
+    - Al finalizar la ejecución, inspeccionar el `workspace` buscando archivos `.png` regulares (no enlaces simbólicos!) creados por el script:
       - Máximo `4` archivos ordenados alfabéticamente.
       - Máximo `512 * 1024` bytes (`512 KB`) por archivo.
       - Codificar en Base64 UTF-8 y retornar en `result["artifacts"]`.
@@ -476,9 +475,9 @@ Lanzar el curso **Programación Científica con Python (`python-cientifico`)** a
   - Verificar `mem_limit: 2g` en `python-sandbox` (suficiente para `numpy`+`pandas`+`scipy`+`matplotlib` de 1 petición concurrente gracias a `prefetch_count=1` en `worker.py`).
 
 #### Controles de seguridad y sandbox
-1. **Cero symlinks en lectura de artefactos**: `worker.py` valida `not os.path.islink(full_path)` y `os.path.realpath(full_path).startswith(real_workspace)` antes de leer cualquier `.png`/`.svg`, impidiendo exfiltración de archivos del contenedor mediante `os.symlink("/etc/passwd", "evil.png")`.
+1. **Cero symlinks en lectura de artefactos**: `worker.py` valida `not os.path.islink(full_path)` y `os.path.realpath(full_path).startswith(real_workspace)` antes de leer cualquier `.png`, impidiendo exfiltración de archivos del contenedor mediante `os.symlink("/etc/passwd", "evil.png")`.
 2. **Límite estricto de payload**: máx. 4 imágenes × 512 KB, evitando desbordar mensajes RabbitMQ o el buffer WebSocket (`192 KB` para entrada; para salida Socket.IO backend → `api/execute`, verificar límite del cliente/servidor Socket.IO).
-3. **Renderizado pasivo de imágenes**: usar `<img src="data:image/png;base64,<contenido>">` (nunca `dangerouslySetInnerHTML` para SVG), neutralizando cualquier vector XSS.
+3. **Renderizado pasivo de imágenes**: aceptar solo PNG y usar `<img src="data:image/png;base64,<contenido>">`; nunca insertar SVG crudo en el DOM.
 4. **Control de hilos**: `OPENBLAS_NUM_THREADS=1` y `OMP_NUM_THREADS=1` previenen fallos `pthread_create failed` bajo `RLIMIT_NPROC = (24, 24)`.
 
 #### Dependencias entre fases
@@ -677,7 +676,7 @@ Completar la paridad idiomática español/inglés (`es` / `en`) para los 14 curs
   - Paridad 100 % de claves en `web/lib/i18n.ts` (incluyendo todos los mensajes nuevos de Sandbox Libre, BrowserPreview, artefactos científicos, Express y Toolkit CTF, más `backendMessages` en `localizeBackendMessage`).
   - Ampliación de `web/lib/lesson-localization.ts` para cubrir las primeras lecciones y nombres de unidades de los 6 nuevos cursos (`html`, `css`, `go`, `python-cientifico`, `express-node`, `ciberseguridad-ctf`), manteniendo intactos UUIDs, código y salidas esperadas, y conservando el aviso `t.contentPartial` en lecciones avanzadas aún no traducidas o completando la estrategia JSON localizada si se aprueba traducción íntegra.
 - **Auditoría integral de seguridad y producto**:
-  - Revisión de todas las superficies nuevas: path traversal en Sandbox Libre, XSS/CSP en `BrowserPreview`, symlinks/SVG en `python-cientifico`, socket cleanup en `express-node`, SSRF/flags en `ciberseguridad-ctf`, aislamiento de esquemas en `codenexus_sandbox`, y verificación de **0 referencias** a acreditaciones externas.
+  - Revisión de todas las superficies nuevas: path traversal en Sandbox Libre, XSS/CSP en `BrowserPreview`, symlinks y PNG en `python-cientifico`, socket cleanup en `express-node`, SSRF/flags en `ciberseguridad-ctf`, aislamiento de esquemas en `codenexus_sandbox`, y verificación de **0 referencias** a acreditaciones externas.
 - **Tests E2E con Playwright (`web/tests/visual-e2e.mjs`)**:
   - Recorrido automático en desktop (`1440×900`) y móvil (`390×844`), tema claro y oscuro, idioma `es` y `en` sobre Home, `/[locale]/sandbox`, los 14 cursos, vista previa HTML/CSS, gráficos Python Científico y estética `ctf-terminal` + Toolkit.
 - **Despliegue y verificación en Kiri**:
@@ -740,12 +739,12 @@ cd web; npm run test:e2e
 
 | Capa / Archivo clave | Fase 0 | Fase 1 (Sandbox) | Fase 2 (HTML/CSS) | Fase 3 (Go) | Fase 4 (Py Científico) | Fase 5 (Express) | Fase 6 (CTF) | Fase 7 (Cierre) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **`web/` (Rutas y Componentes)** | Badge racha en `site-header.tsx` y `[locale]/page.tsx` | `/[locale]/sandbox`, `SandboxWorkbench`, selector `entryFile`, importación local | `BrowserPreview` (`iframe sandbox`), `@codemirror/lang-html/css` | Registro en `catalog.ts`, `@codemirror/lang-go` | `ExecutionArtifacts` (`png`/`svg` inline accesible) | Registro `express-node` en `catalog.ts` y `PracticeEditor` | `data-course-theme="ctf-terminal"` en `CourseShell`, `CtfToolkitPanel` (6 herramientas) | Paridad `i18n.ts`, `lesson-localization.ts`, `visual-e2e.mjs` |
+| **`web/` (Rutas y Componentes)** | Badge racha en `site-header.tsx` y `[locale]/page.tsx` | `/[locale]/sandbox`, `SandboxWorkbench`, selector `entryFile`, importación local | `BrowserPreview` (`iframe sandbox`), `@codemirror/lang-html/css` | Registro en `catalog.ts`, `@codemirror/lang-go` | `ExecutionArtifacts` (PNG inline accesible) | Registro `express-node` en `catalog.ts` y `PracticeEditor` | `data-course-theme="ctf-terminal"` en `CourseShell`, `CtfToolkitPanel` (6 herramientas) | Paridad `i18n.ts`, `lesson-localization.ts`, `visual-e2e.mjs` |
 | **`web/app/globals.css`** | `.header-streak-pill`, `.home-streak-chip` | `.sandbox-layout`, `.sandbox-file-tree`, `.sandbox-sql-table` | `.browser-preview-frame`, `.browser-inspector-list` | Token acento Go | `.execution-artifacts-grid`, `.artifact-card` | Token acento Express | `[data-course-theme="ctf-terminal"]` tokens light/dark y toolkit | Revisión contraste AA y responsive |
 | **`web/app/api/execute/route.ts`** | Verificación TZ | Multi-archivo `files[]`, `entryFile`, `sqlScope`, `/api/sandbox/sql/reset` | Despacho `html`/`css` sin RabbitMQ | Habilitación `go` | Retorno `artifacts[]` | Habilitación `express-node` | `flagSubmission` y `httpProbe` | Validación E2E sesiones/invitados |
 | **`backend/` (NestJS + GraphQL)** | `gamification.service.spec.ts`, `execution.service.spec.ts` | `SandboxFileInput`, `sanitizeSandboxFiles`, `resetSandboxSqlSchema`, `maxHttpBufferSize` 192 KB | `parse5` + `css-tree`, evaluador AST determinista | `go` en `allowedLanguages` y timeout 25 s | `ExecutionArtifact` en `ExecutionResult`, validación artefacto | `express-node` en `allowedLanguages` | Validador `expectedFlag` (constant-time), `httpProbe` y Parcheo Dual | Tests WS + regeneración `schema.gql` |
 | **`backend/prisma/` (Schema y Seeds)** | Seed/validación 8 cursos | Sin escritura de progreso en Sandbox | `seeds/html/`, `seeds/css/`, `previewHtml`/`domChecks` | `seeds/go/` | `seeds/python-cientifico/` | `seeds/express-node/` | `seeds/ciberseguridad-ctf/`, `labFiles`/`expectedFlag` | `validate-seeds.ts --all` (14 cursos) |
-| **`worker.py` y `Dockerfile`** | Verificación baseline | `write_workspace_files` (`realpath`), soporte multi-archivo, conexión `codenexus_sandbox` | Sin carga adicional en worker | Tarball Go 1.23+ (`SHA-256`), `execute_go`, `CGO_ENABLED=0` | `pandas`, `scipy`, `matplotlib`, `MPLBACKEND=Agg`, captura segura PNG/SVG | `express@4` global + `NODE_PATH` | Soporte labs Python/Node + `labFiles` en `/tmp` | Smoke check de toolchains en contenedor |
+| **`worker.py` y `Dockerfile`** | Verificación baseline | `write_workspace_files` (`realpath`), soporte multi-archivo, conexión `codenexus_sandbox` | Sin carga adicional en worker | Tarball Go 1.27.4 (`SHA-256`), `execute_go`, `CGO_ENABLED=0` | `pandas`, `scipy`, `matplotlib`, `MPLBACKEND=Agg`, captura segura de PNG | `express@4` global + `NODE_PATH` | Soporte labs Python/Node + `labFiles` en `/tmp` | Smoke check de toolchains en contenedor |
 | **`docker-compose.yml` y CI** | `.github/workflows/ci.yml` + `sync-env.ps1` | `04-sandbox-isolated.sql`, `SANDBOX_RUNNER_PASSWORD` | Sin cambios de infra | Rebuild `python-sandbox` | `mem_limit: 2g` verificado | Sin red externa (`internal: true`) | Aislamiento `runner` verificado | Despliegue y verificación completa en Kiri |
 
 ---
@@ -757,7 +756,7 @@ cd web; npm run test:e2e
 | **Path traversal al importar/enviar múltiples archivos** | Nombres como `../../app/worker.py`, rutas absolutas `/etc/passwd` o caracteres nulos `\0`. | Lista blanca estricta de caracteres/extensiones en frontend y `ExecutionService`, más comprobación canónica `os.path.realpath(dest).startswith(os.path.realpath(workspace) + os.sep)` en `worker.py`. | Fase 1 |
 | **Fuga de datos o destrucción en `pagila` desde Sandbox SQL** | Usuario ejecuta `DROP TABLE film;` o consulta datos de otro usuario en el Sandbox Libre. | Base separada `codenexus_sandbox` en `sandbox-db`, rol `codenexus_sandbox_runner` sin permisos en `pagila`, esquemas `sbx_<hmac16>` aislados por HMAC-SHA256, `REVOKE ALL ON SCHEMA public`, `statement_timeout=3000ms` y cuota `5 MB` / `12` tablas. | Fase 1 |
 | **XSS / Robo de sesión en cursos HTML y CSS** | Inyección de `<script>`, `onerror=`, `@import` externo o `javascript:` en el visor HTML/CSS. | `<iframe sandbox="" srcDoc={safeHtmlDocument}>` sin `allow-scripts` ni `allow-same-origin` y CSP `default-src 'none'; style-src 'unsafe-inline'; img-src data:;`; validación backend con parsers pasivos `parse5` y `css-tree`. | Fase 2 |
-| **Exfiltración por symlinks o XSS en SVG (`python-cientifico`)** | Script Python crea `os.symlink('/etc/shadow', 'out.png')` o un SVG con `<script>`. | `worker.py` rechaza `os.path.islink()` y verifica `realpath` dentro de `workspace`; los gráficos se generan en PNG (`MPLBACKEND=Agg`) y se muestran vía `<img src="data:image/png;base64,<contenido>">` (nunca SVG inline crudo en el DOM). | Fase 4 |
+| **Exfiltración por symlinks (`python-cientifico`)** | Script Python crea `os.symlink('/etc/shadow', 'out.png')`. | `worker.py` rechaza `os.path.islink()` y verifica `realpath` dentro de `workspace`; los gráficos PNG se muestran vía `<img src="data:image/png;base64,<contenido>">`. SVG no se acepta como artefacto. | Fase 4 |
 | **Agotamiento de procesos/hilos o memoria (DoS)** | Fork bomb, `OpenBLAS` abriendo 64 hilos, goroutines o compilaciones Rust/Go pesadas. | `RLIMIT_NPROC=(24, 24)`, `RLIMIT_AS`, `RLIMIT_FSIZE=16 MiB`, `GOMAXPROCS=1`, `OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1`, `NODE_OPTIONS=--v8-pool-size=1`, `mem_limit: 2g`, `pids_limit: 96` y `killpg(pid, SIGKILL)` por timeout. | Fases 0, 3, 4 |
 | **Puertos colgados / Socket leak en Express y CTF** | Servidor `app.listen()` sin cerrar bloquea la terminación del proceso Node. | Uso obligatorio de `app.listen(0, '127.0.0.1')` + `server.close()` y `server.closeAllConnections?.()` en `finally`; respaldo por timeout y `os.killpg`. | Fases 5, 6 |
 | **SSRF o abuso de red en CTF (`ciberseguridad-ctf`)** | Inspector HTTP intenta escanear red interna (`rabbitmq:15672`, `backend:3000`, metadatos cloud) o Internet. | Contenedor `python-sandbox` en red `runner` (`internal: true`), `cap_drop: ALL` (sin `NET_RAW`); `httpProbe` solo acepta rutas relativas `/<ruta>` dirigidas al proceso loopback `127.0.0.1:0` dentro del workspace efímero. | Fase 6 |
@@ -787,8 +786,8 @@ Todos los cursos nuevos mantienen el estándar estricto definido en [`./curricul
 - [ ] **Fase 0 cerrada**: `gamification.service.spec.ts` en verde, racha visible en header/home, `.github/workflows/ci.yml` actualizado, secretos rotados con `.\scripts\sync-env.ps1` y los 8 cursos actuales validados al 100 % en Docker.
 - [ ] **Fase 1 cerrada**: `/[locale]/sandbox` multi-archivo operativo para invitados y sesiones autenticadas, importación local sanitizada, `files[]`/`entryFile` en API/worker y mini-DB PostgreSQL aislada en `codenexus_sandbox` con botón de reinicio en 1 clic.
 - [x] **Fase 2 cerrada**: cursos `html` y `css` activos con `BrowserPreview` (`iframe sandbox` + CSP) y validación determinista en servidor sin sobrecargar `worker.py`; `validate-seeds.ts --lang=html,css` aprobado al 100 % y pruebas web/API en Kiri aprobadas.
-- [ ] **Fase 3 cerrada**: Go 1.23+ instalado por tarball verificado con SHA-256 en `worker.py`, `execute_go` operativo y curso `go` validado al 100 %.
-- [ ] **Fase 4 cerrada**: `pandas`, `scipy` y `matplotlib` operativos con 1 hilo BLAS/OMP, captura segura de figuras PNG sin symlinks y curso `python-cientifico` validado al 100 %.
+- [x] **Fase 3 cerrada**: Go 1.27.4 instalado por tarball verificado con SHA-256 en `worker.py`, `execute_go` operativo, seed de 7 unidades sincronizado en Kiri y curso `go` validado al 100 % (52 ejemplos, 104 ejercicios y 16 prácticas de examen).
+- [x] **Fase 4 cerrada**: `pandas`, `scipy` y `matplotlib` operativos con límites de hilos, captura segura de figuras PNG sin symlinks y curso `python-cientifico` validado al 100 % (50 ejemplos, 100 ejercicios y 16 prácticas de examen).
 - [ ] **Fase 5 cerrada**: `express` preinstalado vía `NODE_PATH`, patrón loopback `127.0.0.1:0` con cierre en `finally` y curso `express-node` validado al 100 %.
 - [ ] **Fase 6 cerrada**: estética `data-course-theme="ctf-terminal"` en Pure CSS light/dark, `CtfToolkitPanel` de 6 herramientas integradas, validador de `FLAG{<token>}` sin exposición de secretos y curso `ciberseguridad-ctf` validado al 100 %.
 - [ ] **Fase 7 cerrada**: paridad estricta `es`/`en` en `web/lib/i18n.ts` y `web/lib/lesson-localization.ts`, auditoría de seguridad sin hallazgos críticos, `validate-seeds.ts --all` para los 14 cursos, `visual-e2e.mjs` en verde y despliegue verificado en Kiri.

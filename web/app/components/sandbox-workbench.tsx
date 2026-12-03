@@ -13,6 +13,7 @@ import {
 import { getLanguage, languages } from "@/lib/catalog";
 import { localizeBackendMessage, messages, type Locale } from "@/lib/i18n";
 import { BrowserPreview } from "./browser-preview";
+import { ExecutionArtifacts, normalizeExecutionArtifacts } from "./execution-artifacts";
 import {
   editorLanguageForFile,
   executableExtensionsForLanguage,
@@ -284,6 +285,7 @@ export function SandboxWorkbench({
   const [output, setOutput] = useState<string>(t.outputPlaceholder);
   const [resultState, setResultState] = useState<"idle" | "success" | "error">("idle");
   const [executionTimeMs, setExecutionTimeMs] = useState<number | null>(null);
+  const [artifacts, setArtifacts] = useState<ReturnType<typeof normalizeExecutionArtifacts>>([]);
 
   const [confirmingSqlReset, setConfirmingSqlReset] = useState<boolean>(false);
   const [resettingDb, setResettingDb] = useState<boolean>(false);
@@ -325,6 +327,7 @@ export function SandboxWorkbench({
     setOutput(t.outputPlaceholder);
     setResultState("idle");
     setExecutionTimeMs(null);
+    setArtifacts([]);
     setErrorBanner("");
     setStatusBanner("");
     setConfirmingSqlReset(false);
@@ -449,6 +452,7 @@ export function SandboxWorkbench({
     setOutput(t.outputPlaceholder);
     setResultState("idle");
     setExecutionTimeMs(null);
+    setArtifacts([]);
     setErrorBanner("");
     setStatusBanner("");
   }
@@ -741,6 +745,7 @@ export function SandboxWorkbench({
     setStatusBanner("");
     setResultState("idle");
     setExecutionTimeMs(null);
+    setArtifacts([]);
     setOutput(t.sending);
 
     try {
@@ -768,8 +773,10 @@ export function SandboxWorkbench({
         stderr?: string;
         message?: string;
         executionTimeMs?: number;
+        artifacts?: unknown;
       };
 
+      setArtifacts(normalizeExecutionArtifacts(result.artifacts));
       const formatted =
         result.code === "SESSION_EXPIRED"
           ? t.sessionExpired
@@ -1294,6 +1301,7 @@ export function SandboxWorkbench({
                 <pre>{output}</pre>
               )}
             </div>
+            <ExecutionArtifacts artifacts={artifacts} locale={locale} />
           </div>
         </div>
       </div>

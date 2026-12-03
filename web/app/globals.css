@@ -2323,6 +2323,40 @@ p {
 .browser-preview-inspector { padding: 0.75rem; border-top: 1px solid var(--ui-line); font-size: 0.8125rem; }
 .browser-preview-inspector-tabs { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; font-family: var(--font-mono); font-size: 0.75rem; }
 .browser-preview-inspector p { margin: 0.35rem 0; overflow-wrap: anywhere; }
+
+.execution-artifacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem;
+  margin-top: 0.875rem;
+}
+.execution-artifact-card {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-line);
+  border-radius: 0.65rem;
+  background: var(--ui-surface);
+}
+.execution-artifact-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: var(--ui-surface);
+}
+.execution-artifact-caption {
+  min-height: 2.75rem;
+  padding: 0.75rem;
+  border-top: 1px solid var(--ui-line);
+  color: var(--ui-muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 540px) {
+  .execution-artifacts { grid-template-columns: minmax(0, 1fr); }
+}
 .browser-preview-fixture { margin: 0; padding: 0.35rem 0.75rem; color: var(--ui-muted); font-size: 0.75rem; }
 .browser-preview-warning { margin: 0.5rem 0; color: var(--ui-notice-text, var(--ui-muted)); font-size: 0.8125rem; }
 .course-hero[data-language="html"] { --course-accent: var(--lang-accent-light, #c2410c); }

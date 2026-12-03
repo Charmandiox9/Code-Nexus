@@ -17,6 +17,51 @@ import {
 export const runtime = "nodejs";
 export const maxDuration = 110;
 
+type ExecutionArtifactPayload = {
+  filename: string;
+  mimeType: "image/png";
+  dataBase64: string;
+};
+
+const MAX_ARTIFACTS = 4;
+const MAX_ARTIFACT_BYTES = 512 * 1024;
+const MAX_ARTIFACT_BASE64_LENGTH = Math.ceil(MAX_ARTIFACT_BYTES / 3) * 4;
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const BASE64_PATTERN = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+
+function sanitizeExecutionArtifacts(value: unknown): ExecutionArtifactPayload[] {
+  if (!Array.isArray(value)) return [];
+  const safeArtifacts: ExecutionArtifactPayload[] = [];
+  for (const item of value) {
+    if (safeArtifacts.length >= MAX_ARTIFACTS) break;
+    if (!item || typeof item !== "object") continue;
+    const artifact = item as Partial<ExecutionArtifactPayload>;
+    if (artifact.mimeType !== "image/png") continue;
+    if (typeof artifact.filename !== "string" || artifact.filename.length > 160) continue;
+    if (!/^[A-Za-z0-9][A-Za-z0-9._/-]*\.png$/i.test(artifact.filename)) continue;
+    if (artifact.filename.split("/").some((segment) => !segment || segment === "." || segment === ".." || segment.startsWith("."))) continue;
+    if (
+      typeof artifact.dataBase64 !== "string" ||
+      artifact.dataBase64.length > MAX_ARTIFACT_BASE64_LENGTH ||
+      !artifact.dataBase64.startsWith("iVBORw0KGgo") ||
+      !BASE64_PATTERN.test(artifact.dataBase64)
+    ) continue;
+    const data = Buffer.from(artifact.dataBase64, "base64");
+    if (
+      data.length === 0 ||
+      data.length > MAX_ARTIFACT_BYTES ||
+      data.toString("base64") !== artifact.dataBase64 ||
+      !data.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)
+    ) continue;
+    safeArtifacts.push({
+      filename: artifact.filename,
+      mimeType: "image/png",
+      dataBase64: artifact.dataBase64,
+    });
+  }
+  return safeArtifacts;
+}
+
 type ExecutionResultPayload = {
   status?: string;
   stdout?: string;
@@ -31,6 +76,7 @@ type ExecutionResultPayload = {
   examPassed?: boolean;
   passedPracticals?: string[];
   totalPracticals?: number;
+  artifacts?: unknown;
 };
 
 type ExecuteEmitPayload = {
@@ -322,7 +368,10 @@ export async function POST(request: NextRequest) {
 
       socket.once("connect", () => socket.emit("executeCode", emitPayload));
       socket.once("executionResult", (result: ExecutionResultPayload) => {
-        finish(NextResponse.json(result));
+        finish(NextResponse.json({
+          ...result,
+          ...(result.artifacts === undefined ? {} : { artifacts: sanitizeExecutionArtifacts(result.artifacts) }),
+        }));
       });
       socket.once("executionError", (error: { message?: string }) =>
         finish(NextResponse.json({ message: error.message ?? "No pudimos ejecutar el código." }, { status: 502 })),

@@ -162,6 +162,11 @@ mutation {
     executionTimeMs
     correct
     feedback
+    artifacts {
+      filename
+      mimeType
+      dataBase64
+    }
   }
 }
 ```
@@ -174,6 +179,8 @@ mutation {
     *   `previewHtml`: `String` (optional read-only HTML fixture for CSS evaluation in the free sandbox; graded tasks use their server-stored fixture).
 *   **Note**: Multi-file `files` and `sqlScope: "sandbox"` are rejected on graded `lessonId`/`examId` submissions.
 *   **HTML/CSS validation**: `html` rejects executable scripts (except JSON-LD), inline event handlers and `javascript:` URLs. `css` rejects unsafe constructs and syntax errors. Graded tasks use server-side DOM/CSS checks; free runs return `correct: null` and do not affect learning progress or XP.
+*   **Go and Python Científico**: `go` uses the pinned Go toolchain with module downloads disabled. `python-cientifico` runs NumPy, Pandas, SciPy and Matplotlib with bounded resources.
+*   **Execution artifacts**: `ExecutionResult.artifacts` contains at most four validated PNGs (`filename`, `mimeType: "image/png"`, `dataBase64`), each at most 512 KiB; SVG is rejected.
 *   **Returns**: `ExecutionResult!`
 
 #### `resetSandboxSql`
@@ -211,5 +218,5 @@ mutation {
 *   **`User`**: Base identity (ID, Email, Username, Plan Type).
 *   **`GamificationProfile`**: RPG Stats (XP, Level, Crystals, Streaks).
 *   **`Concept` / `Lesson`**: Educational entities containing theory, instructions, and expected outputs.
-*   **`ExecutionResult`**: The output from the Docker sandboxes.
+*   **`ExecutionResult`**: The output from the Docker sandboxes, with an optional list of bounded PNG artifacts.
 *   **`CodePet`**: Virtual companions that evolve as the user learns specific languages.

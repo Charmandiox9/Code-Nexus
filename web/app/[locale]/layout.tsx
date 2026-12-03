@@ -8,8 +8,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return locale === "en"
-    ? { title: "CodeNexus — learn by coding", description: "Short lessons and hands-on coding practice across ten programming languages." }
-    : { title: "CodeNexus — aprende programando", description: "Lecciones breves y práctica de código para diez lenguajes de programación." };
+    ? { title: "CodeNexus — learn by coding", description: "Short lessons and hands-on coding practice across twelve programming languages." }
+    : { title: "CodeNexus — aprende programando", description: "Lecciones breves y práctica de código para doce lenguajes de programación." };
 }
 
 export default async function LocaleLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {

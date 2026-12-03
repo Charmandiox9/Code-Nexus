@@ -103,6 +103,21 @@ function LanguageDockIcon({ slug }: { slug: string }) {
           <path d="M6 7h4M6.5 9.5h3" />
         </svg>
       );
+    case "go":
+      return (
+        <svg {...common}>
+          <path d="M4 12h8a4 4 0 1 0-3.5-6M4 20h8a4 4 0 1 1-3.5 6M3 16h12" />
+          <circle cx="27" cy="16" r="7" />
+          <path d="M27 12v8M24 16h6" />
+        </svg>
+      );
+    case "python-cientifico":
+      return (
+        <svg {...common}>
+          <path d="M4 28h24M6 26V12M6 26l7-8 5 4 9-12" />
+          <path d="M23 10h4v4" />
+        </svg>
+      );
     case "sql":
     default:
       return (

@@ -2,7 +2,7 @@ import { Injectable, Inject, Logger } from '@nestjs/common';
 import { createHmac } from 'node:crypto';
 import { ClientProxy } from '@nestjs/microservices';
 import { SubmitCodeInput } from './dto/submit-code.input';
-import { ExecutionResult } from './models/execution-result.model';
+import { ExecutionArtifact, ExecutionResult } from './models/execution-result.model';
 import { firstValueFrom } from 'rxjs';
 import { timeout } from 'rxjs/operators';
 import { GamificationService } from '../gamification/gamification.service';
@@ -17,6 +17,7 @@ type HiddenValidation = {
   hiddenExpectedOutput: string;
   domChecks?: import('../../../prisma/seeds/types').DomCheckRule[];
   cssChecks?: import('../../../prisma/seeds/types').CssCheckRule[];
+  requireArtifact?: boolean;
 } | {
   prefixCode?: string;
   sampleHarness?: string;
@@ -24,6 +25,7 @@ type HiddenValidation = {
   hiddenExpectedOutput?: string;
   domChecks?: import('../../../prisma/seeds/types').DomCheckRule[];
   cssChecks?: import('../../../prisma/seeds/types').CssCheckRule[];
+  requireArtifact?: boolean;
 };
 
 type ValidationRubric = {
@@ -34,6 +36,7 @@ type ValidationRubric = {
   previewHtml?: string;
   domChecks: import('../../../prisma/seeds/types').DomCheckRule[];
   cssChecks: import('../../../prisma/seeds/types').CssCheckRule[];
+  requireArtifact: boolean;
 };
 
 type WorkerRunResult = {
@@ -42,6 +45,7 @@ type WorkerRunResult = {
   status: string;
   executionTimeMs?: number;
   memory_trace?: Array<{ locals?: Record<string, unknown> }>;
+  artifacts?: Array<{ filename: string; mimeType: string; dataBase64: string }>;
 };
 
 export type SandboxFilePayload = {
@@ -83,12 +87,14 @@ export const SANDBOX_ALLOWED_EXTENSIONS = new Set([
 ]);
 export const SANDBOX_ENTRY_EXTENSIONS: Record<string, string[]> = {
   python: ['.py'],
+  'python-cientifico': ['.py'],
   javascript: ['.js'],
   typescript: ['.ts'],
   java: ['.java'],
   c: ['.c'],
   cpp: ['.cpp'],
   rust: ['.rs'],
+  go: ['.go'],
   sql: ['.sql'],
   html: ['.html'],
   css: ['.css'],
@@ -273,10 +279,11 @@ function readHiddenValidation(content: unknown): HiddenValidation | null {
   if (!validation || typeof validation !== 'object') return null;
 
   const value = validation as Record<string, unknown>;
-  if (Array.isArray(value.domChecks) || Array.isArray(value.cssChecks)) {
+  if (Array.isArray(value.domChecks) || Array.isArray(value.cssChecks) || value.requireArtifact === true) {
     return {
       ...(Array.isArray(value.domChecks) ? { domChecks: value.domChecks as import('../../../prisma/seeds/types').DomCheckRule[] } : {}),
       ...(Array.isArray(value.cssChecks) ? { cssChecks: value.cssChecks as import('../../../prisma/seeds/types').CssCheckRule[] } : {}),
+      ...(value.requireArtifact === true ? { requireArtifact: true } : {}),
     };
   }
   if (typeof value.hiddenHarness !== 'string' || typeof value.hiddenExpectedOutput !== 'string') return null;
@@ -285,6 +292,7 @@ function readHiddenValidation(content: unknown): HiddenValidation | null {
     sampleHarness: typeof value.sampleHarness === 'string' ? value.sampleHarness : undefined,
     hiddenHarness: value.hiddenHarness,
     hiddenExpectedOutput: value.hiddenExpectedOutput,
+    ...(value.requireArtifact === true ? { requireArtifact: true } : {}),
   };
 }
 
@@ -326,15 +334,40 @@ export class ExecutionService {
   }
 
   private toValidationRubric(record: Record<string, unknown>): ValidationRubric {
+    const hiddenValidation = readHiddenValidation(record);
     return {
       expectedOutput: typeof record.expectedOutput === 'string' ? record.expectedOutput : undefined,
       mustContain: this.readStringArray(record.mustContain),
       mustNotContain: this.readStringArray(record.mustNotContain),
-      hiddenValidation: readHiddenValidation(record),
+      hiddenValidation,
       previewHtml: typeof record.previewHtml === 'string' ? record.previewHtml : undefined,
-      domChecks: (readHiddenValidation(record) as any)?.domChecks ?? [],
-      cssChecks: (readHiddenValidation(record) as any)?.cssChecks ?? [],
+      domChecks: hiddenValidation?.domChecks ?? [],
+      cssChecks: hiddenValidation?.cssChecks ?? [],
+      requireArtifact: hiddenValidation?.requireArtifact === true,
     };
+  }
+
+  private validateArtifacts(raw: unknown): ExecutionArtifact[] {
+    if (raw === undefined) return [];
+    if (!Array.isArray(raw) || raw.length > 4) throw new Error('Invalid execution artifact list');
+    const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    return raw.map((item) => {
+      const artifact = this.asRecord(item);
+      if (!artifact) throw new Error('Invalid execution artifact');
+      const { filename, mimeType, dataBase64 } = artifact;
+      if (
+        typeof filename !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}\.png$/i.test(filename) ||
+        mimeType !== 'image/png' || typeof dataBase64 !== 'string' ||
+        !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(dataBase64)
+      ) throw new Error('Invalid execution artifact metadata');
+      const bytes = Buffer.from(dataBase64, 'base64');
+      if (
+        bytes.length === 0 || bytes.length > 512 * 1024 ||
+        bytes.toString('base64') !== dataBase64 ||
+        !bytes.subarray(0, pngSignature.length).equals(pngSignature)
+      ) throw new Error('Invalid execution artifact payload');
+      return { filename, mimeType: 'image/png', dataBase64 };
+    });
   }
 
   private extractMemoryDump(result: WorkerRunResult): string {
@@ -380,7 +413,7 @@ export class ExecutionService {
     return {
       exerciseId: 'default',
       totalExercises: 1,
-      rubric: lessonContent ? this.toValidationRubric(lessonContent) : { mustContain: [], mustNotContain: [], hiddenValidation: null, domChecks: [], cssChecks: [] },
+      rubric: lessonContent ? this.toValidationRubric(lessonContent) : { mustContain: [], mustNotContain: [], hiddenValidation: null, domChecks: [], cssChecks: [], requireArtifact: false },
     };
   }
 
@@ -442,6 +475,15 @@ export class ExecutionService {
         memoryDump,
         correct: false,
         feedback: 'El código se ejecutó, pero su resultado no pasó todas las comprobaciones.',
+      };
+    }
+
+    if (rubric.requireArtifact && (!result.artifacts || result.artifacts.length === 0)) {
+      return {
+        result,
+        memoryDump,
+        correct: false,
+        feedback: 'El código produjo la salida esperada, pero no generó la imagen requerida.',
       };
     }
 
@@ -532,6 +574,7 @@ export class ExecutionService {
         memoryDump: evaluation.memoryDump,
         correct: false,
         feedback: evaluation.feedback,
+        artifacts: evaluation.result.artifacts,
       };
     }
 
@@ -549,6 +592,7 @@ export class ExecutionService {
       passedPracticals: examProgress.passedPracticals,
       totalPracticals: examProgress.totalPracticals,
       examPassed: examProgress.examPassed,
+      artifacts: evaluation.result.artifacts,
     };
   }
 
@@ -592,6 +636,7 @@ export class ExecutionService {
         feedback: evaluation.feedback,
         exerciseId: resolved.exerciseId,
         totalExercises: resolved.totalExercises,
+        artifacts: evaluation.result.artifacts,
       };
     }
 
@@ -615,6 +660,7 @@ export class ExecutionService {
         passedExercises: progress.passedExercises,
         totalExercises: progress.totalExercises,
         lessonCompleted: progress.lessonCompleted,
+        artifacts: evaluation.result.artifacts,
       };
     }
 
@@ -628,6 +674,7 @@ export class ExecutionService {
       feedback: 'La ejecución y las pruebas de la lección fueron correctas.',
       exerciseId: resolved.exerciseId,
       totalExercises: resolved.totalExercises,
+      artifacts: evaluation.result.artifacts,
     };
   }
 
@@ -696,7 +743,7 @@ export class ExecutionService {
   }
 
   async executeCode(input: SubmitCodeInput): Promise<ExecutionResult> {
-    const allowedLanguages = new Set(['c', 'cpp', 'html', 'css', 'java', 'javascript', 'python', 'rust', 'sql', 'typescript']);
+    const allowedLanguages = new Set(['c', 'cpp', 'go', 'html', 'css', 'java', 'javascript', 'python', 'python-cientifico', 'rust', 'sql', 'typescript']);
     const hasFiles = Array.isArray(input?.files) && input.files.length > 0;
     const validSingleCode =
       typeof input?.code === 'string' && input.code.length <= SANDBOX_MAX_FILE_CHARS && !input.code.includes('\0');
@@ -747,13 +794,18 @@ export class ExecutionService {
       // Timeout extendido: Rust y C++ necesitan tiempo de compilación
       // python/js: ~5s, typescript: ~15s, java: ~20s, c++: ~30s, rust: ~90s
       const TIMEOUT_MS =
-        input.language === 'rust' ? 90000 : input.language === 'cpp' ? 35000 : input.language === 'java' ? 25000 : 15000;
+        input.language === 'rust' ? 90000 :
+        input.language === 'python-cientifico' ? 45000 :
+        input.language === 'go' ? 45000 :
+        input.language === 'cpp' ? 35000 :
+        input.language === 'java' ? 25000 : 15000;
       const run = async (code: string): Promise<WorkerRunResult> => {
         const runStartedAt = Date.now();
         const result = await firstValueFrom(
           this.client.send<WorkerRunResult>('execute_code', { ...input, code }).pipe(timeout(TIMEOUT_MS)),
         );
         totalExecutionTimeMs += Math.max(result.executionTimeMs ?? 0, Date.now() - runStartedAt);
+        result.artifacts = this.validateArtifacts(result.artifacts);
         return result;
       };
       const getTotalTimeMs = () => totalExecutionTimeMs;
@@ -808,6 +860,7 @@ export class ExecutionService {
         this.client.send<WorkerRunResult>('execute_code', workerPayload).pipe(timeout(TIMEOUT_MS)),
       );
       totalExecutionTimeMs += Math.max(result.executionTimeMs ?? 0, Date.now() - runStartedAt);
+      const artifacts = this.validateArtifacts(result.artifacts);
 
       return {
         stdout: result.stdout,
@@ -817,6 +870,7 @@ export class ExecutionService {
         memoryDump: this.extractMemoryDump(result),
         correct: null,
         feedback: undefined,
+        artifacts: artifacts.length > 0 ? artifacts : undefined,
       };
     } catch (error) {
       this.logger.error(`Error ejecutando código: ${error.message}`);

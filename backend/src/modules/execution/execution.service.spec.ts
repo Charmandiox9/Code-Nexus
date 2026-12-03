@@ -237,6 +237,50 @@ describe('ExecutionService', () => {
     expect(gamificationService.addXpForLesson).not.toHaveBeenCalled();
   });
 
+  it('returns bounded PNG artifacts from the free scientific sandbox', async () => {
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).toString('base64');
+    client.send.mockReturnValueOnce(of({
+      stdout: 'media=0.5\n', stderr: '', status: 'SUCCESS', executionTimeMs: 18,
+      artifacts: [{ filename: 'plot.png', mimeType: 'image/png', dataBase64: png }],
+    }));
+
+    const result = await service.executeCode({
+      code: 'print("media=0.5")', language: 'python-cientifico', lessonId: 'sandbox',
+    });
+
+    expect(result.status).toBe('SUCCESS');
+    expect(result.correct).toBeNull();
+    expect(result.artifacts).toEqual([{ filename: 'plot.png', mimeType: 'image/png', dataBase64: png }]);
+    expect(client.send).toHaveBeenCalledWith('execute_code', expect.objectContaining({ language: 'python-cientifico' }));
+
+    client.send.mockReturnValueOnce(of({
+      stdout: '', stderr: '', status: 'SUCCESS', executionTimeMs: 4,
+      artifacts: [{ filename: 'active.svg', mimeType: 'image/svg+xml', dataBase64: 'PHN2Zz4=' }],
+    }));
+    const rejected = await service.executeCode({ code: 'print("x")', language: 'python-cientifico', lessonId: 'sandbox' });
+    expect(rejected.status).toBe('ERROR');
+    expect(rejected.artifacts).toBeUndefined();
+  });
+
+  it('does not pass a graded plotting exercise when its required artifact is missing', async () => {
+    prisma.lesson.findUnique.mockResolvedValue({
+      id: 'pysci-lesson-1', isArchived: false, language: { slug: 'python-cientifico' },
+      content: {
+        exercises: [{ id: 'pysci-plot', expectedOutput: 'plot-created', mustContain: [], mustNotContain: [], hiddenValidation: { requireArtifact: true } }],
+      },
+    });
+    client.send.mockReturnValueOnce(of({ stdout: 'plot-created\n', stderr: '', status: 'SUCCESS', executionTimeMs: 14 }));
+
+    const result = await service.executeCode({
+      code: 'save_plot()', language: 'python-cientifico', lessonId: 'pysci-lesson-1', exerciseId: 'pysci-plot', userId: 'user-1',
+    });
+
+    expect(result.status).toBe('SUCCESS');
+    expect(result.correct).toBe(false);
+    expect(result.feedback).toContain('no generó la imagen');
+    expect(learningService.recordExercisePass).not.toHaveBeenCalled();
+  });
+
   it('executes free sandbox multi-file and SQL editable payloads without touching Prisma/Learning/Gamification or leaking sandboxSessionId', async () => {
     client.send.mockReturnValueOnce(
       of({ stdout: 'hello from pkg\n', stderr: '', status: 'SUCCESS', executionTimeMs: 15 }),

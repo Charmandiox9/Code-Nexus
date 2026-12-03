@@ -23,6 +23,8 @@ export const languages: Language[] = [
   { slug: "sql", name: "SQL", mark: "SQL", color: "#1c7985", accentDark: "#43c1d1", category: "data", runtime: "psql", extension: "sql", summary: "Haz preguntas a los datos y encuentra respuestas." },
   { slug: "html", name: "HTML", mark: "HT", color: "#c2410c", accentDark: "#fb923c", category: "web", runtime: "browser-dom", extension: "html", summary: "Estructura documentos accesibles con HTML semántico." },
   { slug: "css", name: "CSS", mark: "CS", color: "#1d4ed8", accentDark: "#60a5fa", category: "web", runtime: "browser-css", extension: "css", summary: "Diseña interfaces adaptables con CSS moderno." },
+  { slug: "go", name: "Go", mark: "Go", color: "#007d9c", accentDark: "#38bdf8", category: "systems", runtime: "go", extension: "go", summary: "Construye software concurrente con tipado estático y una biblioteca estándar sencilla." },
+  { slug: "python-cientifico", name: "Python Científico", mark: "PyΣ", color: "#2f6ea5", accentDark: "#5ca4e6", category: "data", runtime: "Python + NumPy/SciPy", extension: "py", summary: "Analiza datos, resuelve problemas numéricos y crea visualizaciones reproducibles." },
 ];
 
 export function getLanguage(slug: string) {
@@ -41,6 +43,8 @@ export function englishLanguageSummary(slug: string) {
     sql: "Ask questions of data and find answers.",
     html: "Structure accessible documents with semantic HTML.",
     css: "Design responsive interfaces with modern CSS.",
+    go: "Build concurrent software with static typing and a straightforward standard library.",
+    "python-cientifico": "Analyze data, solve numerical problems, and create reproducible visualizations.",
   };
   return summaries[slug] ?? "Learn programming through practical lessons.";
 }

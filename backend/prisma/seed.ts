@@ -12,6 +12,8 @@ import { getJavaSeed } from './seeds/java';
 import { getSqlSeed } from './seeds/sql';
 import { getHtmlSeed } from './seeds/html';
 import { getCssSeed } from './seeds/css';
+import { getGoSeed } from './seeds/go';
+import { getPythonScientificSeed } from './seeds/python-cientifico';
 import { seedDailyQuests } from './seeds/quests';
 import { seedRewards } from './seeds/rewards';
 import { getStoreSeed } from './seeds/store';
@@ -41,6 +43,8 @@ const SEEDER_MAP: Record<string, SeederFunction> = {
   sql: getSqlSeed,
   html: async () => getHtmlSeed(),
   css: async () => getCssSeed(),
+  go: async () => getGoSeed(),
+  'python-cientifico': getPythonScientificSeed,
 };
 
 type PracticalItemWithSolution = {

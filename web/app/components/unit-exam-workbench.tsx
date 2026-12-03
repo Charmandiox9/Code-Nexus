@@ -8,6 +8,7 @@ import { getLanguage } from "@/lib/catalog";
 import { localizeBackendMessage, messages, type Locale } from "@/lib/i18n";
 import { CodeBlock, RichContent } from "./rich-content";
 import { BrowserPreview } from "./browser-preview";
+import { ExecutionArtifacts, normalizeExecutionArtifacts } from "./execution-artifacts";
 
 function InlineExamText({ source }: { source: string }) {
   return source.split(/(`[^`]+`)/g).map((part, index) =>
@@ -121,6 +122,7 @@ export function UnitExamWorkbench({
   const [output, setOutput] = useState<string>(t.outputPlaceholder);
   const [resultState, setResultState] = useState<"idle" | "success" | "incorrect" | "error">("idle");
   const [feedback, setFeedback] = useState("");
+  const [artifacts, setArtifacts] = useState<ReturnType<typeof normalizeExecutionArtifacts>>([]);
 
   const draftKey = activeTask ? `codenexus-exam-draft:${accountId}:${exam.id}:${activeTask.id}` : "";
 
@@ -236,6 +238,7 @@ export function UnitExamWorkbench({
     setOutput(t.outputPlaceholder);
     setResultState("idle");
     setFeedback("");
+    setArtifacts([]);
   }
 
   function resetTaskEditor() {
@@ -249,6 +252,7 @@ export function UnitExamWorkbench({
     setOutput(t.outputPlaceholder);
     setResultState("idle");
     setFeedback("");
+    setArtifacts([]);
   }
 
   async function runPractical(source = code) {
@@ -256,6 +260,7 @@ export function UnitExamWorkbench({
     setRunning(true);
     setResultState("idle");
     setFeedback("");
+    setArtifacts([]);
     setOutput(t.sending);
     try {
       const response = await fetch("/api/execute", {
@@ -270,6 +275,7 @@ export function UnitExamWorkbench({
         }),
       });
       const result = await response.json();
+      setArtifacts(normalizeExecutionArtifacts(result.artifacts));
       if (response.status === 401) {
         setOutput(t.sessionExpired);
         setResultState("error");
@@ -630,6 +636,7 @@ export function UnitExamWorkbench({
                   <pre>{output}</pre>
                   {feedback && <p className="terminal-feedback">{feedback}</p>}
                 </div>
+                <ExecutionArtifacts artifacts={artifacts} locale={locale} />
                 <div className="run-row">
                   <button className="run-button" type="button" onClick={() => void runPractical()} disabled={running}>
                     <span aria-hidden="true">{running ? "◌" : "▶"}</span> {running ? t.running : t.run}

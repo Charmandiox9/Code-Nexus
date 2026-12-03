@@ -38,6 +38,8 @@ export type SandboxTemplate = {
 
 const EXECUTABLE_EXTENSIONS_BY_LANGUAGE: Record<string, readonly string[]> = {
   python: [".py"],
+  "python-cientifico": [".py"],
+  go: [".go"],
   javascript: [".js"],
   typescript: [".ts"],
   java: [".java"],
@@ -246,11 +248,12 @@ export function editorLanguageForFile(path: string, fallback: string): string {
     case ".js":
     case ".json":
       return "javascript";
-    case ".go":
     case ".md":
     case ".txt":
     case ".csv":
       return "text";
+    case ".go":
+      return "go";
     case ".ts":
       return "typescript";
     case ".java":
@@ -327,6 +330,16 @@ export function getSandboxTemplate(
             ].join("\n"),
           },
         ],
+      };
+    case "python-cientifico":
+      return getSandboxTemplate("python", sqlMode);
+    case "go":
+      return {
+        entryFile: "main.go",
+        files: [{
+          path: "main.go",
+          content: `package main\n\nimport "fmt"\n\nfunc main() {\n\tfmt.Println("Hola, Go")\n}\n`,
+        }],
       };
     case "javascript":
       return {

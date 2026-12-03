@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { localizeBackendMessage, messages, type Locale } from "@/lib/i18n";
 import { BrowserPreview } from "./browser-preview";
+import { ExecutionArtifacts, normalizeExecutionArtifacts } from "./execution-artifacts";
 
 export function RunnableExample({ children, lessonId, exampleId, language, locale, expected, code, previewHtml }: {
   children: ReactNode;
@@ -17,7 +18,7 @@ export function RunnableExample({ children, lessonId, exampleId, language, local
   const t = messages(locale);
   const es = locale === "es";
   const [running, setRunning] = useState(false);
-  const [result, setResult] = useState<{ output: string; error: boolean }>();
+  const [result, setResult] = useState<{ output: string; error: boolean; artifacts: ReturnType<typeof normalizeExecutionArtifacts> }>();
 
   async function run() {
     if (running) return;
@@ -33,9 +34,13 @@ export function RunnableExample({ children, lessonId, exampleId, language, local
       const error = !response.ok || data.status !== "SUCCESS";
       const diagnostic = data.stderr || data.message;
       const output = [data.stdout, diagnostic && localizeBackendMessage(diagnostic, locale)].filter(Boolean).join("\n").trimEnd();
-      setResult({ output: output || (error ? t.executionError : t.noOutput), error });
+      setResult({
+        output: output || (error ? t.executionError : t.noOutput),
+        error,
+        artifacts: normalizeExecutionArtifacts(data.artifacts),
+      });
     } catch {
-      setResult({ output: t.connectionError, error: true });
+      setResult({ output: t.connectionError, error: true, artifacts: [] });
     } finally {
       setRunning(false);
     }
@@ -59,6 +64,7 @@ export function RunnableExample({ children, lessonId, exampleId, language, local
     <div aria-live="polite" aria-busy={running}>
       {result && <pre className={result.error ? "example-result is-error" : "example-result"}>{result.output}</pre>}
     </div>
+    {result && <ExecutionArtifacts artifacts={result.artifacts} locale={locale} />}
     {expected && <details className="example-expected">
       <summary>{es ? "Consultar salida esperada" : "Check expected output"}</summary>
       <pre>{expected}</pre>
