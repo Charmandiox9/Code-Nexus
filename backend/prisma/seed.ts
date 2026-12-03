@@ -21,6 +21,7 @@ import {
   ConceptSeed,
   HiddenValidation,
   LanguageSeed,
+  CurriculumTranslationSeed,
   LessonContent,
   LessonSeed,
   SeederFunction,
@@ -48,6 +49,18 @@ const SEEDER_MAP: Record<string, SeederFunction> = {
   'express-node': async () => require('./seeds/express-node').expressNodeSeed,
   'ciberseguridad-ctf': async () => require('./seeds/ciberseguridad-ctf').getCiberseguridadCtfSeed(),
 };
+
+function loadEnglishTranslation(slug: string): CurriculumTranslationSeed | undefined {
+  try {
+    const loaded = require(`./seeds/translations/en/${slug}`) as {
+      englishTranslation?: CurriculumTranslationSeed;
+    };
+    return loaded.englishTranslation;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'MODULE_NOT_FOUND') return undefined;
+    throw error;
+  }
+}
 
 type PracticalItemWithSolution = {
   id: string;
@@ -252,13 +265,23 @@ async function main() {
   for (const [slug, seeder] of selectedSeeders) {
     try {
       const langData: LanguageSeed = await seeder(prisma);
+      const englishTranslation = loadEnglishTranslation(langData.slug);
       console.log(`\n🚀 Poblando lenguaje: ${langData.name}...`);
 
       // 1. Crear o actualizar lenguaje por slug estable.
       const language = await prisma.language.upsert({
         where: { slug: langData.slug },
-        update: { name: langData.name, version: langData.version },
-        create: { slug: langData.slug, name: langData.name, version: langData.version },
+        update: {
+          name: langData.name,
+          version: langData.version,
+          ...(englishTranslation?.language ? { translations: { en: englishTranslation.language } as Prisma.InputJsonValue } : {}),
+        },
+        create: {
+          slug: langData.slug,
+          name: langData.name,
+          version: langData.version,
+          ...(englishTranslation?.language ? { translations: { en: englishTranslation.language } as Prisma.InputJsonValue } : {}),
+        },
       });
 
       let totalLessons = 0;
@@ -267,6 +290,7 @@ async function main() {
 
       // 2. Iterar por cada sección (Concepto)
       for (const section of langData.sections) {
+        const sectionTranslation = englishTranslation?.sections[section.concept.slug];
         const targetSlug = `${langData.slug}-${section.concept.slug}`;
         const existingConcept = await findExistingConcept(
           langData.slug,
@@ -286,6 +310,7 @@ async function main() {
               ...(canUpdateSlug ? { slug: targetSlug } : {}),
               title: section.concept.title,
               description: section.concept.description,
+              ...(sectionTranslation ? { translations: { en: { title: sectionTranslation.title, description: sectionTranslation.description } } as Prisma.InputJsonValue } : {}),
               orderIndex: section.concept.orderIndex,
               isArchived: false,
             },
@@ -296,6 +321,7 @@ async function main() {
               slug: targetSlug,
               title: section.concept.title,
               description: section.concept.description,
+              ...(sectionTranslation ? { translations: { en: { title: sectionTranslation.title, description: sectionTranslation.description } } as Prisma.InputJsonValue } : {}),
               orderIndex: section.concept.orderIndex,
               isArchived: false,
             },
@@ -312,6 +338,7 @@ async function main() {
             activeLessonIds,
           );
           const sanitizedContent = sanitizeLessonContent(lesson.content);
+          const lessonTranslation = sectionTranslation?.lessons?.[lesson.title];
           const data = {
             conceptId: concept.id,
             languageId: language.id,
@@ -321,6 +348,7 @@ async function main() {
             orderIndex: lessonIndex + 1,
             isArchived: false,
             content: sanitizedContent as Prisma.InputJsonValue,
+            ...(lessonTranslation ? { translations: { en: lessonTranslation } as unknown as Prisma.InputJsonValue } : {}),
           };
 
           const savedLesson = current
@@ -340,6 +368,7 @@ async function main() {
             ...question,
             options: [...question.options],
           }));
+          const examTranslation = sectionTranslation?.exam;
 
           await prisma.unitExam.upsert({
             where: { conceptId: concept.id },
@@ -351,6 +380,7 @@ async function main() {
               xpReward: section.exam.xpReward ?? 100,
               theoryQuestions: sanitizedTheory as unknown as Prisma.InputJsonValue,
               practicalTasks: sanitizedTasks as unknown as Prisma.InputJsonValue,
+              ...(examTranslation ? { translations: { en: examTranslation } as unknown as Prisma.InputJsonValue } : {}),
             },
             create: {
               conceptId: concept.id,
@@ -361,6 +391,7 @@ async function main() {
               xpReward: section.exam.xpReward ?? 100,
               theoryQuestions: sanitizedTheory as unknown as Prisma.InputJsonValue,
               practicalTasks: sanitizedTasks as unknown as Prisma.InputJsonValue,
+              ...(examTranslation ? { translations: { en: examTranslation } as unknown as Prisma.InputJsonValue } : {}),
             },
           });
         }

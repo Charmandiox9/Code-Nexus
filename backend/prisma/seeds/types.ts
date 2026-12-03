@@ -151,4 +151,36 @@ export interface LanguageSeed {
   sections: SectionSeed[];
 }
 
+/** Presentation-only English curriculum copy. Keys use stable seed slugs and item IDs. */
+export interface CurriculumTranslationSeed {
+  language?: { name?: string };
+  sections: Record<string, ConceptTranslationSeed>;
+}
+
+export interface ConceptTranslationSeed {
+  title?: string;
+  description?: string;
+  lessons?: Record<string, LessonTranslationSeed>;
+  exam?: UnitExamTranslationSeed;
+}
+
+export interface LessonTranslationSeed {
+  title?: string;
+  content?: {
+    theory?: string;
+    context?: string;
+    comparison?: string;
+    instructions?: string;
+    examples?: Record<string, { title?: string; explanation?: string }>;
+    exercises?: Record<string, { title?: string; prompt?: string; hint?: string }>;
+  };
+}
+
+export interface UnitExamTranslationSeed {
+  title?: string;
+  description?: string;
+  theoryQuestions?: Record<string, { prompt?: string; options?: string[]; explanation?: string }>;
+  practicalTasks?: Record<string, { title?: string; prompt?: string; hint?: string }>;
+}
+
 export type SeederFunction = (prisma: PrismaClient) => Promise<LanguageSeed>;
