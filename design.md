@@ -10,14 +10,14 @@ CodeNexus es una plataforma web para aprender programación. El recorrido princi
 
 Tomamos ideas de interacción de AprenderRust —unidades, índice persistente del curso, secciones de lección y playground integrado— y las expresamos con el sistema **Tactile Editorial Terminal**, contenido y componentes propios de CodeNexus. No existen certificados, diplomas, exámenes de certificación, rutas de certificado ni recompensas asociadas a certificados: los exámenes de unidad solo validan el aprendizaje para desbloquear la siguiente unidad y otorgar XP.
 
-Lenguajes soportados: Python, JavaScript, TypeScript, Java, C, C++, Rust, SQL, HTML, CSS, Go y Python Científico.
+Cursos soportados: Python, JavaScript, TypeScript, Java, C, C++, Rust, SQL, HTML, CSS, Go, Python Científico, Express/Node y Ciberseguridad CTF. Las marcas usan iconos SVG de cada tecnología en lugar de abreviaturas, con nombre visible junto a cada icono.
 
 ## Mapa de páginas
 
 | Ruta | Propósito | Contenido principal |
 | --- | --- | --- |
 | `/` | Inicio y selector de lenguaje | Hero editorial a ancho completo con terminal de comando/salida y dock inferior de lenguajes, banner para retomar con sesión, catálogo filtrable con barras ASCII, chips de nivel y racha actual, banda de acceso al Sandbox libre, banda de 3 pasos y aviso de invitado |
-| `/sandbox` | Sandbox libre multi-lenguaje | `SandboxWorkbench` con selector de los 12 lenguajes, árbol multi-archivo con importación/renombrado/duplicación, selector de archivo de entrada, editor CodeMirror por pestañas, modos SQL (Pagila de solo lectura y esquema aislado editable) y consola/tabla CSV |
+| `/sandbox` | Sandbox libre multi-lenguaje | `SandboxWorkbench` con selector de los 13 lenguajes generales; los laboratorios CTF se ejecutan únicamente desde las lecciones del curso, árbol multi-archivo con importación/renombrado/duplicación, selector de archivo de entrada, editor CodeMirror por pestañas, modos SQL (Pagila de solo lectura y esquema aislado editable) y consola/tabla CSV |
 | `/aprender/[language]` | Portada del curso | `CourseShell` con sidebar persistente + `LanguageCourseHero`, avisos contextuales, flujo de 3 pasos con ejemplo resuelto y temario `#temario` de 7 unidades con filas de examen |
 | `/aprender/[language]/[lessonId]` | Lección | `CourseShell` + `ReadingProgress`, breadcrumb y posición, `ConceptVisualizer`, columna de lectura de `760px` + `LessonOutline` sticky, `RunnableExample`, `LessonWorkbench` multi-ejercicio (o `LockedGate` si está bloqueada) y paginación |
 | `/aprender/[language]/examen/[unitSlug]` | Examen de unidad | `CourseShell` con `UnitExamWorkbench` (preguntas teóricas de opción múltiple + retos prácticos ejecutables) o `LockedGate` cuando la unidad aún no está desbloqueada |
@@ -86,16 +86,16 @@ Los pares `--ui-*-light` / `--ui-*-dark` en `web/app/globals.css` definen todas 
 
 ### Inicio y selector de lenguaje (`/`)
 
-1. **Hero editorial (`LanguageHero`):** Lienzo a ancho completo con rejilla arquitectónica y brillo ambiental sutil en ambos temas (claro/oscuro), titular en `Alfa Slab One`, píldora CTA con `--course-accent`, terminal siempre oscura con barra de archivo, comando y salida en consola con cursor, y dock inferior de selección para los doce lenguajes con navegación por botones, teclado y gestos táctiles.
+1. **Hero editorial (`LanguageHero`):** Lienzo a ancho completo con rejilla arquitectónica y brillo ambiental sutil en ambos temas (claro/oscuro), titular en `Alfa Slab One`, CTA a la primera lección del lenguaje activo, explicación del recorrido en tres pasos, terminal oscura y dock con cinco opciones visibles y navegación por botones, teclado y gestos táctiles para los catorce cursos.
 2. **Banner de retomar sesión:** Si hay sesión activa y lecciones pendientes, ofrece acceso directo a la próxima lección recomendada junto al resumen de nivel, racha, XP y lecciones completadas.
 3. **Catálogo filtrable (`course-catalog-grid`):** Permite filtrar los cursos por categoría (`Todos`, `Web`, `Sistemas`, `Datos`, `En curso`). Cuando hay sesión activa, la cabecera de la sección muestra los chips de nivel y racha actual (`.home-meta-chips`). Anatomía de cada tarjeta: marca y acento del lenguaje, nombre, descripción corta, barra ASCII de progreso, conteo completado/total y porcentaje.
-4. **Banda de Sandbox libre (`.home-sandbox-band`):** Invita a abrir `/sandbox` para experimentar con proyectos multi-archivo en los 12 lenguajes o consultar SQL sin modificar el progreso ni XP.
+4. **Banda de Sandbox libre (`.home-sandbox-band`):** Invita a abrir `/sandbox` para experimentar con proyectos multi-archivo en los 13 lenguajes generales o consultar SQL sin modificar el progreso ni XP. Los laboratorios de ciberseguridad CTF forman parte de las lecciones y no se ofrecen en el Sandbox libre.
 5. **Banda "Cómo funciona" (3 pasos):** Explica el ciclo completo —elegir lenguaje, comprender con visualizador y practicar en el editor— sin menciones ni promesas de certificados.
 6. **Banner de invitado:** Sin sesión, explica que iniciar sesión sincroniza el progreso, manteniendo abierta la exploración y ejecución inmediata.
 
 ### Sandbox libre (`/sandbox`)
 
-1. **Cabecera y selector de lenguaje:** Permite cambiar entre los 12 lenguajes con barra de selección (`.sandbox-lang-bar`) y acento dinámico `--course-accent`, conservando borradores locales en el navegador.
+1. **Cabecera y selector de lenguaje:** Permite cambiar entre los 13 lenguajes disponibles en el Sandbox mediante un selector nativo agrupado por categoría, con selección compartible en `?lang=` y acento dinámico `--course-accent`. Los laboratorios CTF se abren desde sus lecciones.
 2. **Espacio de trabajo multi-archivo (`SandboxWorkbench`):** Barra lateral de archivos (`.sandbox-sidebar`) con creación, renombrado, duplicación, eliminación, selección de archivo de entrada e importación por selector o arrastrar y soltar.
 3. **Modos SQL:** En SQL permite alternar entre la base de datos de muestra **Pagila (solo lectura)** y un **esquema aislado editable** por sesión o cuenta, con botón para reiniciar la base aislada y alternancia entre vista de tabla y salida CSV/texto.
 4. **Aislamiento de progreso:** Las ejecuciones en `/sandbox` nunca otorgan XP ni modifican lecciones o exámenes completados.
@@ -119,7 +119,7 @@ Envuelta en `CourseShell`:
 2. **Cabecera y navegación contextual:** Breadcrumb (`aria-current="page"` en la lección actual), nombre de unidad y posición (por ejemplo, “Lección 3 de 40”). Si la lección aún está bloqueada, la vista muestra **`LockedGate`** en lugar del editor con el motivo de bloqueo y acceso directo a la lección o examen requerido.
 3. **`ConceptVisualizer`:** Recorrido interactivo en 3 pasos (**Código → Runtime → Salida**) que ilustra paso a paso cómo se transforma el código en resultado.
 4. **Artículo y `LessonOutline`:** Columna de lectura de `760px` máximo con teoría enriquecida (objetivo, contexto, comparativas y errores comunes cuando aplican, tablas, bloques de código y ejemplos ejecutables aislados en `RunnableExample` que no alteran el avance) acompañada por un `LessonOutline` sticky a la derecha con anclas a las secciones de concepto y a `#practica`.
-5. **`LessonWorkbench`:** Práctica progresiva con **al menos 4 ejercicios interactivos** por lección (siempre editables y ejecutables; las demos de solo lectura permanecen en `RunnableExample`), editor CodeMirror con resaltado y sangría para los doce lenguajes, salida esperada cuando aplica y consola terminal `#131110`. Los ejercicios científicos pueden mostrar PNG validados devueltos por el worker.
+5. **`LessonWorkbench`:** Práctica progresiva con **al menos 4 ejercicios interactivos** por lección (siempre editables y ejecutables; las demos de solo lectura permanecen en `RunnableExample`), editor CodeMirror con resaltado y sangría para los catorce cursos, salida esperada cuando aplica y consola terminal `#131110`. Los ejercicios científicos pueden mostrar PNG validados devueltos por el worker.
    - Stepper de ejercicios con barra de progreso, estado aprobado/activo por ejercicio y botón de pista opcional desplegable.
    - Acciones: ejecutar, restablecer código inicial y atajo `Ctrl/⌘ + Enter`.
    - Anunciar el resultado de ejecución en una región de estado accesible.
@@ -167,10 +167,10 @@ Envuelta en `CourseShell`:
 - La interfaz admite español e inglés en rutas con locale (`/es/...`, `/en/...`); español es el valor por defecto.
 - Los mensajes de interfaz se centralizan en `web/lib/i18n.ts` con paridad estricta de claves entre `es` y `en`; el selector conserva la ruta y persiste la preferencia en una cookie.
 - Las rutas previas sin locale (`/` y `/aprender/**`) redirigen a español. Los flujos de login con GitHub y Google conservan el locale elegido.
-- Las traducciones del currículo deben añadirse como contenido localizado asociado a la misma lección; nunca duplicar lecciones ni alterar IDs, código, keywords o progreso.
-- Los nombres de las unidades y los títulos de las primeras cinco lecciones se localizan en `web/lib/lesson-localization.ts`.
+- Las traducciones del currículo se guardan como overlays JSON por locale en `Language`, `Concept`, `Lesson` y `UnitExam`; los sidecars de semillas viven en `backend/prisma/seeds/translations/en/`. La consulta GraphQL `concepts(locale: "es" | "en")` proyecta esos textos sobre las mismas filas, sin duplicar cursos o lecciones ni alterar IDs, código, keywords, salidas, claves de evaluación o progreso.
+- Las rutas localizadas solicitan el currículo al backend con el locale activo. `web/lib/lesson-localization.ts` queda como fallback para consumidores sin locale del backend; las copias web no deben reemplazar traducciones ya resueltas por el servidor.
 - La ruta inglesa muestra un aviso cuando una lección o sus prácticas contienen material en español. El código y las salidas ejecutables se conservan al cambiar de idioma.
-- Para sumar una etiqueta de interfaz, añadir la misma clave a los catálogos `es` y `en` de `web/lib/i18n.ts`. Para sumar una lección, añadir título, teoría e instrucciones en la posición correspondiente de `web/lib/lesson-localization.ts`.
+- Para sumar una etiqueta de interfaz, añadir la misma clave a los catálogos `es` y `en` de `web/lib/i18n.ts`. Para traducir una lección, añadir sus campos visibles —incluidos ejemplos, ejercicios y examen de unidad— al sidecar del curso en `backend/prisma/seeds/translations/en/`, usando los slugs, títulos fuente e IDs de ítems existentes.
 - La traducción no cambia código, palabras clave ni nombres de lenguajes.
 - Cada uno de los doce cursos se estructura en **7 unidades progresivas** desde fundamentos hasta dominio avanzado; la validación integral de cada runtime se completa en la Fase 7.
 - Usar explicaciones directas y ejemplos cotidianos. Evitar metáforas de infiltración/ciberseguridad cuando no enseñan el concepto.
