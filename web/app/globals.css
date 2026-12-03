@@ -206,26 +206,26 @@
 }
 
 /* Dynamic language accent resolution across light and dark modes */
-:is(.course-shell, .course-card, .language-hero, .hero-cta-pill, .hero-pill-accent, .hero-lang-mascot, .hero-languages button, .hero-headline-accent, .hero-dock, .profile-course-card, .home-resume, .profile-resume, .course-intro, .courses-dropdown-item, .lang-dot, .sandbox-page, .sandbox-lang-btn) {
+:is(.course-shell, .course-card, .language-hero, .hero-cta-pill, .hero-pill-accent, .hero-lang-mascot, .hero-languages button, .hero-headline-accent, .hero-dock, .profile-course-card, .home-resume, .profile-resume, .course-intro, .courses-dropdown-item, .lang-dot, .sandbox-page) {
   --course-accent: var(--lang-accent-light, var(--ui-brand-light));
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) :is(.course-shell, .course-card, .language-hero, .hero-cta-pill, .hero-pill-accent, .hero-lang-mascot, .hero-languages button, .hero-headline-accent, .hero-dock, .profile-course-card, .home-resume, .profile-resume, .course-intro, .courses-dropdown-item, .lang-dot, .sandbox-page, .sandbox-lang-btn) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) :is(.course-shell, .course-card, .language-hero, .hero-cta-pill, .hero-pill-accent, .hero-lang-mascot, .hero-languages button, .hero-headline-accent, .hero-dock, .profile-course-card, .home-resume, .profile-resume, .course-intro, .courses-dropdown-item, .lang-dot, .sandbox-page) {
     --course-accent: var(--lang-accent-dark, var(--ui-brand-dark));
   }
 }
 
-:root:has(> head > meta[name="color-scheme"][content="dark"]) :is(.course-shell, .course-card, .language-hero, .hero-cta-pill, .hero-pill-accent, .hero-lang-mascot, .hero-languages button, .hero-headline-accent, .hero-dock, .profile-course-card, .home-resume, .profile-resume, .course-intro, .courses-dropdown-item, .lang-dot, .sandbox-page, .sandbox-lang-btn) {
+:root:has(> head > meta[name="color-scheme"][content="dark"]) :is(.course-shell, .course-card, .language-hero, .hero-cta-pill, .hero-pill-accent, .hero-lang-mascot, .hero-languages button, .hero-headline-accent, .hero-dock, .profile-course-card, .home-resume, .profile-resume, .course-intro, .courses-dropdown-item, .lang-dot, .sandbox-page) {
   --course-accent: var(--lang-accent-dark, var(--ui-brand-dark));
 }
 
-:root:has(> head > meta[name="color-scheme"][content="light"]) :is(.course-shell, .course-card, .language-hero, .hero-cta-pill, .hero-pill-accent, .hero-lang-mascot, .hero-languages button, .hero-headline-accent, .hero-dock, .profile-course-card, .home-resume, .profile-resume, .course-intro, .courses-dropdown-item, .lang-dot, .sandbox-page, .sandbox-lang-btn) {
+:root:has(> head > meta[name="color-scheme"][content="light"]) :is(.course-shell, .course-card, .language-hero, .hero-cta-pill, .hero-pill-accent, .hero-lang-mascot, .hero-languages button, .hero-headline-accent, .hero-dock, .profile-course-card, .home-resume, .profile-resume, .course-intro, .courses-dropdown-item, .lang-dot, .sandbox-page) {
   --course-accent: var(--lang-accent-light, var(--ui-brand-light));
 }
 
 @supports (color: light-dark(white, black)) {
-  :is(.course-shell, .course-card, .language-hero, .hero-cta-pill, .hero-pill-accent, .hero-lang-mascot, .hero-languages button, .hero-headline-accent, .hero-dock, .profile-course-card, .home-resume, .profile-resume, .course-intro, .courses-dropdown-item, .lang-dot, .sandbox-page, .sandbox-lang-btn) {
+  :is(.course-shell, .course-card, .language-hero, .hero-cta-pill, .hero-pill-accent, .hero-lang-mascot, .hero-languages button, .hero-headline-accent, .hero-dock, .profile-course-card, .home-resume, .profile-resume, .course-intro, .courses-dropdown-item, .lang-dot, .sandbox-page) {
     --course-accent: light-dark(var(--lang-accent-light, var(--ui-brand-light)), var(--lang-accent-dark, var(--ui-brand-dark)));
   }
 }
@@ -530,6 +530,13 @@ p {
   background: color-mix(in srgb, var(--course-accent, var(--ui-brand)) 12%, var(--ui-surface));
   color: var(--course-accent, var(--ui-brand-text));
   font: 700 0.8125rem/1 var(--mono);
+}
+
+.language-mark .language-logo {
+  display: block;
+  width: 23px;
+  height: 23px;
+  color: var(--course-accent, var(--ui-brand-text));
 }
 
 .large-mark {
@@ -1119,6 +1126,41 @@ p {
   font-weight: 700;
 }
 
+.hero-course-count {
+  width: fit-content;
+  margin: -0.25rem 0 1rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--course-accent) 48%, var(--ui-line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--course-accent) 10%, transparent);
+  color: var(--course-accent);
+  font: 600 0.75rem/1.2 var(--mono);
+}
+
+.hero-learning-loop {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-learning-loop li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  min-width: 0;
+  color: var(--ui-secondary);
+  font: 600 0.75rem/1.35 var(--sans);
+}
+
+.hero-learning-loop li span {
+  flex: 0 0 auto;
+  color: var(--course-accent);
+  font: 600 0.75rem/1.35 var(--mono);
+}
+
 .hero-pills {
   display: flex;
   flex-wrap: wrap;
@@ -1369,10 +1411,14 @@ p {
 
 .hero-languages {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.25rem;
   flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  justify-content: center;
+  scrollbar-width: thin;
 }
 
 .hero-languages button {
@@ -1389,6 +1435,7 @@ p {
   font: 600 0.875rem/1.2 var(--sans);
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
 }
 
 .hero-languages button:hover {
@@ -1403,9 +1450,9 @@ p {
 }
 
 .hero-dock-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
 }
 
@@ -2520,6 +2567,14 @@ p {
 .ctf-toolkit-heading h3 { margin: 0; color: var(--ui-heading); font-size: 0.9375rem; }
 .ctf-prompt { color: var(--ui-brand); font-weight: 800; }
 .ctf-toolkit-status { margin-left: auto; color: var(--ui-muted); font-size: 0.75rem; }
+.ctf-recommended-label {
+  margin: 0;
+  padding: 0.55rem 0.85rem 0.15rem;
+  color: var(--ui-brand-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
 .ctf-toolkit-tabs {
   display: flex;
   gap: 0.25rem;
@@ -2541,6 +2596,29 @@ p {
 }
 .ctf-toolkit-tabs button:hover { background: var(--ui-hover); }
 .ctf-toolkit-tabs button[aria-selected="true"] { border-bottom-color: var(--ui-brand); color: var(--ui-brand-text); }
+.ctf-toolkit-toggle {
+  display: block;
+  box-sizing: border-box;
+  max-inline-size: calc(100% - 1.3rem);
+  min-inline-size: 0;
+  min-height: 44px;
+  margin: 0.4rem 0.65rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--ui-line);
+  border-radius: 999px;
+  background: var(--ui-subtle);
+  color: var(--ui-secondary);
+  font: 600 0.8125rem/1.35 var(--mono);
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.ctf-toolkit-toggle:hover { border-color: var(--ui-brand); background: var(--ui-hover); color: var(--ui-brand-text); }
+.ctf-toolkit-toggle:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ctf-toolkit-toggle { transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease; }
+}
 .ctf-toolkit-tabs button:focus-visible,
 .ctf-toolkit button:focus-visible,
 .ctf-toolkit input:focus-visible,
@@ -4803,41 +4881,28 @@ p {
   line-height: 1.6;
 }
 
-.sandbox-lang-bar {
+.sandbox-language-picker {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.65rem;
   margin-bottom: 1rem;
 }
 
-.sandbox-lang-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 44px;
-  padding: 0.45rem 0.9rem;
-  border: 1px solid var(--ui-line);
-  border-radius: 999px;
-  background: var(--ui-surface);
+.sandbox-language-picker label {
   color: var(--ui-secondary);
-  font: 600 0.8125rem/1.2 var(--sans);
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  font: 600 0.875rem/1.3 var(--sans);
 }
 
-.sandbox-lang-btn:hover {
-  border-color: var(--course-accent, var(--ui-brand));
-  background: var(--ui-hover);
-  color: var(--ui-heading);
+.sandbox-language-select {
+  width: min(100%, 22rem);
+  min-height: 48px;
+  font: 600 1rem/1.3 var(--sans);
+  accent-color: var(--course-accent, var(--ui-brand));
 }
 
-.sandbox-lang-btn.is-active,
-.sandbox-lang-btn[aria-pressed="true"] {
-  border-color: var(--course-accent, var(--ui-brand));
-  background: color-mix(in srgb, var(--course-accent, var(--ui-brand)) 14%, var(--ui-surface));
-  color: var(--ui-heading);
-  font-weight: 700;
+.sandbox-language-select:focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 2px;
 }
 
 .sandbox-toolbar {
@@ -5727,6 +5792,16 @@ p {
     align-items: stretch;
   }
 
+  .sandbox-language-picker {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .sandbox-language-select {
+    width: 100%;
+  }
+
   .sandbox-toolbar-group,
   .sandbox-select {
     width: 100%;
@@ -5884,7 +5959,6 @@ p {
   .header-streak-pill,
   .home-streak-chip,
   .home-sandbox-band,
-  .sandbox-lang-btn,
   .sandbox-toolbar,
   .sandbox-select,
   .sandbox-sql-bar,
@@ -5910,7 +5984,6 @@ p {
   .exam-option-label.is-wrong,
   .sidebar-exam-link.is-current,
   .sidebar-exam-link[aria-current="page"],
-  .sandbox-lang-btn.is-active,
   .sandbox-mode-btn.is-active,
   .sandbox-file-row.is-active,
   .sandbox-tab.is-active {

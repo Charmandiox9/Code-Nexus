@@ -47,10 +47,10 @@ export default async function CoursePage({ params }: Props) {
 
   let concepts: Awaited<ReturnType<typeof getCurriculum>>;
   try {
-    concepts = await getCurriculum(slug);
+    concepts = await getCurriculum(slug, locale);
   } catch {
     return (
-      <main className="page-shell">
+      <main id="main-content" tabIndex={-1} className="page-shell">
         <div className="notice">{t.courseError}</div>
         <Link className="text-link" href={localizedPath(locale)}>{t.backRoute}</Link>
       </main>
@@ -62,10 +62,10 @@ export default async function CoursePage({ params }: Props) {
     .filter((concept) => concept.lessons.length > 0)
     .sort((a, b) => a.orderIndex - b.orderIndex);
   const sourceLessons = sourceCourseConcepts.flatMap((concept) => concept.lessons);
-  const lessons = sourceLessons.map((lesson) => localizeLesson(locale, slug, lesson));
+  const lessons = sourceLessons.map((lesson) => localizeLesson(locale, slug, lesson, true));
   const localizedLessons = new Map(lessons.map((lesson) => [lesson.id, lesson]));
   const courseConcepts = sourceCourseConcepts.map((concept) => ({
-    ...localizeFirstConcept(locale, slug, concept),
+    ...localizeFirstConcept(locale, slug, concept, true),
     slug: concept.slug || concept.id,
     lessons: concept.lessons.map((lesson) => localizedLessons.get(lesson.id) ?? lesson),
   }));

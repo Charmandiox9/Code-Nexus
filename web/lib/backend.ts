@@ -1,5 +1,6 @@
 import "server-only";
 import type { SignInProfile } from "./session";
+import type { Locale } from "./i18n";
 
 export type LessonExample = {
   id: string;
@@ -87,6 +88,7 @@ export type LessonExerciseProgress = {
   lessonId: string;
   status: string;
   completedExercises: string[];
+  updatedAt: string;
 };
 
 export type UnitExamProgress = {
@@ -154,9 +156,9 @@ export async function queryBackend<T>(query: string, variables?: Record<string, 
   return payload.data;
 }
 
-export async function getCurriculum(languageSlug?: string) {
-  const data = await queryBackend<{ concepts: Concept[] }>(`query WebCurriculum($languageSlug: String) {
-    concepts(languageSlug: $languageSlug) {
+export async function getCurriculum(languageSlug?: string, locale: Locale = "es") {
+  const data = await queryBackend<{ concepts: Concept[] }>(`query WebCurriculum($languageSlug: String, $locale: String) {
+    concepts(languageSlug: $languageSlug, locale: $locale) {
       id slug title description orderIndex
       lessons {
         id title type xpReward orderIndex
@@ -173,7 +175,7 @@ export async function getCurriculum(languageSlug?: string) {
         practicalTasks { id title prompt hint initialCode expectedOutput previewHtml labFiles { path content } }` : ''}
       }
     }
-  }`, { languageSlug });
+  }`, { languageSlug, locale });
   return data.concepts;
 }
 
@@ -218,7 +220,7 @@ export async function getLearningProgress(userId: string, token: string): Promis
   const data = await queryBackend<{ learningProgress: LearningProgress }>(`query WebLearningProgress($userId: String!) {
     learningProgress(userId: $userId) {
       completedLessons
-      lessonProgress { lessonId status completedExercises }
+      lessonProgress { lessonId status completedExercises updatedAt }
       examProgress { examId passed theoryScore theoryPassed passedPracticals attemptsCount }
     }
   }`, { userId }, token);
@@ -229,9 +231,10 @@ export async function submitUnitExamTheory(
   examId: string,
   answers: { questionId: string; selectedIndex: number }[],
   token: string,
+  locale: Locale = "es",
 ): Promise<UnitExamTheoryResult> {
-  const data = await queryBackend<{ submitUnitExamTheory: UnitExamTheoryResult }>(`mutation WebSubmitUnitExamTheory($examId: String!, $answers: [ExamTheoryAnswerInput!]!) {
-    submitUnitExamTheory(input: { examId: $examId, answers: $answers }) {
+  const data = await queryBackend<{ submitUnitExamTheory: UnitExamTheoryResult }>(`mutation WebSubmitUnitExamTheory($examId: String!, $answers: [ExamTheoryAnswerInput!]!, $locale: String) {
+    submitUnitExamTheory(input: { examId: $examId, answers: $answers, locale: $locale }) {
       examId
       theoryScore
       passingScore
@@ -246,6 +249,6 @@ export async function submitUnitExamTheory(
         explanation
       }
     }
-  }`, { examId, answers }, token);
+  }`, { examId, answers, locale }, token);
   return data.submitUnitExamTheory;
 }

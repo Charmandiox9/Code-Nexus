@@ -1,5 +1,12 @@
 import type { Lesson } from "@/lib/backend";
 import type { Locale } from "@/lib/i18n";
+import { htmlCssHtmlLessons, htmlCssCssLessons } from "./lesson-localization-data/html-css";
+import { typescriptLessonCopy, javaLessonCopy } from "./lesson-localization-data/typescript-java";
+import { cLessonCopy, cppLessonCopy } from "./lesson-localization-data/c-cpp";
+import { pythonJavascriptLessonCopy } from "./lesson-localization-data/python-javascript";
+import { rustSqlLessonCopies } from "./lesson-localization-data/rust-sql";
+import { expressCtfLessons } from "./lesson-localization-data/express-ctf";
+import { goScientificLessonCopy } from "./lesson-localization-data/go-scientific";
 
 type LessonCopy = { sourceTitle: string; title: string; theory: string; instructions: string };
 
@@ -233,9 +240,26 @@ const englishConcepts: Record<string, { title: string; description: string }[]> 
   ],
 };
 
-export function localizeLesson(locale: Locale, language: string, lesson: Lesson): Lesson {
-  if (locale !== "en") return lesson;
-  const copy = englishLessons[language]?.find((entry) => entry.sourceTitle === lesson.title);
+export function localizeLesson(locale: Locale, language: string, lesson: Lesson, backendLocalized = false): Lesson {
+  if (locale !== "en" || backendLocalized) return lesson;
+  const extraLessonCopies: Record<string, LessonCopy[]> = {
+    html: htmlCssHtmlLessons,
+    css: htmlCssCssLessons,
+    typescript: typescriptLessonCopy,
+    java: javaLessonCopy,
+    c: cLessonCopy,
+    cpp: cppLessonCopy,
+    python: pythonJavascriptLessonCopy.python,
+    javascript: pythonJavascriptLessonCopy.javascript,
+    rust: rustSqlLessonCopies.rust,
+    sql: rustSqlLessonCopies.sql,
+    "express-node": expressCtfLessons["express-node"],
+    "ciberseguridad-ctf": expressCtfLessons["ciberseguridad-ctf"],
+    go: goScientificLessonCopy.go,
+    "python-cientifico": goScientificLessonCopy["python-cientifico"],
+  };
+  const copy = englishLessons[language]?.find((entry) => entry.sourceTitle === lesson.title)
+    ?? extraLessonCopies[language]?.find((entry) => entry.sourceTitle === lesson.title);
   if (!copy) return lesson;
   return {
     ...lesson,
@@ -246,7 +270,7 @@ export function localizeLesson(locale: Locale, language: string, lesson: Lesson)
   };
 }
 
-export function localizeFirstConcept<T extends { title: string; description: string; orderIndex: number }>(locale: Locale, language: string, concept: T): T {
-  const copy = locale === "en" ? englishConcepts[language]?.[concept.orderIndex - 1] : undefined;
+export function localizeFirstConcept<T extends { title: string; description: string; orderIndex: number }>(locale: Locale, language: string, concept: T, backendLocalized = false): T {
+  const copy = locale === "en" && !backendLocalized ? englishConcepts[language]?.[concept.orderIndex - 1] : undefined;
   return copy ? { ...concept, ...copy } : concept;
 }

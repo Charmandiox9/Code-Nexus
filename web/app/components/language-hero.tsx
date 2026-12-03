@@ -7,6 +7,7 @@ import { englishLanguageSummary, getLanguageCategoryLabel, languages } from "@/l
 import { examples } from "@/lib/language-examples";
 import { localizedPath, messages, type Locale } from "@/lib/i18n";
 import { CodeBlock } from "./rich-content";
+import { LanguageLogo } from "./language-logo";
 
 type Props = {
   locale: Locale;
@@ -23,140 +24,6 @@ const BG_ICON_STYLES: CSSProperties[] = [
   { top: "74%", left: "92%" },
   { top: "6%", left: "51%" },
 ];
-
-function LanguageDockIcon({ slug }: { slug: string }) {
-  const common = {
-    className: "hero-dock-icon",
-    width: 16,
-    height: 16,
-    viewBox: "0 0 16 16",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.5,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true as const,
-  };
-
-  switch (slug) {
-    case "python":
-      return (
-        <svg {...common}>
-          <path d="M5.5 5V3.5a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 1-1.5 1.5H5A2 2 0 0 0 3 10v1a2 2 0 0 0 2 2h1" />
-          <path d="M10.5 11v1.5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2V9.5A1.5 1.5 0 0 1 7 8h4a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-1" />
-        </svg>
-      );
-    case "javascript":
-      return (
-        <svg {...common}>
-          <path d="M5.5 3.5H4.5a1 1 0 0 0-1 1v2.2a1 1 0 0 1-.8 1 1 1 0 0 1 .8 1v2.3a1 1 0 0 0 1 1h1" />
-          <path d="M10.5 3.5h1a1 1 0 0 1 1 1v2.2a1 1 0 0 0 .8 1 1 1 0 0 0-.8 1v2.3a1 1 0 0 1-1 1h-1" />
-        </svg>
-      );
-    case "typescript":
-      return (
-        <svg {...common}>
-          <path d="M8 2 13 4.2v3.6c0 3.1-2.1 5.4-5 6.2-2.9-.8-5-3.1-5-6.2V4.2L8 2Z" />
-          <path d="M5.5 6.5h5M8 6.5v4.5" />
-        </svg>
-      );
-    case "java":
-      return (
-        <svg {...common}>
-          <path d="M4 7.5h6.5v3a3 3 0 0 1-3 3h-.5a3 3 0 0 1-3-3v-3Z" />
-          <path d="M10.5 8.5h1.2a1.3 1.3 0 0 1 0 2.6h-1.2" />
-          <path d="M6 4.8c0-.9.8-1.3.8-2.3M8.5 4.8c0-.9.8-1.3.8-2.3" />
-        </svg>
-      );
-    case "c":
-      return (
-        <svg {...common}>
-          <path d="M11.8 5.2A4.5 4.5 0 1 0 11.8 10.8" />
-          <circle cx="8" cy="8" r="1" fill="currentColor" stroke="none" />
-        </svg>
-      );
-    case "html":
-      return (
-        <svg {...common}>
-          <rect x="6" y="7" width="32" height="30" rx="6" />
-          <path d="M16 17l-5 5 5 5M28 17l5 5-5 5M24 14l-4 16" />
-        </svg>
-      );
-    case "css":
-      return (
-        <svg {...common}>
-          <path d="M10 8h24l-2.5 23L22 36l-9.5-5L10 8Z" />
-          <path d="M16 16h12l-.6 6-5.4 2-5.4-2-.3-3" />
-          <path d="M16.5 27.5 22 29.5l5.5-2" />
-        </svg>
-      );
-    case "express-node":
-      return (
-        <svg {...common}>
-          <path d="M3 8h4l2-3h6l2 3h4v8H3zM7 8l2 5h6l2-5M10 13v3m4-3v3" />
-        </svg>
-      );
-    case "ciberseguridad-ctf":
-      return (
-        <svg {...common}>
-          <path d="M8 2 13 4.2v3.6c0 3.1-2.1 5.4-5 6.2-2.9-.8-5-3.1-5-6.2V4.2L8 2Z" />
-          <path d="m6 8 1.3 1.3L10 6.5" />
-        </svg>
-      );
-    case "cpp":
-      return (
-        <svg {...common}>
-          <path d="M4.5 5.5v5M2 8h5" />
-          <path d="M11.5 5.5v5M9 8h5" />
-        </svg>
-      );
-    case "rust":
-      return (
-        <svg {...common}>
-          <circle cx="8" cy="8" r="3.8" />
-          <circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none" />
-          <path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1" />
-        </svg>
-      );
-    case "html":
-      return (
-        <svg {...common}>
-          <path d="m5.5 4.5-3 3.5 3 3.5M10.5 4.5l3 3.5-3 3.5M9 3.5l-2 9" />
-        </svg>
-      );
-    case "css":
-      return (
-        <svg {...common}>
-          <path d="M4 4h8l-1 8-4 2-4-2-1-8Z" />
-          <path d="M6 7h4M6.5 9.5h3" />
-        </svg>
-      );
-    case "go":
-      return (
-        <svg {...common}>
-          <path d="M4 12h8a4 4 0 1 0-3.5-6M4 20h8a4 4 0 1 1-3.5 6M3 16h12" />
-          <circle cx="27" cy="16" r="7" />
-          <path d="M27 12v8M24 16h6" />
-        </svg>
-      );
-    case "python-cientifico":
-      return (
-        <svg {...common}>
-          <path d="M4 28h24M6 26V12M6 26l7-8 5 4 9-12" />
-          <path d="M23 10h4v4" />
-        </svg>
-      );
-    case "sql":
-    default:
-      return (
-        <svg {...common}>
-          <ellipse cx="8" cy="4.2" rx="4.8" ry="1.8" />
-          <path d="M3.2 4.2v7.6c0 1 2.15 1.8 4.8 1.8s4.8-.8 4.8-1.8V4.2" />
-          <path d="M3.2 8c0 1 2.15 1.8 4.8 1.8s4.8-.8 4.8-1.8" />
-        </svg>
-      );
-  }
-}
 
 function LanguageMascot({ slug }: { slug: string }) {
   const common = {
@@ -274,7 +141,7 @@ function LanguageMascot({ slug }: { slug: string }) {
   }
 }
 
-export function LanguageHero({ locale, lessonCounts }: Props) {
+export function LanguageHero({ locale, lessonCounts, firstLessons }: Props) {
   const [index, setIndex] = useState(0);
   const es = locale === "es";
   const t = messages(locale);
@@ -302,6 +169,15 @@ export function LanguageHero({ locale, lessonCounts }: Props) {
   }
 
   const activeLang = languages[index] ?? languages[0];
+  const dockLanguages = Array.from({ length: Math.min(5, languages.length) }, (_, offset) => {
+    const position = (index + offset - 2 + languages.length) % languages.length;
+    return { language: languages[position], position };
+  });
+  const firstLesson = firstLessons?.[activeLang.slug];
+  const startHref = localizedPath(
+    locale,
+    firstLesson ? `/aprender/${activeLang.slug}/${firstLesson}` : `/aprender/${activeLang.slug}`,
+  );
 
   return (
     <section
@@ -384,19 +260,20 @@ export function LanguageHero({ locale, lessonCounts }: Props) {
                       <strong>{t.heroBrowserStrong}</strong>
                       {t.heroBrowserSuffix}
                     </p>
-                    <div className="hero-pills">
-                      <span className="hero-pill hero-pill-accent">
-                        {count > 0 ? `${count} ${t.lessons.toLowerCase()}` : getLanguageCategoryLabel(language.category, locale)}
-                      </span>
-                      <span className="hero-pill">{t.heroPillEditor}</span>
-                      <span className="hero-pill">{t.heroPillSync}</span>
-                    </div>
+                    <p className="hero-course-count">
+                      {count > 0 ? `${count} ${t.lessons.toLowerCase()}` : getLanguageCategoryLabel(language.category, locale)}
+                    </p>
+                    <ol className="hero-learning-loop" aria-label={t.howItWorksTitle}>
+                      <li><span>01</span>{t.step1Title}</li>
+                      <li><span>02</span>{t.step2Title}</li>
+                      <li><span>03</span>{t.step3Title}</li>
+                    </ol>
                     <div className="hero-actions">
-                      <Link className="hero-cta-pill" href={localizedPath(locale, "/aprender/" + language.slug)}>
-                        {t.heroStartWith} {language.name} <span aria-hidden="true">→</span>
+                      <Link className="hero-cta-pill" href={startHref}>
+                        {firstLesson ? t.startFirstLesson : t.startCourse} <span aria-hidden="true">→</span>
                       </Link>
-                      <Link className="hero-syllabus-link" href={localizedPath(locale, `/aprender/${language.slug}#temario`)}>
-                        {t.heroViewSyllabus} <span aria-hidden="true">↓</span>
+                      <Link className="hero-syllabus-link" href="#lenguajes">
+                        {t.coursesMenu} <span aria-hidden="true">↓</span>
                       </Link>
                     </div>
                   </div>
@@ -437,7 +314,7 @@ export function LanguageHero({ locale, lessonCounts }: Props) {
 
         <div className="hero-dock">
           <nav className="hero-languages" aria-label={es ? "Seleccionar lenguaje" : "Select language"}>
-            {languages.map((item, position) => (
+            {dockLanguages.map(({ language: item, position }) => (
               <button
                 key={item.slug}
                 type="button"
@@ -448,7 +325,7 @@ export function LanguageHero({ locale, lessonCounts }: Props) {
                 } as CSSProperties}
                 onClick={() => jumpTo(position)}
               >
-                <LanguageDockIcon slug={item.slug} />
+                <LanguageLogo className="hero-dock-icon" slug={item.slug} />
                 <span>{item.name}</span>
               </button>
             ))}

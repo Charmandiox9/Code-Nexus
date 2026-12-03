@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { ConceptVisualizer } from "@/app/components/concept-visualizer";
+import { LanguageLogo } from "@/app/components/language-logo";
 import { CourseShell } from "@/app/components/course-shell";
 import { CodeBlock, RichContent } from "@/app/components/rich-content";
 import { LessonOutline } from "@/app/components/lesson-outline";
@@ -28,7 +29,7 @@ import { computeCourseProgression, toUnitExamSlug } from "@/lib/progression";
 import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; language: string; lessonId: string }> };
-const loadCourse = cache(getCurriculum);
+const loadCourse = cache((languageSlug: string, locale: Locale) => getCurriculum(languageSlug, locale));
 
 export async function generateMetadata({ params }: Props) {
   const { locale: rawLocale, language: slug, lessonId } = await params;
@@ -36,14 +37,14 @@ export async function generateMetadata({ params }: Props) {
   const language = getLanguage(slug);
   if (!language) return {};
   try {
-    const concepts = await loadCourse(slug);
+    const concepts = await loadCourse(slug, rawLocale);
     const lesson = concepts.flatMap((concept) => concept.lessons).find((item) => item.id === lessonId && item.language?.slug === slug);
     if (!lesson) return {};
     const ordered = concepts.slice().sort((a, b) => a.orderIndex - b.orderIndex)
       .flatMap((concept) => concept.lessons.slice().sort((a, b) => a.orderIndex - b.orderIndex))
       .filter((item) => item.language?.slug === slug);
     const firstFree = ordered[0]?.id === lessonId;
-    const localized = localizeLesson(rawLocale, slug, lesson);
+    const localized = localizeLesson(rawLocale, slug, lesson, true);
     return pageMetadata({
       locale: rawLocale,
       path: `/aprender/${slug}/${lessonId}`,
@@ -66,7 +67,7 @@ export default async function LessonPage({ params }: Props) {
   const language = getLanguage(slug);
   if (!language) notFound();
   let concepts: Awaited<ReturnType<typeof getCurriculum>>;
-  try { concepts = await loadCourse(slug); } catch { notFound(); }
+  try { concepts = await loadCourse(slug, locale); } catch { notFound(); }
 
   const sourceConcept = concepts.find((item) => item.lessons.some((lesson) => lesson.id === lessonId && lesson.language?.slug === slug));
   const sourceLesson = sourceConcept?.lessons.find((item) => item.id === lessonId && item.language?.slug === slug);
@@ -76,7 +77,7 @@ export default async function LessonPage({ params }: Props) {
     .sort((a, b) => a.orderIndex - b.orderIndex)
     .flatMap((item) => item.lessons.slice().sort((a, b) => a.orderIndex - b.orderIndex))
     .filter((item) => item.language?.slug === slug);
-  const courseLessons = sourceCourseLessons.map((item) => localizeLesson(locale, slug, item));
+  const courseLessons = sourceCourseLessons.map((item) => localizeLesson(locale, slug, item, true));
   const lessonIndex = courseLessons.findIndex((item) => item.id === sourceLesson.id);
   const lesson = courseLessons[lessonIndex];
   const localized = new Map(courseLessons.map((entry) => [entry.id, entry]));
@@ -89,10 +90,10 @@ export default async function LessonPage({ params }: Props) {
         .sort((a, b) => a.orderIndex - b.orderIndex)
         .flatMap((entry) => (localized.has(entry.id) ? [localized.get(entry.id)!] : []));
       return entries.length
-        ? [{ ...localizeFirstConcept(locale, slug, unit), slug: unit.slug || unit.id, lessons: entries }]
+        ? [{ ...localizeFirstConcept(locale, slug, unit, true), slug: unit.slug || unit.id, lessons: entries }]
         : [];
     });
-  const concept = localizeFirstConcept(locale, slug, sourceConcept);
+  const concept = localizeFirstConcept(locale, slug, sourceConcept, true);
   const previousLesson = courseLessons[lessonIndex - 1];
   const initialCode = lesson.content?.initialCode ?? "";
   const starterRevision = createHash("sha256").update(initialCode).digest("hex").slice(0, 16);
@@ -248,7 +249,7 @@ export default async function LessonPage({ params }: Props) {
               <article className="lesson-article">
                 <header className="reading-header">
                   <div className="lesson-kicker">
-                    <span className="language-mark">{language.mark}</span>
+                    <span className="language-mark" aria-hidden="true"><LanguageLogo slug={language.slug} /></span>
                     <span>{es ? "Lección" : "Lesson"} {lessonIndex + 1} / {courseLessons.length}</span>
                     <span>·</span>
                     <span>{concept.title}</span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { messages, type Locale } from "@/lib/i18n";
 
 type LessonLabFile = { path: string; content: string };
@@ -14,6 +14,8 @@ export type CtfHttpProbe = {
 
 type Props = {
   locale: Locale;
+  exerciseTitle?: string;
+  exercisePrompt?: string;
   labFiles?: LessonLabFile[] | null;
   onSubmitFlag: (flag: string) => void;
   onHttpProbe: (probe: CtfHttpProbe) => void;
@@ -22,6 +24,18 @@ type Props = {
 
 type ToolTab = "decode" | "hash" | "logs" | "sqlite" | "http" | "flag";
 type DecodeFormat = "base64" | "base64url" | "hex" | "ascii" | "url" | "jwt" | "utf8";
+
+function recommendTool(title: string, prompt: string, files: LessonLabFile[] | null | undefined): ToolTab {
+  const visibleTask = `${title} ${prompt}`.toLocaleLowerCase();
+  const filePaths = (files ?? []).map((file) => file.path.toLocaleLowerCase());
+  if (/\b(sqlite|sqlite3|sql|database|query|tabla|base de datos|consulta)\b/.test(visibleTask) || filePaths.some((path) => /\.(sqlite|sqlite3|db)$/i.test(path))) return "sqlite";
+  if (/\b(http|request|response|endpoint|header|server|api|ruta|petici[oó]n|cabecera|servidor)\b/.test(visibleTask)) return "http";
+  if (/\b(log|logs|logging|registro|registros|access log|auth)\b/.test(visibleTask) || filePaths.some((path) => /\.(log|txt|json|csv)$/i.test(path))) return "logs";
+  if (/\b(hash|sha-?\d+|digest|checksum|hmac|huella)\b/.test(visibleTask)) return "hash";
+  if (/\b(decode|decoder|base64|hex|ascii|jwt|url.?encode|decodifica|decodificar|codificad[oa])\b/.test(visibleTask)) return "decode";
+  if (/\b(flag|bandera|submit|validar|validate|enviar)\b/.test(visibleTask)) return "flag";
+  return filePaths.some((path) => /\.(log|txt|json|csv)$/i.test(path)) ? "logs" : "decode";
+}
 
 function decodeUtf8(bytes: Uint8Array) {
   return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -90,9 +104,11 @@ function sqliteRunner(sql: string) {
   ].join("\n");
 }
 
-export function CtfToolkitPanel({ locale, labFiles, onSubmitFlag, onHttpProbe, flagsFound = 0 }: Props) {
+export function CtfToolkitPanel({ locale, exerciseTitle = "", exercisePrompt = "", labFiles, onSubmitFlag, onHttpProbe, flagsFound = 0 }: Props) {
   const t = messages(locale).ctfToolkit;
-  const [activeTab, setActiveTab] = useState<ToolTab>("decode");
+  const recommendedTab = recommendTool(exerciseTitle, exercisePrompt, labFiles);
+  const [activeTab, setActiveTab] = useState<ToolTab>(recommendedTab);
+  const [showAllTools, setShowAllTools] = useState(false);
   const [decodeFormat, setDecodeFormat] = useState<DecodeFormat>("base64");
   const [decodeInput, setDecodeInput] = useState("");
   const [decodeOutput, setDecodeOutput] = useState("");
@@ -121,6 +137,11 @@ export function CtfToolkitPanel({ locale, labFiles, onSubmitFlag, onHttpProbe, f
     const query = logFilter.trim().toLocaleLowerCase(locale);
     return lines.filter((line) => !query || line.toLocaleLowerCase(locale).includes(query)).slice(0, 500);
   }, [currentLog, logFilter, locale]);
+
+  useEffect(() => {
+    setActiveTab(recommendedTab);
+    setShowAllTools(false);
+  }, [recommendedTab, exerciseTitle, exercisePrompt]);
 
   function decodeValue(event: FormEvent) {
     event.preventDefault();
@@ -220,6 +241,7 @@ export function CtfToolkitPanel({ locale, labFiles, onSubmitFlag, onHttpProbe, f
     { id: "decode", label: t.decoderTab }, { id: "hash", label: t.hashTab }, { id: "logs", label: t.logsTab },
     { id: "sqlite", label: t.sqliteTab }, { id: "http", label: t.httpTab }, { id: "flag", label: t.flagTab },
   ];
+  const visibleTabs = tabs.filter((tab) => showAllTools || tab.id === recommendedTab);
   const decodeFormats: { value: DecodeFormat; label: string }[] = [
     { value: "base64", label: t.decoderBase64 }, { value: "base64url", label: t.decoderBase64Url },
     { value: "hex", label: t.decoderHex }, { value: "ascii", label: t.decoderAscii }, { value: "url", label: t.decoderUrl }, { value: "jwt", label: t.decoderJwt }, { value: "utf8", label: t.decoderUtf8 },
@@ -232,14 +254,15 @@ export function CtfToolkitPanel({ locale, labFiles, onSubmitFlag, onHttpProbe, f
         <h3 id="ctf-toolkit-title">{t.title}</h3>
         <span className="ctf-toolkit-status">{flagsFound} {t.flagsFoundLabel} · {labFiles?.length ?? 0} {t.labFilesLabel}</span>
       </header>
+      <p className="ctf-muted ctf-recommended-label">{t.recommendedLabel}</p>
       <div className="ctf-toolkit-tabs" role="tablist" aria-label={t.title}>
-        {tabs.map((tab) => (
+        {visibleTabs.map((tab) => (
           <button key={tab.id} id={`ctf-tab-${tab.id}`} type="button" role="tab" aria-selected={activeTab === tab.id} aria-controls={`ctf-panel-${tab.id}`} tabIndex={activeTab === tab.id ? 0 : -1} onClick={() => setActiveTab(tab.id)} onKeyDown={(event) => {
             if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
             event.preventDefault();
-            const currentIndex = tabs.findIndex((item) => item.id === tab.id);
-            const nextIndex = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (currentIndex + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
-            const nextTab = tabs[nextIndex];
+            const currentIndex = visibleTabs.findIndex((item) => item.id === tab.id);
+            const nextIndex = event.key === "Home" ? 0 : event.key === "End" ? visibleTabs.length - 1 : (currentIndex + (event.key === "ArrowRight" ? 1 : visibleTabs.length - 1)) % visibleTabs.length;
+            const nextTab = visibleTabs[nextIndex];
             setActiveTab(nextTab.id);
             event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>("[role='tab']")[nextIndex]?.focus();
           }}>
@@ -247,6 +270,12 @@ export function CtfToolkitPanel({ locale, labFiles, onSubmitFlag, onHttpProbe, f
           </button>
         ))}
       </div>
+      <button className="ctf-toolkit-toggle" type="button" aria-expanded={showAllTools} onClick={() => {
+        if (showAllTools) setActiveTab(recommendedTab);
+        setShowAllTools((visible) => !visible);
+      }}>
+        {showAllTools ? t.hideOtherTools : t.showAllTools}
+      </button>
       <div className="ctf-toolkit-body">
         {activeTab === "decode" && <section id="ctf-panel-decode" role="tabpanel" aria-labelledby="ctf-tab-decode">
           <form className="ctf-tool-form" onSubmit={decodeValue}>

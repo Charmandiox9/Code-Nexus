@@ -3,7 +3,8 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import type { KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getLanguage } from "@/lib/catalog";
 import { localizedPath, localizeBackendMessage, messages, type Locale } from "@/lib/i18n";
 import { RichContent } from "./rich-content";
@@ -94,6 +95,7 @@ export function LessonWorkbench({
     const firstUnpassed = normalizedExercises.findIndex((item) => !initialSet.has(item.id));
     return firstUnpassed >= 0 ? firstUnpassed : 0;
   });
+  const exerciseTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const safeIndex = Math.min(Math.max(activeIndex, 0), normalizedExercises.length - 1);
   const activeExercise = normalizedExercises[safeIndex];
@@ -254,6 +256,29 @@ export function LessonWorkbench({
   const activeTabId = `lesson-exercise-tab-${lessonId}-${activeExercise.id}`;
   const activePanelId = `lesson-exercise-panel-${lessonId}-${activeExercise.id}`;
 
+  function handleExerciseTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let nextIndex: number;
+    switch (event.key) {
+      case "ArrowRight":
+        nextIndex = (index + 1) % normalizedExercises.length;
+        break;
+      case "ArrowLeft":
+        nextIndex = (index - 1 + normalizedExercises.length) % normalizedExercises.length;
+        break;
+      case "Home":
+        nextIndex = 0;
+        break;
+      case "End":
+        nextIndex = normalizedExercises.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    selectExercise(nextIndex);
+    exerciseTabRefs.current[nextIndex]?.focus();
+  }
+
   return (
     <div className="lesson-workbench-stack">
       <div className="exercise-progress-header">
@@ -280,13 +305,16 @@ export function LessonWorkbench({
           return (
             <button
               key={exercise.id}
+              ref={(element) => { exerciseTabRefs.current[index] = element; }}
               id={tabId}
               type="button"
               role="tab"
               aria-selected={isActive}
+              tabIndex={isActive ? 0 : -1}
               aria-controls={activePanelId}
               className={`exercise-tab${isActive ? " is-active" : ""}${isPassed ? " is-passed" : ""}`}
               onClick={() => selectExercise(index)}
+              onKeyDown={(event) => handleExerciseTabKeyDown(event, index)}
             >
               <span className="exercise-tab-num">{String(index + 1).padStart(2, "0")}</span>
               {isPassed && (
@@ -335,6 +363,8 @@ export function LessonWorkbench({
       {language === "ciberseguridad-ctf" && (
         <CtfToolkitPanel
           locale={locale}
+          exerciseTitle={activeExercise.title}
+          exercisePrompt={activeExercise.prompt}
           labFiles={activeExercise.labFiles ?? labFiles}
           flagsFound={validatedFlagIds.length}
           onSubmitFlag={(flag) => void runCode(code, { flagSubmission: flag })}

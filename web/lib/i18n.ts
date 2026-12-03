@@ -12,6 +12,7 @@ export function localizedPath(locale: Locale, path = "") {
 
 const copy = {
   es: {
+    skipToMainContent: "Saltar al contenido",
     profileNameLabel: "Nombre visible",
     profileNameHelp: "Este nombre se muestra en tu perfil y junto a tu avatar.",
     saveProfileName: "Guardar nombre",
@@ -137,6 +138,9 @@ const copy = {
     },
     ctfToolkit: {
       title: "Kit de laboratorio",
+      recommendedLabel: "Herramienta recomendada",
+      showAllTools: "Ver todas las herramientas",
+      hideOtherTools: "Ocultar otras herramientas",
       decoderTab: "Decodificar",
       hashTab: "Hash",
       logsTab: "Registros",
@@ -183,6 +187,7 @@ const copy = {
     },
   },
   en: {
+    skipToMainContent: "Skip to main content",
     profileNameLabel: "Display name",
     profileNameHelp: "This name appears on your profile and next to your avatar.",
     saveProfileName: "Save name",
@@ -308,6 +313,9 @@ const copy = {
     },
     ctfToolkit: {
       title: "Lab toolkit",
+      recommendedLabel: "Recommended tool",
+      showAllTools: "Show all tools",
+      hideOtherTools: "Hide other tools",
       decoderTab: "Decode",
       hashTab: "Hash",
       logsTab: "Logs",

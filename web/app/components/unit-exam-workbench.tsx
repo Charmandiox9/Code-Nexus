@@ -196,7 +196,7 @@ export function UnitExamWorkbench({
       const response = await fetch("/api/exams/theory", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ examId: exam.id, answers: formattedAnswers }),
+        body: JSON.stringify({ examId: exam.id, answers: formattedAnswers, locale }),
       });
       const payload = await response.json();
 

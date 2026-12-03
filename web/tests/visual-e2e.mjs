@@ -88,6 +88,7 @@ async function gotoOk(page, pageErrors, route) {
   const response = await page.goto(url, { waitUntil, timeout: 30_000 });
   assert.ok(response, `No response received for ${url}`);
   assert.equal(response.status(), 200, `Expected HTTP 200 for ${url}, got ${response.status()}`);
+  assert.equal(await page.locator("#main-content").count(), 1, `Expected one skip-link target on ${url}`);
   await page.evaluate(() => document.fonts?.ready);
   assert.equal(
     pageErrors.length,
@@ -232,24 +233,35 @@ async function testInteractiveHomeControls(browser) {
   await withPage(browser, { viewport: DESKTOP_VIEWPORT, colorScheme: "dark" }, async (page, pageErrors) => {
     await gotoOk(page, pageErrors, "/es");
 
-    // 1. Hero dock language switching
-    await page.locator(".hero-languages button", { hasText: /^Java$/ }).click();
+    // 1. Hero dock keeps five choices visible; the next control reaches every course.
+    const nextLanguage = page.locator(".hero-dock-arrows button").last();
+    for (const expectedLanguage of ["JavaScript.", "TypeScript.", "Java."]) {
+      await nextLanguage.click();
+      await page.waitForFunction((expected) => {
+        return document.querySelector(".hero-stage:not([inert]) .hero-headline-accent")?.textContent?.trim() === expected;
+      }, expectedLanguage);
+    }
     await page.waitForFunction(() => {
       const stage = document.querySelector(".hero-stage:not([inert])");
       const accent = stage?.querySelector(".hero-headline-accent");
       return accent?.textContent?.trim() === "Java.";
     });
     const javaHref = await page.locator(".hero-stage:not([inert]) .hero-cta-pill").getAttribute("href");
-    assert.equal(javaHref, "/es/aprender/java", `Expected /es/aprender/java CTA href, got ${javaHref}`);
+    assert.match(javaHref ?? "", /^\/es\/aprender\/java\/[^/]+$/, `Expected CTA to open Java's first lesson, got ${javaHref}`);
 
-    await page.locator(".hero-languages button", { hasText: /^Rust$/ }).click();
+    for (const expectedLanguage of ["C.", "C++.", "Rust."]) {
+      await nextLanguage.click();
+      await page.waitForFunction((expected) => {
+        return document.querySelector(".hero-stage:not([inert]) .hero-headline-accent")?.textContent?.trim() === expected;
+      }, expectedLanguage);
+    }
     await page.waitForFunction(() => {
       const stage = document.querySelector(".hero-stage:not([inert])");
       const accent = stage?.querySelector(".hero-headline-accent");
       return accent?.textContent?.trim() === "Rust.";
     });
     const rustHref = await page.locator(".hero-stage:not([inert]) .hero-cta-pill").getAttribute("href");
-    assert.equal(rustHref, "/es/aprender/rust", `Expected /es/aprender/rust CTA href, got ${rustHref}`);
+    assert.match(rustHref ?? "", /^\/es\/aprender\/rust\/[^/]+$/, `Expected CTA to open Rust's first lesson, got ${rustHref}`);
 
     // 2. Courses dropdown
     const dropdownSummary = page.locator(".courses-dropdown > summary");
@@ -625,22 +637,22 @@ async function testAllCourseCataloguesAndEnglish(browser) {
   const englishUnitOne = {
     python: "Python fundamentals",
     javascript: "Getting started with JavaScript",
-    typescript: "Getting started with TypeScript",
-    java: "Java fundamentals",
-    c: "C fundamentals",
-    cpp: "C++ fundamentals",
-    rust: "Getting started with Rust",
+    typescript: "Type system foundations",
+    java: "Getting Started with Java",
+    c: "C fundamentals and representation",
+    cpp: "Modern C++17 from the ground up",
+    rust: "First steps",
     sql: "SQL query fundamentals",
-    html: "HTML5 fundamentals",
-    css: "Fundamentals and the cascade",
+    html: "HTML5 foundations",
+    css: "Fundamentals and cascade",
     go: "Getting started with Go",
-    "python-cientifico": "NumPy and vectorized scientific computing",
-    "express-node": "Node.js backend fundamentals",
-    "ciberseguridad-ctf": "Responsible ethical hacking, the CIA triad, and CTF challenge anatomy (`FLAG{...}`)",
+    "python-cientifico": "Scientific NumPy and vectorized computing",
+    "express-node": "Node.js backend foundations",
+    "ciberseguridad-ctf": "Foundations, terminal, and reconnaissance",
   };
   const firstEnglishLesson = {
     html: "Anatomy of an HTML5 document",
-    css: "CSS rules, basic selectors (element, .class, #id), and grouping",
+    css: "CSS rules, basic selectors (element, .class, #id) and grouping",
     go: 'Anatomy of `package main`, `import "fmt"`, and `fmt.Println` / `fmt.Printf`',
     "python-cientifico": "Creating scientific arrays and NumPy data types",
     "express-node": "Node 20 asynchronous architecture, process, and EventEmitter",
@@ -701,7 +713,9 @@ async function testCtfToolkitAndTheme(browser) {
     await toolkit.waitFor({ state: "visible" });
     assert.equal(await page.locator('.course-shell[data-course-theme="ctf-terminal"]').count(), 1);
     const tabs = toolkit.getByRole("tab");
-    assert.ok(await tabs.count() >= 5, "Expected CTF decode/hash/log/SQL/HTTP/flag toolkit tabs");
+    assert.equal(await tabs.count(), 1, "CTF toolkit should initially show its recommended tool");
+    await toolkit.getByRole("button", { name: "Ver todas las herramientas" }).click();
+    assert.equal(await tabs.count(), 6, "Expected all six CTF tools after expanding the toolkit");
     await tabs.nth(1).click();
     assert.equal(await tabs.nth(1).getAttribute("aria-selected"), "true");
     await toolkit.locator(".ctf-tool-form input, .ctf-tool-form textarea").first().fill("synthetic evidence");
@@ -724,6 +738,17 @@ async function testCtfToolkitAndTheme(browser) {
 async function testAnonymousExecutePayloadLimit(browser) {
   await withPage(browser, { viewport: DESKTOP_VIEWPORT }, async (page, pageErrors) => {
     await gotoOk(page, pageErrors, "/en");
+    const ctfSandboxResponse = await page.request.post(`${BASE_URL}/api/execute`, {
+      data: {
+        language: "ciberseguridad-ctf",
+        lessonId: "sandbox",
+        mode: "sandbox",
+        code: "print('sandbox')",
+      },
+      timeout: 15_000,
+    });
+    assert.equal(ctfSandboxResponse.status(), 400, "CTF runtime must be available through lessons, not free sandbox execution");
+
     const response = await page.request.post(`${BASE_URL}/api/execute`, {
       data: { language: "python", lessonId: "sandbox", mode: "sandbox", code: "#".repeat(193 * 1024) },
       timeout: 15_000,
@@ -740,16 +765,18 @@ async function testSandboxPreviewAndScientificArtifacts(browser) {
       await assertReadableText(page, `Sandbox ${viewport.width}x${viewport.height}`);
       const runButton = page.locator(".sandbox-page .run-button");
       await runButton.waitFor({ state: "visible" });
-      const labels = await page.locator(".sandbox-lang-btn").allInnerTexts();
-      assert.ok(labels.length >= 8, `Sandbox should offer all languages, found ${labels.length}`);
+      const languageSelect = page.locator("#sandbox-language-select");
+      const options = await languageSelect.locator("option").evaluateAll((items) => items.map((item) => item.value));
+      assert.equal(options.length, 13, `Sandbox should offer the 13 non-CTF languages, found ${options.length}`);
+      assert.ok(!options.includes("ciberseguridad-ctf"), "CTF belongs in the course lessons, not the free sandbox");
       if (viewport === MOBILE_VIEWPORT) {
         const runBox = await runButton.boundingBox();
         assert.ok(runBox && runBox.height >= 44, "Sandbox run action must meet 44px touch target");
       }
 
-      const htmlButton = page.locator(".sandbox-lang-btn", { hasText: /^HTML$/i });
-      if (await htmlButton.count()) {
-        await htmlButton.click();
+      if (options.includes("html")) {
+        await languageSelect.selectOption("html");
+        assert.match(page.url(), /[?&]lang=html(?:&|$)/);
         const preview = page.locator(".browser-preview-card");
         await preview.waitFor({ state: "visible" });
         const frame = preview.locator("iframe.browser-preview-frame");
@@ -757,9 +784,9 @@ async function testSandboxPreviewAndScientificArtifacts(browser) {
         await preview.locator(".browser-preview-btn").last().click();
         await preview.locator(".browser-preview-inspector").waitFor({ state: "visible" });
       }
-      const cssButton = page.locator(".sandbox-lang-btn", { hasText: /^CSS$/i });
-      if (await cssButton.count()) {
-        await cssButton.click();
+      if (options.includes("css")) {
+        await languageSelect.selectOption("css");
+        assert.match(page.url(), /[?&]lang=css(?:&|$)/);
         const cssPreview = page.locator(".browser-preview-card");
         await cssPreview.waitFor({ state: "visible" });
         assert.equal(await cssPreview.locator("iframe.browser-preview-frame").getAttribute("sandbox"), "");

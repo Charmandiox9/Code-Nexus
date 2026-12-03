@@ -1,7 +1,7 @@
 import { io } from "socket.io-client";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurriculum, validateWebSession } from "@/lib/backend";
-import { languages } from "@/lib/catalog";
+import { languages, sandboxLanguages } from "@/lib/catalog";
 import { readSession, SESSION_COOKIE } from "@/lib/session";
 import { appUrl } from "@/lib/app-url";
 import { getLessonExamples } from "@/lib/lesson-examples";
@@ -235,6 +235,12 @@ export async function POST(request: NextRequest) {
   const isExample = body.exampleId !== undefined;
   const isExamPractical = body.examId !== undefined || body.taskId !== undefined;
   const isSandbox = body.mode === "sandbox" || body.lessonId === "sandbox";
+  if (isSandbox && !sandboxLanguages.some((language) => language.slug === body.language)) {
+    return NextResponse.json(
+      { message: "El laboratorio CTF está disponible desde sus lecciones, no desde el Sandbox libre." },
+      { status: 400 },
+    );
+  }
   const hasFlagSubmission = body.flagSubmission !== undefined;
   const hasHttpProbe = body.httpProbe !== undefined;
   const flagSubmission = hasFlagSubmission && typeof body.flagSubmission === "string" &&
@@ -392,7 +398,7 @@ export async function POST(request: NextRequest) {
         ...(previewHtml ? { previewHtml } : {}),
       };
     } else {
-      const concepts = await getCurriculum(body.language);
+      const concepts = await getCurriculum(body.language, "es");
 
       if (isExamPractical) {
         const examId = body.examId as string;

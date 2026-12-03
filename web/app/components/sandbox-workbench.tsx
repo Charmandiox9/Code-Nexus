@@ -10,7 +10,7 @@ import {
   type CSSProperties,
   type DragEvent,
 } from "react";
-import { getLanguage, languages } from "@/lib/catalog";
+import { getLanguage, getLanguageCategoryLabel, sandboxLanguages } from "@/lib/catalog";
 import { localizeBackendMessage, messages, type Locale } from "@/lib/i18n";
 import { BrowserPreview } from "./browser-preview";
 import { ExecutionArtifacts, normalizeExecutionArtifacts } from "./execution-artifacts";
@@ -58,6 +58,7 @@ type ParsedSqlTable = {
 };
 
 const utf8Encoder = new TextEncoder();
+const sandboxLanguageCategories = ["web", "systems", "data"] as const;
 
 function computeTotalBytes(files: SandboxFile[]): number {
   return files.reduce((sum, file) => sum + utf8Encoder.encode(file.content).length, 0);
@@ -257,7 +258,7 @@ export function SandboxWorkbench({
   initialLanguage = "python",
 }: Props) {
   const t = messages(locale);
-  const resolvedInitialLanguage = languages.some((lang) => lang.slug === initialLanguage)
+  const resolvedInitialLanguage = sandboxLanguages.some((lang) => lang.slug === initialLanguage)
     ? initialLanguage
     : "python";
 
@@ -298,7 +299,7 @@ export function SandboxWorkbench({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const dragDepthRef = useRef<number>(0);
 
-  const activeLanguageMeta = getLanguage(language) ?? languages[0];
+  const activeLanguageMeta = getLanguage(language) ?? sandboxLanguages[0];
   const currentFile = files.find((file) => file.path === activeFile) ?? files[0];
   const totalBytes = useMemo(() => computeTotalBytes(files), [files]);
 
@@ -376,8 +377,16 @@ export function SandboxWorkbench({
   }, [accountId, activeFile, draftLoaded, entryFile, files, language, openTabs, sqlMode]);
 
   function handleLanguageSelect(nextLanguage: string) {
+    if (!sandboxLanguages.some((lang) => lang.slug === nextLanguage)) return;
     if (nextLanguage === language) return;
     setLanguage(nextLanguage);
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set("lang", nextLanguage);
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`,
+    );
   }
 
   function handleSqlModeSwitch(nextMode: SandboxSqlMode) {
@@ -855,28 +864,26 @@ export function SandboxWorkbench({
         <p className="notice">{t.sandboxNoXpNote}</p>
       </header>
 
-      <div className="sandbox-lang-bar" role="group" aria-label={t.languages}>
-        {languages.map((lang) => {
-          const isActive = lang.slug === language;
-          return (
-            <button
-              key={lang.slug}
-              type="button"
-              className={`sandbox-lang-btn${isActive ? " is-active" : ""}`}
-              aria-pressed={isActive}
-              onClick={() => handleLanguageSelect(lang.slug)}
-              style={
-                {
-                  "--lang-accent-light": lang.color,
-                  "--lang-accent-dark": lang.accentDark,
-                } as CSSProperties
-              }
-            >
-              <span>{lang.mark}</span>
-              <span>{lang.name}</span>
-            </button>
-          );
-        })}
+      <div className="sandbox-language-picker">
+        <label htmlFor="sandbox-language-select">{t.languages}</label>
+        <select
+          id="sandbox-language-select"
+          className="sandbox-select sandbox-language-select"
+          value={language}
+          onChange={(event) => handleLanguageSelect(event.target.value)}
+        >
+          {sandboxLanguageCategories.map((category) => (
+            <optgroup key={category} label={getLanguageCategoryLabel(category, locale)}>
+              {sandboxLanguages
+                .filter((lang) => lang.category === category)
+                .map((lang) => (
+                  <option key={lang.slug} value={lang.slug}>
+                    {lang.name}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
+        </select>
       </div>
 
       {language === "sql" && (

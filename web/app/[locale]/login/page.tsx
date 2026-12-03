@@ -41,7 +41,7 @@ export default async function LoginPage({ params, searchParams }: Props) {
   return (
     <>
       <SiteHeader locale={locale} />
-      <main className="page-shell simple-page">
+      <main id="main-content" tabIndex={-1} className="page-shell simple-page">
         <div className="login-split">
           <section className="login-benefits" aria-labelledby="login-title">
             <p className="eyebrow">{t.loginEyebrow}</p>

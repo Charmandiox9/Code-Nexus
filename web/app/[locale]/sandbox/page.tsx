@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { SiteHeader } from "@/app/components/site-header";
 import { SandboxWorkbench } from "@/app/components/sandbox-workbench";
 import { getProfile } from "@/lib/backend";
-import { languages } from "@/lib/catalog";
+import { sandboxLanguages } from "@/lib/catalog";
 import { isLocale, localizedPath, messages } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/seo";
 import { readSession } from "@/lib/session";
@@ -43,7 +43,7 @@ export default async function SandboxPage({ params, searchParams }: Props) {
   }
 
   const initialLanguage =
-    query.lang && languages.some((lang) => lang.slug === query.lang) ? query.lang : "python";
+    query.lang && sandboxLanguages.some((lang) => lang.slug === query.lang) ? query.lang : "python";
 
   return (
     <>
@@ -53,7 +53,7 @@ export default async function SandboxPage({ params, searchParams }: Props) {
         currentStreak={profile?.currentStreak ?? null}
         locale={locale}
       />
-      <main className="page-shell">
+      <main id="main-content" tabIndex={-1} className="page-shell">
         <nav className="breadcrumbs" aria-label={t.mainNavigation}>
           <Link href={localizedPath(locale)}>{t.home}</Link>
           <span aria-hidden="true">/</span>

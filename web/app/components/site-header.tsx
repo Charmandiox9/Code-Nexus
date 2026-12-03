@@ -5,6 +5,7 @@ import { localizedPath, messages, type Locale } from "@/lib/i18n";
 import { LocaleSwitcher } from "@/app/components/locale-switcher";
 import { ThemeToggle } from "@/app/components/theme-toggle";
 import { BrandIdentity } from "@/app/components/brand-identity";
+import { LanguageLogo } from "@/app/components/language-logo";
 
 type Props = { username?: string | null; avatarUrl?: string | null; currentStreak?: number | null; locale?: Locale };
 
@@ -41,7 +42,7 @@ export function SiteHeader({ username, avatarUrl, currentStreak, locale = "es" }
                     aria-hidden="true"
                     style={{ marginLeft: "auto" }}
                   >
-                    {lang.mark}
+                    <LanguageLogo slug={lang.slug} />
                   </span>
                 </Link>
               ))}

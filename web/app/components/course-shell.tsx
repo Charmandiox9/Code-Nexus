@@ -8,6 +8,7 @@ import { localizedPath, messages, type Locale } from "@/lib/i18n";
 import { toUnitExamSlug } from "@/lib/progression";
 import { LocaleSwitcher } from "@/app/components/locale-switcher";
 import { ThemeToggle } from "@/app/components/theme-toggle";
+import { LanguageLogo } from "@/app/components/language-logo";
 
 export type CourseShellUnit = {
   id: string;
@@ -133,7 +134,7 @@ export function CourseShell({
     >
       <header className="course-mobile-bar">
         <Link className="sidebar-wordmark" href={courseHref}>
-          <span className="language-mark" aria-hidden="true">{language.mark}</span>
+          <span className="language-mark" aria-hidden="true"><LanguageLogo slug={language.slug} /></span>
           <span>{language.name}</span>
         </Link>
         <div className="sidebar-tools">
@@ -175,7 +176,7 @@ export function CourseShell({
 
         <div className="sidebar-account">
           <Link className="sidebar-wordmark" href={courseHref} onClick={() => setMenuOpen(false)}>
-            <span className="language-mark" aria-hidden="true">{language.mark}</span>
+            <span className="language-mark" aria-hidden="true"><LanguageLogo slug={language.slug} /></span>
             <span>{language.name}</span>
           </Link>
           {username ? (
@@ -354,7 +355,7 @@ export function CourseShell({
         </nav>
       </aside>
 
-      <main id="main-content" className="course-main">
+      <main id="main-content" tabIndex={-1} className="course-main">
         {children}
       </main>
     </div>
