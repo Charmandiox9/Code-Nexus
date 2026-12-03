@@ -52,13 +52,13 @@ export function pageMetadata(input: {
         url: new URL(`/${locale}${path === "/" ? "" : path}`, publicUrl).toString(),
         alternateLocale: [locale === "es" ? "en_US" : "es_CL"],
       } : {}),
-      ...(publicUrl ? { images: [{ url: "/brand/codenexus.png", width: 1536, height: 1024, alt: "CodeNexus" }] } : {}),
+      ...(publicUrl ? { images: [{ url: "/brand/codenexus-icon.png", width: 1247, height: 1261, alt: "CodeNexus" }] } : {}),
     },
     twitter: {
       card: publicUrl ? "summary_large_image" : "summary",
       title,
       description,
-      ...(publicUrl ? { images: ["/brand/codenexus.png"] } : {}),
+      ...(publicUrl ? { images: ["/brand/codenexus-icon.png"] } : {}),
     },
   };
 }
