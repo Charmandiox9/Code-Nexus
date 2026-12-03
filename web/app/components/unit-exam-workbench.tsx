@@ -264,6 +264,7 @@ export function UnitExamWorkbench({
           language,
           examId: exam.id,
           taskId: activeTask.id,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         }),
       });
       const result = await response.json();
