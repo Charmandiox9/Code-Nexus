@@ -189,7 +189,12 @@ describe('LearningService', () => {
         }),
       );
       expect(gamification.addXpForLesson).toHaveBeenCalledTimes(1);
-      expect(gamification.addXpForLesson).toHaveBeenCalledWith('user-1', 'u1-l2', 25);
+      expect(gamification.addXpForLesson).toHaveBeenCalledWith(
+        'user-1',
+        'u1-l2',
+        25,
+        undefined,
+      );
     });
   });
 

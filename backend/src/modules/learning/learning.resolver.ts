@@ -12,8 +12,11 @@ export class LearningResolver {
   constructor(private readonly learningService: LearningService) {}
 
   @Query(() => [Concept])
-  async concepts(@Args('languageSlug', { type: () => String, nullable: true }) languageSlug?: string): Promise<Concept[]> {
-    return this.learningService.getConcepts(languageSlug);
+  async concepts(
+    @Args('languageSlug', { type: () => String, nullable: true }) languageSlug?: string,
+    @Args('locale', { type: () => String, nullable: true, defaultValue: 'es' }) locale = 'es',
+  ): Promise<Concept[]> {
+    return this.learningService.getConcepts(languageSlug, locale === 'en' ? 'en' : 'es');
   }
 
   @Query(() => LearningProgress, { name: 'learningProgress' })

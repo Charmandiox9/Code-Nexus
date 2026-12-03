@@ -203,6 +203,7 @@ type LessonExerciseProgress {
   completedExercises: [String!]!
   lessonId: String!
   status: String!
+  updatedAt: DateTime!
 }
 
 type LessonLabFileModel {
@@ -302,7 +303,7 @@ enum PlanType {
 }
 
 type Query {
-  concepts(languageSlug: String): [Concept!]!
+  concepts(languageSlug: String, locale: String = "es"): [Concept!]!
 
   """Obtiene el perfil de gamificación (niveles, xp, rachas) de un usuario"""
   gamificationProfile(userId: String!): GamificationProfile!
@@ -371,6 +372,7 @@ input SubmitCodeInput {
 input SubmitUnitExamTheoryInput {
   answers: [ExamTheoryAnswerInput!]!
   examId: String!
+  locale: String = "es"
 }
 
 type Title {

@@ -16,4 +16,7 @@ export class SubmitUnitExamTheoryInput {
 
   @Field(() => [ExamTheoryAnswerInput])
   answers: ExamTheoryAnswerInput[];
+
+  @Field(() => String, { nullable: true, defaultValue: 'es' })
+  locale?: string;
 }

@@ -117,7 +117,7 @@ Endpoints responsible for delivering content and validating user code.
 ### Queries
 
 #### `concepts`
-Retrieves active units and their lessons and exams. Pass an optional `languageSlug: String` to retrieve a single course. An exam includes public theory questions and practical prompts. HTML/CSS examples, exercises and exam tasks may include the public `previewHtml` fixture used by the isolated browser preview. CTF lessons and practical tasks may expose synthetic `labFiles { path content }`; expected flags, probe requests, hidden harnesses and reference solutions are never returned.
+Retrieves active units and their lessons and exams. Pass an optional `languageSlug: String` to retrieve a single course, and `locale: String` (`es` by default, or `en`) to select curriculum copy. English overlays localize display text while preserving lesson/exercise IDs, executable code, expected outputs, grading keys and progress. An exam includes public theory questions and practical prompts. HTML/CSS examples, exercises and exam tasks may include the public `previewHtml` fixture used by the isolated browser preview. CTF lessons and practical tasks may expose synthetic `labFiles { path content }`; expected flags, probe requests, hidden harnesses and reference solutions are never returned.
 *   **Returns**: `[Concept!]!`
 
 #### `learningProgress`
@@ -134,7 +134,7 @@ Invokes the **AI Mentor Nexus**. `getProMentorAnalysis` provides an in-depth AST
 
 #### `submitUnitExamTheory`
 Grades the selected answers for an unlocked unit exam. Passing both theory and all practical tasks awards XP and unlocks the next unit.
-*   **Input**: `SubmitUnitExamTheoryInput { examId, answers: [{ questionId, selectedIndex }] }`
+*   **Input**: `SubmitUnitExamTheoryInput { examId, answers: [{ questionId, selectedIndex }], locale? }` (`locale` defaults to `es`; `en` localizes post-submit explanations).
 *   **Returns**: `UnitExamTheoryResult!`
 
 #### `submitCode`
