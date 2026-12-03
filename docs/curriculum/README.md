@@ -275,3 +275,99 @@ Cuando la especificación pase a fase de implementación modular (siguiendo la o
   - [ ] Ejecución de todas las `referenceSolution` de `exercises` (912 globales), tanto con `sampleHarness` (`expectedOutput`) como con `hiddenHarness` (`hiddenExpectedOutput`).
   - [ ] Ejecución de todas las `referenceSolution` de `practicalTasks` de examen (152 globales), tanto caso de muestra como caso oculto.
   - [ ] Ejecución idempotente de `npx prisma db seed` (con `SEED_LANGS=<lang>`) verificando que no se rompan UUIDs ni progreso previo de estudiantes.
+
+---
+
+## 5. Cursos de expansión planificados (Fases 2–6)
+
+La hoja de ruta definida en el plan maestro [`../PLAN_EXPANSION_CODENEXUS.md`](../PLAN_EXPANSION_CODENEXUS.md) amplía CodeNexus desde los **8 lenguajes base** implementados en seeds hacia una plataforma de **14 rutas formativas**, apoyándose en dos cimientos previos:
+
+- **Fase 0 (Rachas en zona horaria local, CI y estabilización base)**: consolidación de `currentStreak` en la zona horaria IANA del estudiante (`GamificationService`), badge de racha visible en cabecera/inicio, controles automáticos de CI y validación integral Docker de los 8 cursos base.
+- **Fase 1 (Sandbox Libre tipo OnlineGDB en `/[locale]/sandbox`)**: entorno multi-archivo (`files[]`, `entryFile`, importación local segura sin *path traversal*) usable por invitados y usuarios autenticados sin alterar XP ni progreso curricular, junto con una mini base de datos PostgreSQL aislada por usuario/sesión (`codenexus_sandbox` con esquemas `sbx_<hash16>`, soporte DDL/DML completo y reinicio en 1 clic).
+
+Sobre esa base, las **Fases 2–6** incorporan **6 nuevos cursos de 7 unidades progresivas** cada uno, manteniendo el estándar pedagógico de CodeNexus (`ConceptVisualizer`, mínimo 2 `RunnableExample`, exactamente 4 ejercicios escalonados `1/4`–`4/4` en `LessonWorkbench` y examen teórico-práctico por unidad de carácter exclusivamente formativo, sin acreditaciones externas).
+
+### Tabla comparativa de inventario verificado (6 cursos de expansión)
+
+| Curso | Documento | Unidades | Lecciones | Ejemplos (`RunnableExample`) | Ejercicios (`LessonWorkbench`) | Preguntas teóricas (Examen) | Retos prácticos (Examen) | XP total (Lecciones + Exámenes) | Líneas |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **HTML** | [`./html.md`](./html.md) | 7 | 25 | 50 | 100 | 42 | 21 | 6 050 (`4 200 + 1 850`) | 5 500 |
+| **CSS** | [`./css.md`](./css.md) | 7 | 25 | 50 | 100 | 40 | 19 | 6 650 (`4 800 + 1 850`) | 5 258 |
+| **Go** | [`./go.md`](./go.md) | 7 | 26 | 52 | 104 | 39 | 16 | 1 285 (`865 + 420`) | 6 195 |
+| **Programación Científica con Python** | [`./python-cientifico.md`](./python-cientifico.md) | 7 | 25 | 50 | 100 | 40 | 16 | 2 610 (`1 730 + 880`) | 4 801 |
+| **Express y Node.js** | [`./express-node.md`](./express-node.md) | 7 | 25 | 50 | 100 | 40 | 15 | 6 450 (`4 600 + 1 850`) | 8 974 |
+| **Ciberseguridad y Hacking Ético CTF** | [`./ciberseguridad-ctf.md`](./ciberseguridad-ctf.md) | 7 | 25 | 50 | 100 | 42 | 15 | 3 415 (`1 995 + 1 420`) | 5 663 |
+| **Subtotal expansión (6 cursos)** | **6 cursos** | **42** | **151** | **302** | **604** | **243** | **102** | **26 460 (`18 190 + 8 270`)** | **36 391** |
+| **Total plataforma proyectado (14 cursos)** | **14 cursos** | **98** | **379** | **758** | **1 516** | **587** | **254** | **45 915 (`31 805 + 14 110`)** | **88 030** |
+
+> **Nota de inventario**: Todos los conteos de la tabla anterior han sido verificados directamente contra las secciones de desarrollo y exámenes de los 6 documentos en `docs/curriculum/`, usando el mismo criterio de suma exacta de `xpReward` y conteo de líneas que los 8 cursos base.
+
+---
+
+### Mapa resumido de las 7 unidades y requisitos técnicos por curso
+
+#### HTML ([`./html.md`](./html.md)) — Fase 2
+- **Motor y validación técnica**: motor **`browser-preview`** en cliente (`BrowserPreview` con `<iframe sandbox>` sin `allow-scripts` ni `allow-same-origin` y CSP `default-src 'none'`) combinado con validación determinista de árbol DOM en servidor (`parse5`, aserciones estructurales de etiquetas, atributos y jerarquía) sin consumir slots de `worker.py`.
+1. `fundamentos-html` — Fundamentos de HTML5 (`U1-L01`..`U1-L04`): anatomía de documento HTML5, jerarquía `h1`–`h6`/párrafos/énfasis semántico, enlaces relativos/anclas e imágenes accesibles con `alt` y `<figure>`.
+2. `estructura-y-listas` — Estructura semántica y listas (`U2-L01`..`U2-L03`): listas ordenadas/desordenadas/de descripción, regiones semánticas (`header`, `nav`, `main`, `article`, `aside`, `footer`) y citas/código/fechas/`abbr`.
+3. `tablas-y-datos` — Tablas de datos accesibles (`U3-L01`..`U3-L03`): anatomía básica (`table`, `caption`, `tr`, `th`, `td`), secciones `thead`/`tbody`/`tfoot` con `scope` y celdas combinadas (`colspan`/`rowspan`) accesibles.
+4. `formularios-modernos` — Formularios modernos y validación nativa (`U4-L01`..`U4-L04`): `form`/`label for`/controles base, inputs tipados (`email`, `number`, `date`), `select`/`textarea`/`datalist` y `fieldset`/`legend` con validación declarativa.
+5. `multimedia-y-embed` — Multimedia e incrustación segura (`U5-L01`..`U5-L03`): `<audio>` y `<video>` nativos con `<track kind="captions">`, imágenes responsivas (`picture`/`srcset`) con carga diferida y marcos seguros/SVG semántico inline.
+6. `accesibilidad-y-seo-html` — Accesibilidad web y SEO técnico (`U6-L01`..`U6-L04`): landmarks/skip-link/orden lógico de foco, fundamentos prácticos de WAI-ARIA, metadatos SEO/canonical/tarjetas sociales y datos estructurados JSON-LD.
+7. `html-interactivo-y-arquitectura` — HTML moderno, interacción nativa y arquitectura (`U7-L01`..`U7-L04`): `<details>`/`<summary>`/`<dialog>`, `<template>`/`data-*`, hints de rendimiento en `<head>` y proyecto integrador de landing documental semántica y accesible.
+
+#### CSS ([`./css.md`](./css.md)) — Fase 2
+- **Motor y validación técnica**: motor **`browser-preview`** en cliente (`BrowserPreview` con `<iframe sandbox>` sobre fixture HTML de solo lectura `previewHtml`) más validación determinista de reglas, selectores, propiedades y estilos computados/AST en servidor (`css-tree`), 100 % CSS puro sin Tailwind ni frameworks externos.
+1. `fundamentos-y-cascada` — Fundamentos y cascada (`U1-L01`..`U1-L04`): selectores básicos, combinadores (` `, `>`, `+`, `~`) y atributos, pseudoclases/pseudoelementos (`:hover`, `:focus-visible`, `:nth-child`, `::before`/`::after`), y cascada/herencia/especificidad (`:where()`, `:is()`).
+2. `modelo-de-caja-y-unidades` — Modelo de caja, unidades y flujo (`U2-L01`..`U2-L03`): *box model* y `box-sizing: border-box`, unidades relativas (`rem`, `em`, `ch`, `dvh`) con `clamp()`, y modos `display` con control de `overflow`.
+3. `color-tipografia-y-temas` — Color, tipografía y temas visuales (`U3-L01`..`U3-L04`): `hex`/`rgb`/`hsl`/`oklch` y contraste WCAG, ritmo tipográfico (`line-height`, `text-wrap: balance`), `--custom-properties` y temas claro/oscuro (`color-scheme`, `prefers-color-scheme`, `light-dark()`).
+4. `flexbox-moderno` — Maquetación unidimensional con Flexbox (`U4-L01`..`U4-L03`): ejes principal/cruzado y `gap`, control de hijos (`flex-wrap`, `flex-grow`/`shrink`/`basis`, `order`) y patrones reales responsivos.
+5. `css-grid-y-layouts` — Maquetación bidimensional con CSS Grid (`U5-L01`..`U5-L04`): retículas `fr`/`repeat()`/`minmax()`, líneas y `grid-template-areas`, grillas automáticas (`auto-fit` vs `auto-fill`) y combinación Grid + Flexbox.
+6. `posicionamiento-responsive-y-movimiento` — Posicionamiento, responsive y movimiento (`U6-L01`..`U6-L04`): `relative`/`absolute`/`fixed`/`sticky` y *stacking context*, `@media` + Container Queries (`@container`), transiciones/transformaciones 2D y `@keyframes` con `prefers-reduced-motion`.
+7. `arquitectura-css-avanzada` — Arquitectura CSS moderna sin frameworks (`U7-L01`..`U7-L03`): capas `@layer` y selector `:has()`, estados accesibles (`:focus-visible`, `44px`, `forced-colors`, propiedades lógicas) y proyecto integrador de mini sistema de diseño CSS puro.
+
+#### Go ([`./go.md`](./go.md)) — Fase 3
+- **Motor y validación técnica**: distribución oficial de **Go 1.23+** instalada desde tarball verificado por SHA-256 en el contenedor `python-sandbox`, ejecutando un único `main.go` bajo `GOMAXPROCS=1`, `CGO_ENABLED=0`, `GOPROXY=off`, `GOSUMDB=off` y `GOCACHE=/tmp/go-cache`, usando exclusivamente la biblioteca estándar (`std`), sin `fmt.Scan` ni acceso a red.
+1. `primeros-pasos-go` — Primeros pasos en Go (`U1-L01`..`U1-L04`): `package main` y `fmt`, variables (`var`, `:=`)/valores cero/`iota`, tipos básicos/`rune`/conversiones explícitas y utilidades de `strings`.
+2. `control-de-flujo-y-funciones` — Control de flujo y funciones (`U2-L01`..`U2-L04`): `if` con sentencia corta y `switch`, bucle único `for` (clásico, condición y `range`), múltiples retornos/variádicos y `defer` LIFO con closures.
+3. `colecciones-en-go` — Colecciones y manejo eficiente de datos (`U3-L01`..`U3-L04`): arreglos fijos vs `slices` (`len`, `cap`, `append`, `make`), `copy` y paquete `slices`, `map[K]V` con *comma ok* e iteración ordenada, y `rune` vs `byte` con `strings.Builder`.
+4. `structs-punteros-y-metodos` — Structs, punteros y métodos (`U4-L01`..`U4-L04`): `struct` y *embedding*, punteros seguros (`&`, `*`, `nil`), métodos por valor/puntero con constructores `New...` y encapsulación por visibilidad.
+5. `interfaces-y-errores` — Interfaces y manejo idiomático de errores (`U5-L01`..`U5-L04`): interfaces implícitas (`fmt.Stringer`, `io.Reader`/`Writer`), errores como valores (`errors.New`, `fmt.Errorf` con `%w`), `errors.Is`/`errors.As` y *type switch* con `panic`/`recover` acotado.
+6. `genericos-y-stdlib` — Genéricos y biblioteca estándar práctica (`U6-L01`..`U6-L03`): genéricos `[T any]`/`cmp.Ordered`, lectura/escritura de archivos en workspace temporal (`os`, `bufio.Scanner`, `filepath`) y `encoding/json` + `regexp`.
+7. `concurrencia-y-pruebas-go` — Concurrencia, sincronización y pruebas en Go (`U7-L01`..`U7-L03`): goroutines, `sync.WaitGroup` y `sync.Mutex`, canales con búfer/`select`/*worker pool* acotado, y `context.WithTimeout` con pruebas deterministas en `main()`.
+
+#### Programación Científica con Python ([`./python-cientifico.md`](./python-cientifico.md)) — Fase 4
+- **Motor y validación técnica**: runtime Python 3.11+ en `worker.py` ampliado con **`numpy`, `pandas`, `scipy` y `matplotlib`**, fijando **`MPLBACKEND=Agg`** y limitando hilos BLAS/OMP a `1` (`OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `NUMEXPR_NUM_THREADS=1`) para cumplir `RLIMIT_NPROC=24`; soporta captura y visor inline de artefactos `.png`/`.svg` generados en el `TemporaryDirectory` (bloqueando enlaces simbólicos y limitando tamaño/cantidad).
+1. `numpy-cientifico` — NumPy científico y cálculo vectorizado (`U1-L01`..`U1-L04`): creación de arreglos (`linspace`, `arange`, `zeros`/`eye`), máscaras booleanas/`np.where`, *broadcasting* con `ufunc` y `reshape`/apilamiento/estadística descriptiva.
+2. `algebra-lineal-numerica` — Álgebra lineal numérica (`U2-L01`..`U2-L03`): vectores, normas y similitud coseno, matrices 2D (`@`, `.T`, `det`, `inv`, rango) y sistemas lineales `solve`/`eig`/`svd`.
+3. `analisis-con-pandas` — Análisis tabular con Pandas (`U3-L01`..`U3-L04`): `Series` y `DataFrame` (`.loc`/`.iloc`), filtrado compuesto y `sort_values` determinista, limpieza (`isna`, `fillna`, `dropna`, `.astype`) y `groupby`/`pivot_table`/`merge`.
+4. `visualizacion-matplotlib` — Visualización científica con Matplotlib (`U4-L01`..`U4-L04`): `Figure`/`Axes` en backend `Agg` con exportación PNG/SVG, líneas/dispersión accesibles, barras/histogramas/cajas y paneles `plt.subplots` reproducibles.
+5. `probabilidad-y-estadistica` — Probabilidad, simulación y estadística (`U5-L01`..`U5-L03`): `np.random.default_rng(semilla)` y Monte Carlo determinista, distribuciones en `scipy.stats` (`norm`, `binom`, `poisson`) y correlación/contrastes (`pearsonr`, `ttest_ind`, `chi2_contingency`).
+6. `metodos-numericos-scipy` — Métodos numéricos con SciPy (`U6-L01`..`U6-L04`): interpolación 1D (`interp`, `interp1d`), ajuste polinomial y `curve_fit`, raíces y optimización (`root_scalar`, `minimize`) e integración/EDOs (`quad`, `solve_ivp`).
+7. `flujo-cientifico-reproducible` — Flujo científico reproducible (`U7-L01`..`U7-L03`): lectura/escritura CSV/JSON en workspace temporal, series temporales (`to_datetime`, `rolling`) y proyecto integrador científico con exportación numérica y gráfica verificable.
+
+#### Express y Node.js ([`./express-node.md`](./express-node.md)) — Fase 5
+- **Motor y validación técnica**: Node.js 20.x con **`express` (`express@4`) preinstalado** en el contenedor `python-sandbox` y resuelto vía `NODE_PATH` (sin `npm install` ni salida a Internet); toda prueba de servidor HTTP o Express se ejecuta de forma determinista sobre loopback efímero **`127.0.0.1:0` + `fetch` local + `server.close()`** dentro de `try { ... } finally { ... }`.
+1. `fundamentos-node-backend` — Fundamentos de Node.js en backend (`U1-L01`..`U1-L04`): Event Loop/`process`/`EventEmitter`, `Buffer`/streams/`pipeline`, `node:fs/promises` en workspace temporal y `node:http` con prueba loopback controlada.
+2. `primeros-pasos-express` — Primeros pasos con Express (`U2-L01`..`U2-L04`): `express()` y métodos HTTP, `req.params`/`req.query`, códigos de estado semánticos con cabeceras y `express.json()` para contratos REST.
+3. `middlewares-y-errores` — Middlewares y manejo de errores (`U3-L01`..`U3-L03`): cadena `(req, res, next)`, middlewares selectivos/`res.locals` y manejador centralizado de errores `(err, req, res, next)` en handlers `async`.
+4. `arquitectura-modular-rest` — Arquitectura modular REST (`U4-L01`..`U4-L04`): `express.Router()` y versionado `/api/v1`, capas ruta→controlador→servicio→repositorio, validación estricta sin dependencias externas y filtrado/ordenamiento/paginación determinista.
+5. `persistencia-y-datos` — Persistencia y manejo de datos (`U5-L01`..`U5-L03`): repositorio CRUD en `Map` con idempotencia, persistencia JSON segura con `node:fs/promises` y consultas relacionales parametrizadas en laboratorio.
+6. `seguridad-y-autenticacion-express` — Seguridad y autenticación en Express (`U6-L01`..`U6-L04`): cabeceras defensivas y límites de body, hashing con `node:crypto` (`scryptSync` + `timingSafeEqual`), tokens HMAC-SHA256 `Bearer` y RBAC con *rate limiting* determinista.
+7. `pruebas-y-proyecto-api` — Pruebas, observabilidad y proyecto API (`U7-L01`..`U7-L03`): pruebas con `node:assert/strict` sobre `127.0.0.1:0`, logs JSON estructurados/`X-Request-Id`/`/health` y proyecto integrador de mini API REST completa.
+
+#### Ciberseguridad y Hacking Ético CTF ([`./ciberseguridad-ctf.md`](./ciberseguridad-ctf.md)) — Fase 6
+- **Motor, tema visual y Toolkit integrado**: laboratorios **100 % offline** en Python 3.11 biblioteca estándar + `sqlite3` en memoria/efímero (cero red externa, cero escaneos reales y salidas deterministas); activa en `CourseShell` el tema visual dedicado **`data-course-theme="ctf-terminal"`** estilo Terminal/Kali en Pure CSS (paleta verde fósforo/cian con paridad claro/oscuro) y el **Toolkit integrado H1–H6**:
+  - **H1 — Inspector & Constructor HTTP Local**: envía peticiones simuladas (`GET`/`POST`, cabeceras, cookies) contra manejadores locales en memoria o loopback del ejercicio, sin salida a Internet.
+  - **H2 — Decodificador / Transformador Multi-formato**: convierte Base64, Base64URL, Hex, URL encoding, ASCII/XOR y descompone tokens JWT.
+  - **H3 — Analizador de Hashes & Cripto educativo**: verifica `MD5`/`SHA-256`/`HMAC`, auditorías acotadas de diccionario en laboratorio y análisis de frecuencias.
+  - **H4 — Explorador de Archivos y Logs (`grep` controlado)**: inspecciona el `TemporaryDirectory` efímero, archivos `.ocultos` y bitácoras HTTP/Auth.
+  - **H5 — Cliente SQL del Laboratorio**: ejecuta y contrasta SQLi frente a consultas parametrizadas (`?`) sobre `sqlite3` aislado en memoria.
+  - **H6 — Validador `FLAG{...}` y Parcheo Dual**: verifica tanto la captura controlada de `FLAG{...}` como la batería defensiva de remediación (flujo legítimo + bloqueo de payloads de ataque).
+1. `fundamentos-terminal-y-recon` — Fundamentos, ética, terminal y reconocimiento (`U1-L01`..`U1-L04`): ética profesional/tríada CIA/`FLAG{...}`, reconocimiento en `workspace` (`pathlib`, `.ocultos`), codificaciones encadenadas (ASCII/Hex/Base64/URL) y análisis HTTP local simulado.
+2. `criptografia-y-hashing` — Criptografía clásica, hashing y aleatoriedad (`U2-L01`..`U2-L04`): César/XOR por análisis controlado, `MD5` vs `SHA-256` con *salt*, integridad con `HMAC-SHA256` (`hmac.compare_digest`) y `random.seed` predecible frente a `secrets`.
+3. `inyecciones-sql-y-comandos` — Inyecciones SQL y de comandos en laboratorio (`U3-L01`..`U3-L04`): SQLi en `sqlite3` en memoria, extracción `UNION SELECT` sobre `sqlite_master`, remediación con consultas parametrizadas (`?`) e inyección de comandos simulada con defensa sin shell.
+4. `vulnerabilidades-web-y-acceso` — Vulnerabilidades web comunes y control de acceso (`U4-L01`..`U4-L03`): *Path Traversal* acotado y defensa con `Path.resolve()`/`is_relative_to()`, IDOR/control de acceso roto y XSS reflejado con `html.escape` + CSP.
+5. `autenticacion-sesiones-y-jwt` — Autenticación, sesiones y JWT (`U5-L01`..`U5-L03`): anatomía JWT y fallos `alg: none`/secreto débil, cookies `HttpOnly`/`Secure`/`SameSite` contra fijación de sesión y endurecimiento completo de validadores `HS256`.
+6. `forense-logs-y-codigo-seguro` — Forense de bitácoras, lógica de negocio y código seguro (`U6-L01`..`U6-L04`): caza de secretos con regex, análisis forense de logs HTTP/Auth, fallos de lógica de negocio y lectura defensiva con cotas estrictas de entrada.
+7. `retos-ctf-integradores` — Retos CTF integradores Red + Blue Team (`U7-L01`..`U7-L03`): Misión 1 (Web + SQLi + JWT), Misión 2 (Forense + Cripto XOR/Base64 + Path Traversal) y Misión 3 (auditoría integral de 3 vulnerabilidades encadenadas con captura de `FLAG{...}` y remediación verificada).
