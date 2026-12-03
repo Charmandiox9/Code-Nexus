@@ -1,4 +1,4 @@
-param(
+﻿param(
   [switch]$MigrateExisting
 )
 
@@ -65,7 +65,7 @@ if (-not (Test-Path -LiteralPath $canonicalPath)) {
 $canonical = Read-EnvFile $canonicalPath
 if ($canonical.Count -eq 0) { throw 'El archivo raíz .env no contiene variables KEY=VALUE.' }
 
-$secretKeys = @('POSTGRES_PASSWORD','RABBITMQ_DEFAULT_PASS','MINIO_ROOT_PASSWORD','SANDBOX_DB_PASSWORD','JWT_SECRET','SESSION_SECRET')
+$secretKeys = @('POSTGRES_PASSWORD','RABBITMQ_DEFAULT_PASS','MINIO_ROOT_PASSWORD','SANDBOX_DB_PASSWORD','SANDBOX_RUNNER_PASSWORD','JWT_SECRET','SESSION_SECRET')
 $secretValues = @()
 foreach ($key in $secretKeys) {
   if (-not $canonical.Contains($key)) { throw "Falta $key en el .env raíz." }
@@ -76,7 +76,7 @@ foreach ($key in $secretKeys) {
   $secretValues += $value.ToLowerInvariant()
 }
 if (@($secretValues | Select-Object -Unique).Count -ne $secretValues.Count) {
-  throw 'Los seis secretos deben ser distintos entre sí.'
+  throw 'Los siete secretos deben ser distintos entre sí.'
 }
 
 function Select-Env([string[]]$Keys, [System.Collections.IDictionary]$Source) {

@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
     return response;
   }
 
-  let body: { examId?: unknown; answers?: unknown };
+  let body: { examId?: unknown; answers?: unknown; locale?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -53,6 +53,7 @@ export async function POST(request: NextRequest) {
     !body ||
     typeof body.examId !== "string" ||
     body.examId.length === 0 ||
+    (body.locale !== undefined && body.locale !== "es" && body.locale !== "en") ||
     !Array.isArray(body.answers) ||
     !body.answers.every(isValidAnswerEntry)
   ) {
@@ -69,7 +70,8 @@ export async function POST(request: NextRequest) {
       return response;
     }
 
-    const result = await submitUnitExamTheory(body.examId, body.answers, session.token);
+    const locale = body.locale === "en" ? "en" : "es";
+    const result = await submitUnitExamTheory(body.examId, body.answers, session.token, locale);
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "No pudimos calificar el examen.";

@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { SiteHeader } from "@/app/components/site-header";
 import { LanguageHero } from "@/app/components/language-hero";
 import { CourseCatalogGrid } from "@/app/components/course-catalog-grid";
-import { getCurriculum, getProfile, SessionExpiredError } from "@/lib/backend";
+import { LanguageLogo } from "@/app/components/language-logo";
+import { getCurriculum, getLearningProgress, getProfile, SessionExpiredError } from "@/lib/backend";
 import { localizeLesson } from "@/lib/lesson-localization";
 import { languages } from "@/lib/catalog";
 import { readSession } from "@/lib/session";
@@ -21,8 +22,8 @@ export async function generateMetadata({ params }: Props) {
     path: "/",
     title: locale === "es" ? "Aprende programación practicando" : "Learn programming by building",
     description: locale === "es"
-      ? "Aprende Python, JavaScript, TypeScript, Java, C, C++, Rust y SQL con lecciones interactivas y código ejecutable."
-      : "Learn Python, JavaScript, TypeScript, Java, C, C++, Rust, and SQL with interactive lessons and runnable code.",
+      ? "Explora 14 cursos de programación, desarrollo web, datos y ciberseguridad con lecciones interactivas y código ejecutable."
+      : "Explore 14 programming, web development, data, and cybersecurity courses with interactive lessons and runnable code.",
   });
 }
 
@@ -35,16 +36,23 @@ export default async function HomePage({ params, searchParams }: Props) {
   const session = await readSession();
   let concepts: Awaited<ReturnType<typeof getCurriculum>> = [];
   let profile: Awaited<ReturnType<typeof getProfile>> | null = null;
+  let learningProgress: Awaited<ReturnType<typeof getLearningProgress>> | null = null;
   let apiUnavailable = false;
 
   try {
-    concepts = await getCurriculum();
-    if (session.userId && session.token) profile = await getProfile(session.userId, session.token, session.signInProfile);
+    concepts = await getCurriculum(undefined, locale);
+    if (session.userId && session.token) {
+      profile = await getProfile(session.userId, session.token, session.signInProfile);
+      learningProgress = await getLearningProgress(session.userId, session.token);
+    }
   } catch (error) {
     if (!(error instanceof SessionExpiredError)) apiUnavailable = true;
   }
 
-  const completed = new Set(profile?.completedLessons ?? []);
+  const completed = new Set([
+    ...(profile?.completedLessons ?? []),
+    ...(learningProgress?.completedLessons ?? []),
+  ]);
   const orderedLessons = concepts
     .slice()
     .sort((a, b) => a.orderIndex - b.orderIndex)
@@ -59,7 +67,37 @@ export default async function HomePage({ params, searchParams }: Props) {
     if (!firstLessons[slug]) firstLessons[slug] = lesson.id;
   }
 
-  const resume = languages
+  const lessonById = new Map(orderedLessons.map((lesson) => [lesson.id, lesson]));
+  const latestTouched = learningProgress?.lessonProgress
+    .filter((progress) => progress.completedExercises.length > 0)
+    .slice()
+    .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
+    .map((progress) => ({ progress, lesson: lessonById.get(progress.lessonId) }))
+    .find((item) => item.lesson !== undefined);
+  const latestTouchedLesson = latestTouched?.lesson;
+  const latestTouchedLanguage = latestTouchedLesson?.language?.slug;
+  const progressByLesson = new Map(
+    (learningProgress?.lessonProgress ?? []).map((progress) => [progress.lessonId, progress]),
+  );
+  const nextUnlockedAfterLatest = latestTouchedLesson
+    ? orderedLessons.slice(orderedLessons.indexOf(latestTouchedLesson) + 1).find((lesson) =>
+        lesson.language?.slug === latestTouchedLanguage &&
+        !completed.has(lesson.id) &&
+        progressByLesson.get(lesson.id)?.status === "UNLOCKED",
+      )
+    : undefined;
+  const latestInProgress = latestTouched?.progress.status === "UNLOCKED" &&
+    latestTouchedLesson && !completed.has(latestTouchedLesson.id)
+    ? latestTouchedLesson
+    : latestTouched?.progress.status === "COMPLETED" && latestTouchedLesson
+      ? nextUnlockedAfterLatest
+      : undefined;
+  const latestInProgressLanguage = latestInProgress
+    ? languages.find((language) => language.slug === latestInProgress.language?.slug)
+    : undefined;
+  const resume = latestInProgress && latestInProgressLanguage
+    ? { language: latestInProgressLanguage, lesson: latestInProgress }
+    : languages
     .map((language) => ({
       language,
       lesson: orderedLessons.find((lesson) => lesson.language?.slug === language.slug && !completed.has(lesson.id)),
@@ -77,8 +115,13 @@ export default async function HomePage({ params, searchParams }: Props) {
 
   return (
     <>
-      <SiteHeader username={profile?.user?.username} avatarUrl={profile?.user?.avatarUrl} locale={locale} />
-      <main className="home-main">
+      <SiteHeader
+        username={profile?.user?.username}
+        avatarUrl={profile?.user?.avatarUrl}
+        currentStreak={profile?.currentStreak ?? null}
+        locale={locale}
+      />
+      <main id="main-content" tabIndex={-1} className="home-main">
         {(apiUnavailable || query.signin) && (
           <div className="page-shell home-notices">
             {apiUnavailable && <div className="notice" role="status">{t.apiError}</div>}
@@ -105,10 +148,10 @@ export default async function HomePage({ params, searchParams }: Props) {
                 "--lang-accent-dark": resume.language.accentDark,
               } as CSSProperties}
             >
-              <span className="language-mark">{resume.language.mark}</span>
+              <span className="language-mark" aria-hidden="true"><LanguageLogo slug={resume.language.slug} /></span>
               <div>
                 <small>{t.continue}</small>
-                <strong>{localizeLesson(locale, resume.language.slug, resume.lesson).title}</strong>
+                <strong>{localizeLesson(locale, resume.language.slug, resume.lesson, true).title}</strong>
                 <span>{resume.language.name}</span>
               </div>
               <Link className="primary-button" href={localizedPath(locale, `/aprender/${resume.language.slug}/${resume.lesson.id}`)}>
@@ -124,9 +167,42 @@ export default async function HomePage({ params, searchParams }: Props) {
                 <h2 id="courses-title">{t.whatLearn}</h2>
                 <p className="section-description">{t.courseDescription}</p>
               </div>
-              {profile && <span className="level-chip">{t.level} {profile.level}</span>}
+              {profile && (
+                <div className="home-meta-chips">
+                  <span className="level-chip">{t.level} {profile.level}</span>
+                  <span className="home-streak-chip">
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+                    </svg>
+                    <span>
+                      {profile.currentStreak} {profile.currentStreak === 1 ? t.streakDaySingular : t.streakDayPlural}
+                    </span>
+                  </span>
+                </div>
+              )}
             </div>
             <CourseCatalogGrid items={catalogItems} locale={locale} signedIn={Boolean(profile)} />
+          </section>
+
+          <section className="home-sandbox-band" aria-labelledby="home-sandbox-title">
+            <div>
+              <p className="eyebrow">{t.sandboxHomeEyebrow}</p>
+              <h2 id="home-sandbox-title">{t.sandboxHomeTitle}</h2>
+              <p>{t.sandboxHomeDesc}</p>
+            </div>
+            <Link className="primary-button" href={localizedPath(locale, "/sandbox")}>
+              {t.openSandbox} <span aria-hidden="true">→</span>
+            </Link>
           </section>
 
           <section className="how-band" aria-labelledby="how-title">

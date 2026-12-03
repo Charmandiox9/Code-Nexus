@@ -1,0 +1,32 @@
+import { makeUnit, type CtfLesson } from './common';
+const lessons: CtfLesson[] = [
+ { title:'Cifrados clásicos: César y XOR con clave repetida',xp:45,objective:'Revierte transformaciones César y XOR sobre mensajes didácticos de pocos bytes.',theory:'César desplaza letras en un alfabeto y ofrece solo 26 posibilidades; XOR combina cada byte con una clave repetida. Ambos sirven para estudiar transformaciones, no protegen información moderna. El análisis exhaustivo se limita aquí a mensajes sintéticos cortos.',comparison:'Codificación y cifrados clásicos son reversibles y débiles. No reutilices estos mecanismos para proteger credenciales.',flag:'FLAG{cesar_local_resuelto}',mode:'flag',examples:[
+{code:'texto="ODE"\nfor giro in range(1, 4):\n    claro="".join(chr((ord(c)-65-giro)%26+65) for c in texto)\n    print(giro, claro)',output:'1 NCD\n2 MBC\n3 LAB'},
+ {code:'mensaje=bytes([ord("l")^ord("k"), ord("a")^ord("k")])\nprint(bytes(b^ord("k") for b in mensaje).decode())',output:'la'}],exercises:[
+ {solution:'texto="FDVD"\nclaro="".join(chr((ord(c)-65-3)%26+65) for c in texto)\nprint(claro)',output:'CASA'},
+ {solution:'datos=[ord("A")^7, ord("B")^7]\nprint(bytes(x^7 for x in datos).decode())',output:'AB'},
+ {solution:'texto="KHOOR"\nfor giro in range(1, 4):\n    print("".join(chr((ord(c)-65-giro)%26+65) for c in texto))',output:'JGNNQ\nIFMMP\nHELLO'},
+ {solution:'mensaje="ok"\nclave=5\ncifrado=bytes(ord(c)^clave for c in mensaje)\nrecuperado=bytes(b^clave for b in cifrado).decode()\nprint(recuperado)',output:'ok'}]},
+ {title:'Hashing: MD5, SHA-256 con salt y diccionario reducido',xp:50,objective:'Calcula hashes locales, diferencia digestos y compara candidatos de un diccionario pequeño de laboratorio.',theory:'Un hash resume datos y no es cifrado. MD5 está obsoleto para seguridad; SHA-256 mejora la resistencia pero una contraseña necesita un esquema dedicado con salt y coste (Argon2id/bcrypt/scrypt) en aplicaciones reales. Este curso solo demuestra conceptos con entradas ficticias y listas mínimas.',comparison:'El salt aleatorio dificulta tablas precalculadas, pero SHA-256 rápido no reemplaza un KDF de contraseñas.',flag:'FLAG{hash_sintetico_verificado}',mode:'flag',examples:[
+ {code:'import hashlib\nvalor=b"demo"\nprint(hashlib.md5(valor).hexdigest()[:8])\nprint(hashlib.sha256(valor).hexdigest()[:8])',output:'fe01ce2a\n2a97516c'},
+{code:'import hashlib\nsalt=b"lab-01"\nfor clave in [b"sol",b"luna"]:\n    print(hashlib.sha256(salt+clave).hexdigest()[:10])',output:'aa2f3305fa\nb7ffd811bf'}],exercises:[
+{solution:'import hashlib\nprint(hashlib.sha256(b"lab").hexdigest()[:8])',output:'a51146d3'},
+{solution:'import hashlib\nsalt=b"demo"\nprint(hashlib.sha256(salt+b"clave").hexdigest()[:8])',output:'6689453a'},
+ {solution:'import hashlib\nobjetivo=hashlib.sha256(b"azul").hexdigest()\nfor palabra in ["rojo","azul","verde"]:\n    if hashlib.sha256(palabra.encode()).hexdigest()==objetivo:\n        print("coincidencia:", palabra)',output:'coincidencia: azul'},
+ {solution:'import hashlib\nprint(hashlib.md5(b"dato").hexdigest()!=hashlib.sha256(b"dato").hexdigest())',output:'True'}]},
+ {title:'Integridad y autenticidad con HMAC-SHA256',xp:55,objective:'Genera y verifica etiquetas HMAC con `hmac.compare_digest` para detectar cambios en mensajes locales.',theory:'HMAC combina una clave secreta y una función hash para autenticar integridad. La verificación debe ser con comparación de tiempo constante y una clave mantenida fuera del código público. El mensaje se firma en bytes con codificación definida.',comparison:'Un hash simple no acredita quién creó el mensaje. HMAC tampoco cifra el contenido.',examples:[
+ {code:'import hmac, hashlib\nclave=b"clave-de-lab"\nmensaje=b"estado=ok"\netiqueta=hmac.new(clave,mensaje,hashlib.sha256).hexdigest()\nprint(len(etiqueta))\nprint(hmac.compare_digest(etiqueta,hmac.new(clave,mensaje,hashlib.sha256).hexdigest()))',output:'64\nTrue'},
+ {code:'import hmac\na="ab12"\nb="ab13"\nprint(hmac.compare_digest(a,b))',output:'False'}],exercises:[
+ {solution:'import hmac, hashlib\nmac=hmac.new(b"k",b"registro",hashlib.sha256).hexdigest()\nprint(hmac.compare_digest(mac,hmac.new(b"k",b"registro",hashlib.sha256).hexdigest()))',output:'True'},
+ {solution:'import hmac, hashlib\nmac=hmac.new(b"k",b"A",hashlib.sha256).hexdigest()\nprint(hmac.compare_digest(mac,hmac.new(b"k",b"B",hashlib.sha256).hexdigest()))',output:'False'},
+ {solution:'import hmac, hashlib\nclave=b"local"\nmensaje=b"id=4"\nmac=hmac.new(clave,mensaje,hashlib.sha256).hexdigest()\nprint(len(mac))',output:'64'},
+ {solution:'import hmac, hashlib\nclave=b"local"\noriginal=b"saldo=10"\nmac=hmac.new(clave,original,hashlib.sha256).hexdigest()\nfor dato in [original,b"saldo=90"]:\n    print(hmac.compare_digest(mac,hmac.new(clave,dato,hashlib.sha256).hexdigest()))',output:'True\nFalse'}]},
+ {title:'Aleatoriedad predecible y generación segura con `secrets`',xp:55,objective:'Compara una secuencia reproducible de `random` con tokens generados por `secrets` sin revelar ni persistir secretos.',theory:'`random` es un generador determinista apropiado para simulación, no para tokens de seguridad. `secrets` utiliza una fuente adecuada para valores impredecibles. En pruebas, evalúa longitud y formato; no fijes la fuente segura ni imprimas tokens reales.',comparison:'Semilla conocida hace predecible `random`; no uses su salida para sesiones, CSRF ni restablecimiento de cuentas.',examples:[
+ {code:'import random\nr=random.Random(17)\nprint([r.randrange(10) for _ in range(4)])\nprint(random.Random(17).randrange(10))',output:'[8, 6, 4, 5]\n8'},
+ {code:'import secrets\ntoken=secrets.token_hex(8)\nprint(len(token))\nprint(all(c in "0123456789abcdef" for c in token))',output:'16\nTrue'}],exercises:[
+ {solution:'import random\ngenerador=random.Random(3)\nprint(generador.randrange(100))',output:'30'},
+ {solution:'import secrets\ntoken=secrets.token_urlsafe(12)\nprint(len(token)>0)',output:'True'},
+ {solution:'import secrets\nprint(len(secrets.token_hex(16)))',output:'32'},
+ {solution:'import random, secrets\nreproducible=random.Random(9)\nprint(reproducible.randrange(10)==random.Random(9).randrange(10))\nprint(len(secrets.token_bytes(12)))',output:'True\n12'}]},
+];
+export const unit2=makeUnit(2,'criptografia-y-hashing','Criptografía clásica, hashing y aleatoriedad','Cifrados didácticos, hashes, HMAC y generación segura de tokens.',0,lessons,150,2);

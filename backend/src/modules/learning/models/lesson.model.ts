@@ -16,6 +16,9 @@ export class LessonExampleModel {
 
   @Field(() => String)
   expectedOutput: string;
+
+  @Field(() => String, { nullable: true })
+  previewHtml?: string;
 }
 
 @ObjectType()
@@ -37,6 +40,21 @@ export class LessonExerciseModel {
 
   @Field(() => String)
   expectedOutput: string;
+
+  @Field(() => String, { nullable: true })
+  previewHtml?: string;
+
+  @Field(() => [LessonLabFileModel], { nullable: true })
+  labFiles?: LessonLabFileModel[];
+}
+
+@ObjectType()
+export class LessonLabFileModel {
+  @Field(() => String)
+  path: string;
+
+  @Field(() => String)
+  content: string;
 }
 
 @ObjectType()
@@ -49,6 +67,9 @@ export class LessonContent {
 
   @Field(() => String, { nullable: true })
   expectedOutput?: string;
+
+  @Field(() => String, { nullable: true })
+  previewHtml?: string;
 
   @Field(() => String, { nullable: true })
   theory?: string;
@@ -64,6 +85,9 @@ export class LessonContent {
 
   @Field(() => [LessonExerciseModel], { nullable: true })
   exercises?: LessonExerciseModel[];
+
+  @Field(() => [LessonLabFileModel], { nullable: true })
+  labFiles?: LessonLabFileModel[];
 }
 
 @ObjectType()

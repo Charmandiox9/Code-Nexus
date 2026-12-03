@@ -10,6 +10,10 @@ import { getCSeed } from './seeds/c';
 import { getCppSeed } from './seeds/cpp';
 import { getJavaSeed } from './seeds/java';
 import { getSqlSeed } from './seeds/sql';
+import { getHtmlSeed } from './seeds/html';
+import { getCssSeed } from './seeds/css';
+import { getGoSeed } from './seeds/go';
+import { getPythonScientificSeed } from './seeds/python-cientifico';
 import { seedDailyQuests } from './seeds/quests';
 import { seedRewards } from './seeds/rewards';
 import { getStoreSeed } from './seeds/store';
@@ -17,6 +21,7 @@ import {
   ConceptSeed,
   HiddenValidation,
   LanguageSeed,
+  CurriculumTranslationSeed,
   LessonContent,
   LessonSeed,
   SeederFunction,
@@ -37,7 +42,25 @@ const SEEDER_MAP: Record<string, SeederFunction> = {
   cpp: getCppSeed,
   java: getJavaSeed,
   sql: getSqlSeed,
+  html: async () => getHtmlSeed(),
+  css: async () => getCssSeed(),
+  go: async () => getGoSeed(),
+  'python-cientifico': getPythonScientificSeed,
+  'express-node': async () => require('./seeds/express-node').expressNodeSeed,
+  'ciberseguridad-ctf': async () => require('./seeds/ciberseguridad-ctf').getCiberseguridadCtfSeed(),
 };
+
+function loadEnglishTranslation(slug: string): CurriculumTranslationSeed | undefined {
+  try {
+    const loaded = require(`./seeds/translations/en/${slug}`) as {
+      englishTranslation?: CurriculumTranslationSeed;
+    };
+    return loaded.englishTranslation;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'MODULE_NOT_FOUND') return undefined;
+    throw error;
+  }
+}
 
 type PracticalItemWithSolution = {
   id: string;
@@ -46,6 +69,7 @@ type PracticalItemWithSolution = {
   hint: string;
   initialCode: string;
   expectedOutput: string;
+  previewHtml?: string;
   referenceSolution: string;
   mustContain?: string[];
   mustNotContain?: string[];
@@ -63,8 +87,15 @@ function cloneHiddenValidation(
     ...(hiddenValidation.sampleHarness !== undefined
       ? { sampleHarness: hiddenValidation.sampleHarness }
       : {}),
-    hiddenHarness: hiddenValidation.hiddenHarness,
-    hiddenExpectedOutput: hiddenValidation.hiddenExpectedOutput,
+    ...(hiddenValidation.hiddenHarness !== undefined ? { hiddenHarness: hiddenValidation.hiddenHarness } : {}),
+    ...(hiddenValidation.hiddenExpectedOutput !== undefined ? { hiddenExpectedOutput: hiddenValidation.hiddenExpectedOutput } : {}),
+    ...(hiddenValidation.domChecks ? { domChecks: hiddenValidation.domChecks.map((check) => ({ ...check, attr: check.attr ? { ...check.attr } : undefined, attrIncludes: check.attrIncludes ? { ...check.attrIncludes } : undefined })) } : {}),
+    ...(hiddenValidation.cssChecks ? { cssChecks: hiddenValidation.cssChecks.map((check) => ({ ...check })) } : {}),
+    ...(hiddenValidation.requireArtifact !== undefined ? { requireArtifact: hiddenValidation.requireArtifact } : {}),
+    ...(hiddenValidation.ctfMode !== undefined ? { ctfMode: hiddenValidation.ctfMode } : {}),
+    ...(hiddenValidation.expectedFlag !== undefined ? { expectedFlag: hiddenValidation.expectedFlag } : {}),
+    ...(hiddenValidation.labFiles !== undefined ? { labFiles: { ...hiddenValidation.labFiles } } : {}),
+    ...(hiddenValidation.probeRequest !== undefined ? { probeRequest: { ...hiddenValidation.probeRequest, headers: hiddenValidation.probeRequest.headers?.map((header) => ({ ...header })) } } : {}),
   };
 }
 
@@ -110,6 +141,7 @@ function sanitizeLessonContent(content: LessonContent): Record<string, unknown> 
     ...(content.theory !== undefined ? { theory: content.theory } : {}),
     ...(content.context !== undefined ? { context: content.context } : {}),
     ...(content.comparison !== undefined ? { comparison: content.comparison } : {}),
+    ...(content.previewHtml !== undefined ? { previewHtml: content.previewHtml } : {}),
     instructions: firstExercise
       ? content.instructions || firstExercise.prompt
       : content.instructions,
@@ -233,13 +265,23 @@ async function main() {
   for (const [slug, seeder] of selectedSeeders) {
     try {
       const langData: LanguageSeed = await seeder(prisma);
+      const englishTranslation = loadEnglishTranslation(langData.slug);
       console.log(`\n🚀 Poblando lenguaje: ${langData.name}...`);
 
       // 1. Crear o actualizar lenguaje por slug estable.
       const language = await prisma.language.upsert({
         where: { slug: langData.slug },
-        update: { name: langData.name, version: langData.version },
-        create: { slug: langData.slug, name: langData.name, version: langData.version },
+        update: {
+          name: langData.name,
+          version: langData.version,
+          ...(englishTranslation?.language ? { translations: { en: englishTranslation.language } as Prisma.InputJsonValue } : {}),
+        },
+        create: {
+          slug: langData.slug,
+          name: langData.name,
+          version: langData.version,
+          ...(englishTranslation?.language ? { translations: { en: englishTranslation.language } as Prisma.InputJsonValue } : {}),
+        },
       });
 
       let totalLessons = 0;
@@ -248,6 +290,7 @@ async function main() {
 
       // 2. Iterar por cada sección (Concepto)
       for (const section of langData.sections) {
+        const sectionTranslation = englishTranslation?.sections[section.concept.slug];
         const targetSlug = `${langData.slug}-${section.concept.slug}`;
         const existingConcept = await findExistingConcept(
           langData.slug,
@@ -267,6 +310,7 @@ async function main() {
               ...(canUpdateSlug ? { slug: targetSlug } : {}),
               title: section.concept.title,
               description: section.concept.description,
+              ...(sectionTranslation ? { translations: { en: { title: sectionTranslation.title, description: sectionTranslation.description } } as Prisma.InputJsonValue } : {}),
               orderIndex: section.concept.orderIndex,
               isArchived: false,
             },
@@ -277,6 +321,7 @@ async function main() {
               slug: targetSlug,
               title: section.concept.title,
               description: section.concept.description,
+              ...(sectionTranslation ? { translations: { en: { title: sectionTranslation.title, description: sectionTranslation.description } } as Prisma.InputJsonValue } : {}),
               orderIndex: section.concept.orderIndex,
               isArchived: false,
             },
@@ -293,6 +338,7 @@ async function main() {
             activeLessonIds,
           );
           const sanitizedContent = sanitizeLessonContent(lesson.content);
+          const lessonTranslation = sectionTranslation?.lessons?.[lesson.title];
           const data = {
             conceptId: concept.id,
             languageId: language.id,
@@ -302,6 +348,7 @@ async function main() {
             orderIndex: lessonIndex + 1,
             isArchived: false,
             content: sanitizedContent as Prisma.InputJsonValue,
+            ...(lessonTranslation ? { translations: { en: lessonTranslation } as unknown as Prisma.InputJsonValue } : {}),
           };
 
           const savedLesson = current
@@ -321,6 +368,7 @@ async function main() {
             ...question,
             options: [...question.options],
           }));
+          const examTranslation = sectionTranslation?.exam;
 
           await prisma.unitExam.upsert({
             where: { conceptId: concept.id },
@@ -332,6 +380,7 @@ async function main() {
               xpReward: section.exam.xpReward ?? 100,
               theoryQuestions: sanitizedTheory as unknown as Prisma.InputJsonValue,
               practicalTasks: sanitizedTasks as unknown as Prisma.InputJsonValue,
+              ...(examTranslation ? { translations: { en: examTranslation } as unknown as Prisma.InputJsonValue } : {}),
             },
             create: {
               conceptId: concept.id,
@@ -342,6 +391,7 @@ async function main() {
               xpReward: section.exam.xpReward ?? 100,
               theoryQuestions: sanitizedTheory as unknown as Prisma.InputJsonValue,
               practicalTasks: sanitizedTasks as unknown as Prisma.InputJsonValue,
+              ...(examTranslation ? { translations: { en: examTranslation } as unknown as Prisma.InputJsonValue } : {}),
             },
           });
         }

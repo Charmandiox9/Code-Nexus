@@ -1,4 +1,5 @@
 import { ObjectType, Field, ID, Int } from '@nestjs/graphql';
+import { LessonLabFileModel } from './lesson.model';
 
 @ObjectType()
 export class UnitExamQuestionModel {
@@ -34,6 +35,12 @@ export class UnitExamPracticalTaskModel {
 
   @Field(() => String)
   expectedOutput: string;
+
+  @Field(() => String, { nullable: true })
+  previewHtml?: string;
+
+  @Field(() => [LessonLabFileModel], { nullable: true })
+  labFiles?: LessonLabFileModel[];
 }
 
 @ObjectType()

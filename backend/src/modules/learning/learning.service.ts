@@ -73,14 +73,56 @@ export class LearningService {
     return value.filter((item): item is string => typeof item === 'string');
   }
 
-  private sanitizeLessonContent(rawContent: unknown): LessonContent | undefined {
+  private sanitizeLabFiles(hiddenValidation: unknown): Array<{ path: string; content: string }> | undefined {
+    const validation = this.asRecord(hiddenValidation);
+    const files = this.asRecord(validation?.labFiles);
+    if (!files) return undefined;
+    const entries = Object.entries(files);
+    if (entries.length > 15) return undefined;
+    const safe: Array<{ path: string; content: string }> = [];
+    let totalBytes = 0;
+    for (const [path, content] of entries) {
+      if (
+        !/^[A-Za-z0-9][A-Za-z0-9._/-]{0,119}$/.test(path) ||
+        path.split('/').some((part) => !part || part === '.' || part === '..' || part.startsWith('.')) ||
+        typeof content !== 'string' || content.length > 20_000
+      ) return undefined;
+      totalBytes += Buffer.byteLength(content, 'utf8');
+      if (totalBytes > 100 * 1024) return undefined;
+      safe.push({ path, content });
+    }
+    return safe;
+  }
+
+  private localeTranslation(value: unknown, locale: string): Record<string, unknown> | null {
+    if (locale !== 'en') return null;
+    return this.asRecord(this.asRecord(value)?.[locale]);
+  }
+
+  private sanitizeLessonContent(rawContent: unknown, locale = 'es', translations?: unknown): LessonContent | undefined {
     const raw = this.asRecord(rawContent);
     if (!raw) {
       return undefined;
     }
 
-    const examples: LessonExampleModel[] | undefined = Array.isArray(raw.examples)
-      ? raw.examples
+    const copy = this.localeTranslation(translations, locale);
+    const localizedContent = this.asRecord(copy?.content);
+    const localizedRaw: Record<string, unknown> = { ...raw };
+    for (const key of ['theory', 'context', 'comparison', 'instructions'] as const) {
+      if (typeof localizedContent?.[key] === 'string') localizedRaw[key] = localizedContent[key];
+    }
+    for (const collection of ['examples', 'exercises'] as const) {
+      const translatedItems = this.asRecord(localizedContent?.[collection]);
+      if (!Array.isArray(raw[collection]) || !translatedItems) continue;
+      localizedRaw[collection] = (raw[collection] as unknown[]).map((item) => {
+        const source = this.asRecord(item);
+        const translated = source ? this.asRecord(translatedItems[this.asString(source.id)]) : null;
+        return source && translated ? { ...source, ...translated } : item;
+      });
+    }
+
+    const examples: LessonExampleModel[] | undefined = Array.isArray(localizedRaw.examples)
+      ? localizedRaw.examples
           .map((item) => this.asRecord(item))
           .filter((item): item is Record<string, unknown> => item !== null)
           .map((item) => ({
@@ -89,12 +131,13 @@ export class LearningService {
             explanation: this.asString(item.explanation),
             code: this.asString(item.code),
             expectedOutput: this.asString(item.expectedOutput),
+            previewHtml: this.asOptionalString(item.previewHtml),
           }))
       : undefined;
 
     // Deliberately strip hiddenValidation, referenceSolution, mustContain, mustNotContain, correctOptionIndex
-    const exercises: LessonExerciseModel[] | undefined = Array.isArray(raw.exercises)
-      ? raw.exercises
+    const exercises: LessonExerciseModel[] | undefined = Array.isArray(localizedRaw.exercises)
+      ? localizedRaw.exercises
           .map((item) => this.asRecord(item))
           .filter((item): item is Record<string, unknown> => item !== null)
           .map((item) => ({
@@ -104,16 +147,20 @@ export class LearningService {
             hint: this.asString(item.hint),
             initialCode: this.asString(item.initialCode),
             expectedOutput: this.asString(item.expectedOutput),
+            previewHtml: this.asOptionalString(item.previewHtml),
+            labFiles: this.sanitizeLabFiles(item.hiddenValidation),
           }))
       : undefined;
 
     return {
-      instructions: this.asOptionalString(raw.instructions),
+      instructions: this.asOptionalString(localizedRaw.instructions),
       initialCode: this.asOptionalString(raw.initialCode),
       expectedOutput: this.asOptionalString(raw.expectedOutput),
-      theory: this.asOptionalString(raw.theory),
-      context: this.asOptionalString(raw.context),
-      comparison: this.asOptionalString(raw.comparison),
+      previewHtml: this.asOptionalString(raw.previewHtml),
+      labFiles: this.sanitizeLabFiles(raw.hiddenValidation),
+      theory: this.asOptionalString(localizedRaw.theory),
+      context: this.asOptionalString(localizedRaw.context),
+      comparison: this.asOptionalString(localizedRaw.comparison),
       examples,
       exercises,
     };
@@ -128,44 +175,54 @@ export class LearningService {
     xpReward: number;
     theoryQuestions: Prisma.JsonValue;
     practicalTasks: Prisma.JsonValue;
-  } | null): UnitExam | null {
+    translations?: Prisma.JsonValue;
+  } | null, locale = 'es'): UnitExam | null {
     if (!rawExam) {
       return null;
     }
 
     // Deliberately strip correctIndex and explanation
+    const examTranslation = this.localeTranslation(rawExam.translations, locale);
+    const translatedQuestions = this.asRecord(examTranslation?.theoryQuestions);
     const theoryQuestions: UnitExamQuestionModel[] = Array.isArray(rawExam.theoryQuestions)
       ? rawExam.theoryQuestions
           .map((item) => this.asRecord(item))
           .filter((item): item is Record<string, unknown> => item !== null)
-          .map((item) => ({
+          .map((item) => {
+            const translated = this.asRecord(translatedQuestions?.[this.asString(item.id)]);
+            return ({
             id: this.asString(item.id),
-            prompt: this.asString(item.prompt),
+            prompt: this.asString(translated?.prompt, this.asString(item.prompt)),
             codeSnippet: this.asOptionalString(item.codeSnippet) ?? null,
-            options: this.asStringArray(item.options),
-          }))
+            options: this.asStringArray(translated?.options ?? item.options),
+          });})
       : [];
 
     // Deliberately strip hiddenValidation, referenceSolution, mustContain, mustNotContain
+    const translatedTasks = this.asRecord(examTranslation?.practicalTasks);
     const practicalTasks: UnitExamPracticalTaskModel[] = Array.isArray(rawExam.practicalTasks)
       ? rawExam.practicalTasks
           .map((item) => this.asRecord(item))
           .filter((item): item is Record<string, unknown> => item !== null)
-          .map((item) => ({
+          .map((item) => {
+            const translated = this.asRecord(translatedTasks?.[this.asString(item.id)]);
+            return ({
             id: this.asString(item.id),
-            title: this.asString(item.title),
-            prompt: this.asString(item.prompt),
-            hint: this.asString(item.hint),
+            title: this.asString(translated?.title, this.asString(item.title)),
+            prompt: this.asString(translated?.prompt, this.asString(item.prompt)),
+            hint: this.asString(translated?.hint, this.asString(item.hint)),
             initialCode: this.asString(item.initialCode),
             expectedOutput: this.asString(item.expectedOutput),
-          }))
+            previewHtml: this.asOptionalString(item.previewHtml),
+            labFiles: this.sanitizeLabFiles(item.hiddenValidation),
+          });})
       : [];
 
     return {
       id: rawExam.id,
       conceptId: rawExam.conceptId,
-      title: rawExam.title,
-      description: rawExam.description,
+      title: this.asString(examTranslation?.title, rawExam.title),
+      description: this.asString(examTranslation?.description, rawExam.description),
       passingScore: rawExam.passingScore,
       xpReward: rawExam.xpReward,
       theoryQuestions,
@@ -220,7 +277,7 @@ export class LearningService {
     });
   }
 
-  async getConcepts(languageSlug?: string): Promise<Concept[]> {
+  async getConcepts(languageSlug?: string, locale = 'es'): Promise<Concept[]> {
     const activeLesson = { isArchived: false, ...(languageSlug ? { language: { slug: languageSlug } } : {}) };
     const concepts = await this.prisma.concept.findMany({
       where: { isArchived: false, ...(languageSlug ? { lessons: { some: activeLesson } } : {}) },
@@ -238,25 +295,25 @@ export class LearningService {
     return concepts.map((concept) => ({
       id: concept.id,
       slug: concept.slug,
-      title: concept.title,
-      description: concept.description,
+      title: this.asString(this.localeTranslation(concept.translations, locale)?.title, concept.title),
+      description: this.asString(this.localeTranslation(concept.translations, locale)?.description, concept.description),
       orderIndex: concept.orderIndex,
       lessons: concept.lessons.map((lesson) => ({
         id: lesson.id,
-        title: lesson.title,
+        title: this.asString(this.localeTranslation(lesson.translations, locale)?.title, lesson.title),
         type: lesson.type,
         xpReward: lesson.xpReward,
         orderIndex: lesson.orderIndex,
-        content: this.sanitizeLessonContent(lesson.content),
+        content: this.sanitizeLessonContent(lesson.content, locale, lesson.translations),
         language: lesson.language
           ? {
               id: lesson.language.id,
               slug: lesson.language.slug,
-              name: lesson.language.name,
+              name: this.asString(this.localeTranslation(lesson.language.translations, locale)?.name, lesson.language.name),
             }
           : undefined,
       })),
-      exam: this.sanitizeUnitExam(concept.exam),
+      exam: this.sanitizeUnitExam(concept.exam, locale),
     }));
   }
 
@@ -274,7 +331,7 @@ export class LearningService {
       }),
       this.prisma.userLessonProgress.findMany({
         where: { userId },
-        select: { lessonId: true, status: true, completedExercises: true },
+        select: { lessonId: true, status: true, completedExercises: true, updatedAt: true },
       }),
       this.prisma.userUnitExamProgress.findMany({
         where: { userId },
@@ -303,6 +360,7 @@ export class LearningService {
         lessonId: p.lessonId,
         status: p.status,
         completedExercises: p.completedExercises,
+        updatedAt: p.updatedAt,
       })),
       examProgress: examProgress.map((e) => ({
         examId: e.examId,
@@ -572,6 +630,8 @@ export class LearningService {
     }
 
     let correctCount = 0;
+    const examTranslation = this.localeTranslation(exam.translations, input.locale === 'en' ? 'en' : 'es');
+    const translatedQuestions = this.asRecord(examTranslation?.theoryQuestions);
     const questionResults: UnitExamQuestionFeedback[] = questions.map((q) => {
       const selectedIndex = answerMap.get(q.id) ?? -1;
       const correct = selectedIndex === q.correctIndex;
@@ -583,7 +643,7 @@ export class LearningService {
         correct,
         selectedIndex,
         correctIndex: q.correctIndex,
-        explanation: q.explanation,
+        explanation: this.asString(this.asRecord(translatedQuestions?.[q.id])?.explanation, q.explanation),
       };
     });
 

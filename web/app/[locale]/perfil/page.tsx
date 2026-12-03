@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { SiteHeader } from "@/app/components/site-header";
 import { ProfileNameEditor } from "@/app/components/profile-name-editor";
+import { LanguageLogo } from "@/app/components/language-logo";
 import {
   getCurriculum,
   getLearningProgress,
@@ -38,7 +39,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
   if (session.userId && session.token) {
     const [profileRes, curriculumRes, progressRes] = await Promise.allSettled([
       getProfile(session.userId, session.token, session.signInProfile),
-      getCurriculum(),
+      getCurriculum(undefined, locale),
       getLearningProgress(session.userId, session.token),
     ]);
 
@@ -90,12 +91,12 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
         .slice()
         .sort((a, b) => a.orderIndex - b.orderIndex)
         .map((unit) => ({
-          ...localizeFirstConcept(locale, language.slug, unit),
+          ...localizeFirstConcept(locale, language.slug, unit, true),
           slug: unit.slug || unit.id,
           lessons: unit.lessons
             .filter((lesson) => lesson.language?.slug === language.slug)
             .sort((a, b) => a.orderIndex - b.orderIndex)
-            .map((lesson) => localizeLesson(locale, language.slug, lesson)),
+            .map((lesson) => localizeLesson(locale, language.slug, lesson, true)),
         }))
         .filter((unit) => unit.lessons.length > 0);
 
@@ -144,8 +145,13 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
 
   return (
     <>
-      <SiteHeader username={profile?.user?.username} avatarUrl={profile?.user?.avatarUrl} locale={locale} />
-      <main className="page-shell profile-page">
+      <SiteHeader
+        username={profile?.user?.username}
+        avatarUrl={profile?.user?.avatarUrl}
+        currentStreak={profile?.currentStreak ?? null}
+        locale={locale}
+      />
+      <main id="main-content" tabIndex={-1} className="page-shell profile-page">
         <div className="breadcrumbs">
           <Link href={localizedPath(locale)}>{t.home}</Link>
           <span aria-hidden="true">/</span>
@@ -276,7 +282,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
                       } as CSSProperties}
                     >
                       <div className="profile-course-top">
-                        <span className="language-mark">{language.mark}</span>
+                        <span className="language-mark" aria-hidden="true"><LanguageLogo slug={language.slug} /></span>
                         <span className="profile-status-pill">{statusLabel}</span>
                       </div>
                       <strong style={{ color: "var(--ui-heading)", fontFamily: "var(--display)", fontSize: "1.0625rem" }}>

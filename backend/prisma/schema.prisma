@@ -190,6 +190,7 @@ model Concept {
   slug        String   @unique // Ej: "variables-y-memoria"
   title       String
   description String
+  translations Json @default("{}")
   orderIndex  Int      // Para armar el mapa de aprendizaje general
   isArchived  Boolean  @default(false)
 
@@ -204,6 +205,7 @@ model Language {
   slug        String   @unique // Ej: "python"
   name        String
   version     String   // Versión del execution engine
+  translations Json @default("{}")
   
   lessons     Lesson[]
   unitExams   UnitExam[]
@@ -218,6 +220,7 @@ model Lesson {
   title       String
   type        LessonType // INTRO, DEMO, EXERCISE, BOSS
   content     Json       // Instrucciones, código inicial, aserciones
+  translations Json @default("{}")
   xpReward    Int        @default(10)
   orderIndex  Int        @default(0)
   isArchived  Boolean    @default(false)
@@ -255,6 +258,7 @@ model UnitExam {
   xpReward        Int      @default(100)
   theoryQuestions Json
   practicalTasks  Json
+  translations Json @default("{}")
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 

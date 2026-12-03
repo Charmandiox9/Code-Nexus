@@ -240,7 +240,7 @@ const data = {
             "hint": "Pon `length >= 180` dentro de la CTE y `FROM peliculas_largas` en el `SELECT` final.",
             "initialCode": "WITH peliculas_largas AS (\n  SELECT film_id, rating\n  FROM film\n  WHERE ____\n)\nSELECT rating, COUNT(*) AS cantidad\nFROM ____\nGROUP BY rating\nORDER BY rating ASC;",
             "expectedOutput": "rating,cantidad\nG,10\nNC-17,11\nPG,4\nPG-13,12\nR,9",
-            "referenceSolution": "WITH peliculas_largas AS (\n  SELECT film_id, rating\n  FROM film\n  WHERE length >= 180\n)\nSELECT rating, COUNT(*) AS cantidad\nFROM peliculas_largas\nGROUP BY rating\nORDER BY rating ASC;",
+            "referenceSolution": "WITH peliculas_largas AS (\n  SELECT film_id, rating\n  FROM film\n  WHERE length >= 180\n)\nSELECT rating, COUNT(*) AS cantidad\nFROM peliculas_largas\nGROUP BY rating\nORDER BY rating::text ASC;",
             "mustContain": [
               "WITH peliculas_largas AS",
               "length >= 180",
@@ -270,7 +270,7 @@ const data = {
             "hint": "Elimina `, SUM(amount)` de la segunda lista `SELECT` para que ambas ramas proyecten únicamente `customer_id`.",
             "initialCode": "-- Corrige las columnas para que INTERSECT sea válido\nSELECT customer_id FROM rental GROUP BY customer_id HAVING COUNT(*) >= 42\nINTERSECT\nSELECT customer_id, SUM(amount) FROM payment GROUP BY customer_id HAVING SUM(amount) >= 190\nORDER BY customer_id ASC;",
             "expectedOutput": "customer_id\n144\n148\n526",
-            "referenceSolution": "SELECT customer_id FROM rental GROUP BY customer_id HAVING COUNT(*) >= 42\nINTERSECT\nSELECT customer_id, SUM(amount) FROM payment GROUP BY customer_id HAVING SUM(amount) >= 190\nORDER BY customer_id ASC;",
+            "referenceSolution": "SELECT customer_id FROM rental GROUP BY customer_id HAVING COUNT(*) >= 42\nINTERSECT\nSELECT customer_id FROM payment GROUP BY customer_id HAVING SUM(amount) >= 190\nORDER BY customer_id ASC;",
             "mustContain": [
               "INTERSECT",
               "HAVING COUNT(*) >= 42",

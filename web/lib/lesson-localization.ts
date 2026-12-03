@@ -1,5 +1,12 @@
 import type { Lesson } from "@/lib/backend";
 import type { Locale } from "@/lib/i18n";
+import { htmlCssHtmlLessons, htmlCssCssLessons } from "./lesson-localization-data/html-css";
+import { typescriptLessonCopy, javaLessonCopy } from "./lesson-localization-data/typescript-java";
+import { cLessonCopy, cppLessonCopy } from "./lesson-localization-data/c-cpp";
+import { pythonJavascriptLessonCopy } from "./lesson-localization-data/python-javascript";
+import { rustSqlLessonCopies } from "./lesson-localization-data/rust-sql";
+import { expressCtfLessons } from "./lesson-localization-data/express-ctf";
+import { goScientificLessonCopy } from "./lesson-localization-data/go-scientific";
 
 type LessonCopy = { sourceTitle: string; title: string; theory: string; instructions: string };
 
@@ -60,9 +67,105 @@ const englishLessons: Record<string, LessonCopy[]> = {
     { sourceTitle: "Filtrar filas con WHERE", title: "Filter rows with WHERE", theory: "`WHERE` keeps only rows that meet a condition. Here, the condition compares an actor's ID with a number.", instructions: "Complete the condition to show the `first_name` of the actor whose `actor_id` is 5." },
     { sourceTitle: "Combinar selección y filtro", title: "Combine selection and filtering", theory: "You can select multiple columns and filter rows in the same query.", instructions: "Complete the query to select the requested actor information and filter it with a `WHERE` condition." },
   ],
+  html: [
+    { sourceTitle: "Anatom\u00eda de un documento HTML5", title: "Anatomy of an HTML5 document", theory: "An HTML5 document is a nested tree. `<!DOCTYPE html>` enables standards mode; `<html lang>` identifies the content language; `<head>` holds metadata, while `<body>` contains visible, interactive content. Put the UTF-8 declaration near the start of `<head>`.", instructions: "Review the required structure of a valid HTML5 document and the role of each section." },
+    { sourceTitle: "Jerarqu\u00eda de encabezados, p\u00e1rrafos y \u00e9nfasis sem\u00e1ntico", title: "Heading hierarchy, paragraphs, and semantic emphasis", theory: "Headings describe the page outline, paragraphs group prose, and semantic emphasis conveys meaning. Nest headings in a logical order and use emphasis elements for meaning rather than appearance alone.", instructions: "Structure the content with a logical heading hierarchy, paragraphs, and semantic emphasis." },
+    { sourceTitle: "Enlaces, navegaci\u00f3n relativa y anclas", title: "Links, relative navigation, and anchors", theory: "An anchor navigates to the URL in `href`. Relative URLs point within a site, and a fragment such as `#details` targets an element with a matching `id`. Link text should describe its destination.", instructions: "Complete the relative links and fragment target so users can navigate to the requested page sections." },
+    { sourceTitle: "Im\u00e1genes accesibles y figuras", title: "Accessible images and figures", theory: "Alternative text communicates an image's purpose. Use `<figure>` and `<figcaption>` when an image and its caption form one unit; use empty alternative text for decorative images.", instructions: "Add the image description and caption using the appropriate accessible HTML elements." },
+    { sourceTitle: "Listas ordenadas, desordenadas y de descripci\u00f3n", title: "Ordered, unordered, and description lists", theory: "Use `<ol>` when item order matters, `<ul>` for an unordered group, and `<dl>` for terms paired with descriptions. Nest list items inside their parent list to keep the document structure valid.", instructions: "Choose and complete the list structures that match the content and keep nested items valid." },
+  ],
+  css: [
+    { sourceTitle: "Reglas CSS, selectores b\u00e1sicos (elemento, .clase, #id) y agrupaci\u00f3n", title: "CSS rules, basic selectors (element, .class, #id), and grouping", theory: "A CSS rule pairs a selector with declarations inside braces. Type selectors target elements, class selectors are reusable, and ID selectors target a unique element. Group selectors with commas when they share declarations.", instructions: "Style the provided elements with the appropriate type, class, and ID selectors." },
+    { sourceTitle: "Combinadores y selectores de atributo ( , >, +, ~, [attr=\"val\"])", title: "Combinators and attribute selectors (space, >, +, ~, [attr=\"value\"])", theory: "Combinators express relationships between elements: a space selects descendants, `>` direct children, `+` the next sibling, and `~` later siblings. Attribute selectors match elements by values or prefixes.", instructions: "Use the requested relationship and attribute selectors to target only the matching elements." },
+    { sourceTitle: "Pseudoclases de estado/estructura y pseudoelementos (:hover, :focus-visible, :nth-child, ::before, ::after)", title: "State and structural pseudo-classes and pseudo-elements (:hover, :focus-visible, :nth-child, ::before, ::after)", theory: "Pseudo-classes select elements by state or position, such as `:hover`, `:focus-visible`, and `:nth-child()`. Pseudo-elements such as `::before` and `::after` style generated content without adding markup.", instructions: "Apply the requested pseudo-class and pseudo-element while preserving visible keyboard focus." },
+    { sourceTitle: "Cascada, herencia, especificidad y selectores modernos (!important, inherit, :where(), :is())", title: "Cascade, inheritance, specificity, and modern selectors (!important, inherit, :where(), :is())", theory: "The cascade resolves competing declarations using origin, importance, specificity, and source order. Inherited values flow from ancestors; `:where()` adds zero specificity, while `:is()` takes the specificity of its most specific argument.", instructions: "Resolve the style conflict using inheritance, specificity, and cascade order." },
+    { sourceTitle: "El modelo de caja y box-sizing: border-box (content, padding, border, margin y colapso de m\u00e1rgenes)", title: "The box model and box-sizing: border-box (content, padding, border, margin, and margin collapse)", theory: "The box model consists of content, padding, border, and margin. With `box-sizing: border-box`, the declared size includes padding and border; vertical margins may collapse between block elements.", instructions: "Set the requested dimensions and spacing, accounting for border-box sizing and margin collapse." },
+  ],
+  go: [
+    { sourceTitle: "Anatom\u00eda de `package main`, `import \"fmt\"` y `fmt.Println` / `fmt.Printf`", title: "Anatomy of `package main`, `import \"fmt\"`, and `fmt.Println` / `fmt.Printf`", theory: "An executable Go program uses `package main`, imports needed packages, and starts in `func main()`. `fmt.Println` separates arguments with spaces and adds a newline; `fmt.Printf` uses format verbs.", instructions: "Review the required program structure and compare `fmt.Println` with `fmt.Printf`." },
+    { sourceTitle: "Variables (`var`, `:=`), valores cero y constantes (`const`, `iota`)", title: "Variables (`var`, `:=`), zero values, and constants (`const`, `iota`)", theory: "Use `var` or short declaration `:=` for variables inside functions. Uninitialized variables receive their type zero value. Constants use `const`, and `iota` can generate consecutive constant values.", instructions: "Declare the requested variables and constants, then display their values." },
+    { sourceTitle: "Tipos b\u00e1sicos (`int`, `float64`, `bool`, `string` UTF-8, `rune`) y conversiones expl\u00edcitas", title: "Basic types (`int`, `float64`, `bool`, UTF-8 `string`, `rune`) and explicit conversions", theory: "Go has distinct types including `int`, `float64`, `bool`, and `string`. Convert explicitly between numeric types. A `rune` represents a Unicode code point, while a string is UTF-8 encoded.", instructions: "Use the requested basic types and explicit conversion to produce the expected result." },
+    { sourceTitle: "Operadores, alcance y utilidades de texto del paquete `strings`", title: "Operators, scope, and text utilities from the `strings` package", theory: "Operators combine values and comparisons produce booleans. Variables declared in a block have that block scope. The standard `strings` package provides helpers for common text transformations and checks.", instructions: "Complete the expression and use the appropriate `strings` helper to produce the requested output." },
+    { sourceTitle: "Condicionales `if` con sentencia corta y `switch` moderno", title: "`if` conditionals with short statements and modern `switch`", theory: "Go `if` can include a short initialization statement whose scope is limited to the conditional. `switch` selects a matching case and does not fall through by default.", instructions: "Complete the conditional branches so each input produces the requested result." },
+  ],
+  "python-cientifico": [
+    { sourceTitle: "Creaci\u00f3n de arreglos cient\u00edficos y tipos NumPy", title: "Creating scientific arrays and NumPy data types", theory: "NumPy arrays store typed values in a structured form. Create arrays with functions such as `np.array` and inspect `dtype` and `shape` to understand their data and dimensions.", instructions: "Create the requested NumPy array and inspect its values, shape, and data type." },
+    { sourceTitle: "Indexaci\u00f3n booleana, m\u00e1scaras y `np.where`", title: "Boolean indexing, masks, and `np.where`", theory: "A boolean mask selects array elements whose corresponding condition is true. `np.where` can choose values based on a condition while keeping the operation vectorized.", instructions: "Build a boolean mask for the stated condition and use it to select or classify matching values." },
+    { sourceTitle: "Broadcasting y funciones universales", title: "Broadcasting and universal functions", theory: "Broadcasting lets NumPy apply an operation to compatible array shapes without manually repeating values. Universal functions operate element by element.", instructions: "Use broadcasting and the requested NumPy function to calculate every array element." },
+    { sourceTitle: "`reshape`, apilamiento y estad\u00edstica descriptiva", title: "`reshape`, stacking, and descriptive statistics", theory: "`reshape` changes array dimensions without changing its data when the element count is compatible. Stacking combines arrays along an axis, and descriptive functions summarize values.", instructions: "Reshape and combine the arrays, then calculate the requested descriptive statistic." },
+    { sourceTitle: "Vectores, normas, producto punto y similitud coseno", title: "Vectors, norms, dot products, and cosine similarity", theory: "Vector norms measure magnitude, the dot product combines corresponding components, and cosine similarity compares direction. NumPy provides vectorized operations for these calculations.", instructions: "Calculate the requested vector magnitude, dot product, or cosine similarity with NumPy." },
+  ],
+  "express-node": [
+    { sourceTitle: "Arquitectura as\u00edncrona de Node 20, process y EventEmitter", title: "Node 20 asynchronous architecture, process, and EventEmitter", theory: "Node.js runs JavaScript on an event loop and uses asynchronous APIs for I/O. The `process` object exposes runtime information; `EventEmitter` publishes and handles named events.", instructions: "Use process information and an event listener to produce the requested output." },
+    { sourceTitle: "Buffers y streams en memoria con pipeline", title: "In-memory buffers and streams with pipeline", theory: "A `Buffer` represents bytes, while streams process data in chunks. `pipeline` connects streams and handles completion and errors across the flow.", instructions: "Connect the provided streams with `pipeline` and process the byte data as requested." },
+    { sourceTitle: "Sistema de archivos as\u00edncrono con rutas relativas", title: "Asynchronous file system access with relative paths", theory: "Promise-based `node:fs` APIs read and write files without blocking the event loop. Resolve paths relative to a known directory and handle rejected operations explicitly.", instructions: "Use the asynchronous file API and the provided relative path to process the requested content." },
+    { sourceTitle: "Servidor HTTP nativo y prueba loopback controlada", title: "Native HTTP server and controlled loopback test", theory: "Node native HTTP can create a server that sends status codes, headers, and bodies. A loopback test keeps the request local to the running process.", instructions: "Complete the local HTTP handler and verify the response through the provided loopback check." },
+    { sourceTitle: "Aplicaci\u00f3n Express y m\u00e9todos HTTP con respuesta JSON", title: "Express application and HTTP methods with a JSON response", theory: "An Express application registers handlers for HTTP methods and paths. A route can send a JSON response with `res.json()`.", instructions: "Create the requested Express route and return the expected JSON response." },
+  ],
+  "ciberseguridad-ctf": [
+    { sourceTitle: "Hacking \u00e9tico responsable, tr\u00edada CIA y anatom\u00eda de un reto CTF (`FLAG{...}`)", title: "Responsible ethical hacking, the CIA triad, and CTF challenge anatomy (`FLAG{...}`)", theory: "Ethical assessment requires explicit authorization, a defined scope, and responsible disclosure. The CIA triad describes confidentiality, integrity, and availability. A lab flag is an opaque token supplied by the exercise.", instructions: "Classify the example with the CIA triad and validate only the synthetic flag format provided by this offline lab." },
+    { sourceTitle: "Reconocimiento de archivos y logs en el workspace del laboratorio", title: "File and log reconnaissance in the lab workspace", theory: "Local reconnaissance identifies artifacts and metadata. Enumerate only the assigned workspace, keep resolved paths beneath its root, and inspect logs as text without executing their contents.", instructions: "List synthetic workspace files and filter requested log events while keeping paths inside the lab root." },
+    { sourceTitle: "Codificaciones esenciales: ASCII, Hex, Base64 y URL encoding", title: "Essential encodings: ASCII, hex, Base64, and URL encoding", theory: "ASCII maps characters to values; hexadecimal represents bytes, while Base64 and URL encoding provide reversible representations. Encoding does not provide confidentiality.", instructions: "Encode or decode the small provided artifact with the standard library, distinguishing representation from encryption." },
+    { sourceTitle: "An\u00e1lisis HTTP controlado en laboratorio", title: "Controlled HTTP analysis in the lab", theory: "HTTP messages contain a method, path, headers, and body. This lab uses only a loopback probe to its temporary local server; it has no configurable host or external traffic.", instructions: "Inspect the represented HTTP request and response, then use the local health check to verify the result." },
+    { sourceTitle: "Cifrados cl\u00e1sicos: C\u00e9sar y XOR con clave repetida", title: "Classical ciphers: Caesar and repeating-key XOR", theory: "A Caesar cipher shifts letters through a small alphabet; repeating-key XOR combines each byte with a repeated key. Both are weak educational transformations, not protection for real data.", instructions: "Reverse the provided educational transformation on the synthetic message within the local lab." },
+  ],
 };
 
 const englishConcepts: Record<string, { title: string; description: string }[]> = {
+  html: [
+    { title: "HTML5 fundamentals", description: "Master HTML5 document anatomy, heading hierarchy, semantic emphasis, safe links, and accessible images with figures." },
+    { title: "Semantic structure and lists", description: "Use ordered, unordered, and description lists, valid nesting, semantic page regions, and specialized text semantics." },
+    { title: "Accessible data tables", description: "Build semantic tables with captions, headers, sections, scopes, merged cells, header associations, and accessible scrolling." },
+    { title: "Modern forms and native validation", description: "Build accessible HTML5 forms with associated labels, typed inputs, selection controls, fieldsets, declarative validation, and help text." },
+    { title: "Multimedia and secure embedding", description: "Use native audio and video with captions, responsive images, lazy loading, secure frames, and semantic inline SVG." },
+    { title: "Web accessibility and technical SEO", description: "Support keyboard navigation and ARIA, add essential SEO metadata, and provide structured data with JSON-LD." },
+    { title: "Modern HTML, native interaction, and architecture", description: "Use native disclosures and dialogs, reusable fragments and data attributes, and optimize document performance." },
+  ],
+  css: [
+    { title: "Fundamentals and the cascade", description: "Master CSS rules, basic and attribute selectors, combinators, pseudo-classes, pseudo-elements, inheritance, and specificity." },
+    { title: "Box model, units, and flow", description: "Work with the box model, border-box sizing, margin collapse, relative units, fluid type, display, and overflow." },
+    { title: "Color, typography, and visual themes", description: "Use modern color models, accessible contrast, web typography, custom properties, and synchronized light and dark themes." },
+    { title: "One-dimensional layout with Flexbox", description: "Align and distribute items with Flexbox axes, gaps, wrapping, sizing controls, and production layout patterns." },
+    { title: "Two-dimensional layout with CSS Grid", description: "Build two-dimensional layouts with flexible tracks, named areas, automatic responsive grids, alignment, and subgrid." },
+    { title: "Positioning, responsive design, and motion", description: "Use positioning and stacking, mobile-first media and container queries, transitions, keyframes, and reduced-motion preferences." },
+    { title: "Modern CSS architecture without frameworks", description: "Use cascade layers, relational selectors, accessible touch targets, focus states, logical properties, and a small CSS design system." },
+  ],
+  go: [
+    { title: "Getting started with Go", description: "Move from Go fundamentals toward idiomatic, deterministic Go programs." },
+    { title: "Control flow and functions", description: "Make decisions, iterate, and organize code with Go conditionals, loops, functions, and closures." },
+    { title: "Collections and efficient data handling", description: "Work efficiently with arrays, slices, maps, Unicode strings, and the standard library." },
+    { title: "Structs, pointers, and methods", description: "Model data with structs, use pointers safely, define methods, and organize packages." },
+    { title: "Interfaces and idiomatic error handling", description: "Compose behavior with interfaces and handle errors as values using Go's standard patterns." },
+    { title: "Generics and practical standard library", description: "Use generic constraints, file APIs, JSON serialization, and regular expressions." },
+    { title: "Concurrency, synchronization, and Go testing", description: "Coordinate goroutines with channels, contexts, synchronization primitives, and deterministic checks." },
+  ],
+  "python-cientifico": [
+    { title: "NumPy and vectorized scientific computing", description: "Create homogeneous arrays, filter measurements, apply vectorized operations, and summarize signals by axis." },
+    { title: "Numerical linear algebra", description: "Measure vector magnitudes, transform matrices, and solve linear systems with stable numerical tools." },
+    { title: "Tabular analysis with Pandas", description: "Build scientific tables, filter and clean data, aggregate groups, and combine measurements." },
+    { title: "Scientific visualization with Matplotlib", description: "Create reproducible figures with Figure and Axes, clear charts, multiple panels, and safe PNG export." },
+    { title: "Probability, simulation, and statistics", description: "Run reproducible simulations and describe distributions, associations, and uncertainty with SciPy." },
+    { title: "Numerical methods with SciPy", description: "Interpolate measurements, fit models, find roots, optimize functions, and integrate dynamic systems." },
+    { title: "Reproducible scientific workflow", description: "Read and write controlled files, analyze time series, and present reproducible conclusions with a model and figure." },
+  ],
+  "express-node": [
+    { title: "Node.js backend fundamentals", description: "Understand the event loop, streams, files, and native HTTP." },
+    { title: "Getting started with Express", description: "Build REST routes with parameters, status codes, and JSON responses." },
+    { title: "Middleware and error handling", description: "Compose middleware, carry request context, and centralize error handling." },
+    { title: "Modular REST architecture", description: "Organize routers and application layers, validate input, and paginate deterministically." },
+    { title: "Persistence and data handling", description: "Build CRUD repositories, write JSON atomically, and use parameterized queries." },
+    { title: "Security and authentication in Express", description: "Apply defensive limits, password hashing, signed tokens, roles, and rate limiting." },
+    { title: "Testing, observability, and an API project", description: "Test integrations, correlate logs, and build a small REST API." },
+  ],
+  "ciberseguridad-ctf": [
+    { title: "Responsible ethical hacking, the CIA triad, and CTF challenge anatomy (`FLAG{...}`)", description: "Learn authorization and scope, the confidentiality, integrity, and availability triad, and synthetic flag validation." },
+    { title: "Classical ciphers, hashing, and randomness", description: "Study educational ciphers, hashes, HMAC, and secure token generation with local synthetic data." },
+    { title: "SQL injection in in-memory SQLite", description: "Recognize unsafe SQL concatenation and practice parameterized queries in a local in-memory database." },
+    { title: "Path traversal confined to the workspace", description: "Understand path traversal and related access-control risks within a bounded lab workspace." },
+    { title: "JWT anatomy and algorithm validation in a local simulator", description: "Inspect token structure and validate signatures, algorithms, and claims in an offline simulator." },
+    { title: "Finding secrets in fictional configurations", description: "Review fictional configuration and logs, detect exposed secrets, and apply defensive handling." },
+    { title: "CTF mission 1: web chain, SQL injection, and JWT in a simulated app", description: "Apply lab concepts in a simulated application and connect findings with defensive remediations." },
+  ],
   python: [
     { title: "Python fundamentals", description: "Display text, store values, calculate, and build simple messages." },
     { title: "Conditions and decisions", description: "Compare values and choose which instructions to run with `if`, `elif`, and `else`." },
@@ -137,20 +240,37 @@ const englishConcepts: Record<string, { title: string; description: string }[]> 
   ],
 };
 
-export function localizeLesson(locale: Locale, language: string, lesson: Lesson): Lesson {
-  if (locale !== "en") return lesson;
-  const copy = englishLessons[language]?.find((entry) => entry.sourceTitle === lesson.title);
+export function localizeLesson(locale: Locale, language: string, lesson: Lesson, backendLocalized = false): Lesson {
+  if (locale !== "en" || backendLocalized) return lesson;
+  const extraLessonCopies: Record<string, LessonCopy[]> = {
+    html: htmlCssHtmlLessons,
+    css: htmlCssCssLessons,
+    typescript: typescriptLessonCopy,
+    java: javaLessonCopy,
+    c: cLessonCopy,
+    cpp: cppLessonCopy,
+    python: pythonJavascriptLessonCopy.python,
+    javascript: pythonJavascriptLessonCopy.javascript,
+    rust: rustSqlLessonCopies.rust,
+    sql: rustSqlLessonCopies.sql,
+    "express-node": expressCtfLessons["express-node"],
+    "ciberseguridad-ctf": expressCtfLessons["ciberseguridad-ctf"],
+    go: goScientificLessonCopy.go,
+    "python-cientifico": goScientificLessonCopy["python-cientifico"],
+  };
+  const copy = englishLessons[language]?.find((entry) => entry.sourceTitle === lesson.title)
+    ?? extraLessonCopies[language]?.find((entry) => entry.sourceTitle === lesson.title);
   if (!copy) return lesson;
   return {
     ...lesson,
     title: copy.title,
-    content: lesson.content?.exercises?.length || !lesson.content
+    content: !lesson.content
       ? lesson.content
       : { ...lesson.content, theory: copy.theory, instructions: copy.instructions },
   };
 }
 
-export function localizeFirstConcept<T extends { title: string; description: string; orderIndex: number }>(locale: Locale, language: string, concept: T): T {
-  const copy = locale === "en" ? englishConcepts[language]?.[concept.orderIndex - 1] : undefined;
+export function localizeFirstConcept<T extends { title: string; description: string; orderIndex: number }>(locale: Locale, language: string, concept: T, backendLocalized = false): T {
+  const copy = locale === "en" && !backendLocalized ? englishConcepts[language]?.[concept.orderIndex - 1] : undefined;
   return copy ? { ...concept, ...copy } : concept;
 }

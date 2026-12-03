@@ -5,10 +5,11 @@ import { localizedPath, messages, type Locale } from "@/lib/i18n";
 import { LocaleSwitcher } from "@/app/components/locale-switcher";
 import { ThemeToggle } from "@/app/components/theme-toggle";
 import { BrandIdentity } from "@/app/components/brand-identity";
+import { LanguageLogo } from "@/app/components/language-logo";
 
-type Props = { username?: string | null; avatarUrl?: string | null; locale?: Locale };
+type Props = { username?: string | null; avatarUrl?: string | null; currentStreak?: number | null; locale?: Locale };
 
-export function SiteHeader({ username, avatarUrl, locale = "es" }: Props) {
+export function SiteHeader({ username, avatarUrl, currentStreak, locale = "es" }: Props) {
   const t = messages(locale);
 
   return (
@@ -41,17 +42,44 @@ export function SiteHeader({ username, avatarUrl, locale = "es" }: Props) {
                     aria-hidden="true"
                     style={{ marginLeft: "auto" }}
                   >
-                    {lang.mark}
+                    <LanguageLogo slug={lang.slug} />
                   </span>
                 </Link>
               ))}
             </div>
           </details>
+          <Link href={localizedPath(locale, "/sandbox")}>{t.sandboxNav}</Link>
           {username && <Link href={localizedPath(locale, "/perfil")}>{t.profile}</Link>}
         </nav>
         <div className="header-account">
           {username ? (
             <>
+              {typeof currentStreak === "number" && (
+                <Link
+                  className={`header-streak-pill${currentStreak > 0 ? " is-active" : ""}`}
+                  href={localizedPath(locale, "/perfil")}
+                  aria-label={`${t.streakHeaderAria}: ${currentStreak} ${currentStreak === 1 ? t.streakDaySingular : t.streakDayPlural}`}
+                  title={`${t.streakHeaderAria}: ${currentStreak} ${currentStreak === 1 ? t.streakDaySingular : t.streakDayPlural}`}
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+                  </svg>
+                  <span>{currentStreak}</span>
+                  <span className="header-streak-label">
+                    {currentStreak === 1 ? t.streakDaySingular : t.streakDayPlural}
+                  </span>
+                </Link>
+              )}
               <Link className="account-link" href={localizedPath(locale, "/perfil")} aria-label={`${t.profile}: ${username}`}>
                 {avatarUrl ? (
                   <img className="avatar" src={avatarUrl} alt="" />

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default function sitemap(): MetadataRoute.Sitemap {
   if (!publicSiteUrl()) return [];
   const entries: MetadataRoute.Sitemap = [];
-  for (const path of ["/", ...languages.map((language) => `/aprender/${language.slug}`)]) {
+  for (const path of ["/", "/sandbox", ...languages.map((language) => `/aprender/${language.slug}`)]) {
     const es = localizedUrl("es", path);
     const en = localizedUrl("en", path);
     if (!es || !en) continue;

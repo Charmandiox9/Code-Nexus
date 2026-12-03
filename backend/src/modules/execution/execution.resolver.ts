@@ -20,4 +20,15 @@ export class ExecutionResolver {
   ): Promise<ExecutionResult> {
     return this.executionService.executeCode({ ...input, userId: context.req!.user!.sub });
   }
+
+  @Mutation(() => ExecutionResult, {
+    name: 'resetSandboxSql',
+    description: 'Reinicia la base de datos aislada del sandbox SQL para el usuario autenticado',
+  })
+  @UseGuards(JwtAuthGuard)
+  async resetSandboxSql(
+    @Context() context: { req?: { user?: AuthenticatedUser } },
+  ): Promise<ExecutionResult> {
+    return this.executionService.resetSandboxSql({ userId: context.req!.user!.sub });
+  }
 }

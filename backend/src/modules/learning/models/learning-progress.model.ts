@@ -10,6 +10,9 @@ export class LessonExerciseProgress {
 
   @Field(() => [String])
   completedExercises: string[];
+
+  @Field(() => Date)
+  updatedAt: Date;
 }
 
 @ObjectType()

@@ -1,0 +1,32 @@
+import { makeUnit, type CtfLesson } from './common';
+const lessons:CtfLesson[]=[
+{title:'Caza de secretos en configuraciones ficticias',xp:100,objective:'Detecta marcadores de credenciales sintéticas con patrones acotados y redacta el valor antes de reportar.',theory:'La prevención combina gestores de secretos, rotación y escaneo de cambios. Regex ayuda a localizar formatos conocidos, pero puede generar falsos positivos y no demuestra exposición. Nunca copies credenciales reales al laboratorio ni imprimas valores detectados.',comparison:'Un patrón no reconoce todas las claves y puede marcar identificadores inocuos; confirma contexto sin revelar el secreto.',files:{'workspace/settings.sample':'TOKEN=demo-placeholder\nDEBUG=true\n'},mode:'patch',examples:[
+{code:'import re\nlineas=["TOKEN=demo-placeholder","DEBUG=true","API_KEY=sample-only"]\npatron=re.compile(r"(?i)(token|api_key)=")\nfor linea in lineas:\n    if patron.search(linea):\n        print(linea.split("=",1)[0]+"=[REDACTADO]")',output:'TOKEN=[REDACTADO]\nAPI_KEY=[REDACTADO]'},
+{code:'config={"debug":False,"secret_source":"environment"}\nprint("SEGURO" if config["secret_source"]=="environment" and not config["debug"] else "REVISAR")',output:'SEGURO'}],exercises:[
+{solution:'import re\nlinea="PASSWORD=synthetic-value"\nprint(re.sub(r"=.*","=[REDACTADO]",linea))',output:'PASSWORD=[REDACTADO]'},
+{solution:'claves=["DB_URL","API_TOKEN","LOG_LEVEL"]\nfor clave in claves:\n    if "TOKEN" in clave or "URL" in clave:\n        print(clave)',output:'DB_URL\nAPI_TOKEN'},
+{solution:'import re\nlineas=["DEBUG=false","secret=demo","PORT=8000"]\npatron=re.compile(r"(?i)secret=")\nprint(sum(bool(patron.search(x)) for x in lineas))',output:'1'},
+{solution:'valor="demo-placeholder"\nprint("NO_REPORTAR_VALOR" if valor.startswith("demo-") else "ROTAR_Y_REVISAR")',output:'NO_REPORTAR_VALOR'}]},
+{title:'Análisis forense de logs HTTP y autenticación',xp:105,objective:'Agrupa eventos sintéticos por cuenta y tiempo, identifica ráfagas de fallos y reconstruye una línea temporal reproducible.',theory:'Los registros permiten correlacionar eventos, detectar anomalías y preservar una cronología. Conserva timestamps con zona horaria, limita datos personales y distingue evidencia de inferencia. Una ráfaga puede indicar automatización, pero requiere contexto antes de atribuir causa.',comparison:'Un User-Agent aislado no identifica a una persona. Usa señales múltiples y minimiza la retención de datos.',files:{'workspace/auth.log':'10:01 login_fail user=demo\n10:02 login_fail user=demo\n10:03 login_ok user=demo'},mode:'flag',flag:'FLAG{linea_temporal_reconstruida}',examples:[
+{code:'eventos=[("10:02","fail","ana"),("10:01","fail","ana"),("10:03","ok","ana")]\nfor hora, estado, usuario in sorted(eventos):\n    print(hora, usuario, estado)',output:'10:01 ana fail\n10:02 ana fail\n10:03 ana ok'},
+{code:'lineas=["fail","fail","ok"]\nfallos=sum(x=="fail" for x in lineas)\nprint("REVISAR" if fallos>=2 else "NORMAL")',output:'REVISAR'}],exercises:[
+{solution:'eventos=[("10:05","WARN"),("10:02","INFO")]\nfor hora, nivel in sorted(eventos):\n    print(hora, nivel)',output:'10:02 INFO\n10:05 WARN'},
+{solution:'usuarios=["demo","demo","demo","guest"]\nprint(usuarios.count("demo"))',output:'3'},
+{solution:'logs=["GET /inicio 200","POST /login 401","POST /login 401"]\nprint(sum("401" in x for x in logs))',output:'2'},
+{solution:'eventos=["10:01 fallo","10:02 fallo","10:03 exito"]\nprint("RAFAGA" if sum("fallo" in x for x in eventos)>=2 else "SIN_RAFAGA")',output:'RAFAGA'}]},
+{title:'Lógica de negocio: cantidades, descuentos y estados',xp:110,objective:'Aplica invariantes de dominio antes de calcular precios y valida transiciones permitidas antes de cambiar el estado.',theory:'La lógica de negocio también requiere controles de seguridad. Rechaza cantidades negativas, limita descuentos acumulados y expresa estados permitidos como transiciones explícitas. Usa enteros en unidades monetarias mínimas para evitar errores de punto flotante.',comparison:'Validación en el cliente mejora la experiencia pero se puede omitir; invariantes deben comprobarse en la frontera del servidor.',mode:'patch',examples:[
+{code:'precio_cent=1250\ncantidad=2\nif precio_cent>=0 and 0<=cantidad<=20:\n    print(precio_cent*cantidad)',output:'2500'},
+{code:'transiciones={"nuevo":{"pagado"},"pagado":{"enviado"},"enviado":set()}\nactual="nuevo"\nprint("PERMITIDA" if "pagado" in transiciones[actual] else "BLOQUEADA")',output:'PERMITIDA'}],exercises:[
+{solution:'cantidad=-2\nprint("RECHAZADA" if cantidad<0 else "ACEPTADA")',output:'RECHAZADA'},
+{solution:'precio=400\ncantidad=3\nprint(precio*cantidad if 0<cantidad<=10 else "LIMITE")',output:'1200'},
+{solution:'descuentos=[10,15]\ntotal=min(sum(descuentos),20)\nprint(total)',output:'20'},
+{solution:'transiciones={"nuevo":{"pagado"},"pagado":{"enviado"}}\nactual="pagado"\nsiguiente="nuevo"\nprint("OK" if siguiente in transiciones.get(actual,set()) else "BLOQUEADA")',output:'BLOQUEADA'}]},
+{title:'Límites de memoria y validación de longitud',xp:115,objective:'Rechaza entradas demasiado largas y procesa bloques acotados para mantener un consumo de recursos predecible.',theory:'Un límite explícito de bytes evita que una entrada agote memoria o CPU. Valida antes de decodificar y usa lecturas acotadas; diferencia longitud en bytes de número de caracteres Unicode. Errores controlados deben evitar volcar datos sensibles.',comparison:'Truncar silenciosamente puede alterar identificadores o firmas; rechazar con límite claro mantiene semántica íntegra.',mode:'patch',examples:[
+{code:'entrada="A"*12\nlimite=16\nprint("ACEPTADA" if len(entrada.encode("utf-8"))<=limite else "DEMASIADO_LARGA")',output:'ACEPTADA'},
+{code:'datos=bytes(range(10))\nfor inicio in range(0,len(datos),4):\n    print(len(datos[inicio:inicio+4]))',output:'4\n4\n2'}],exercises:[
+{solution:'dato="nota"\nprint("OK" if len(dato.encode())<=8 else "LIMITE")',output:'OK'},
+{solution:'dato="á"*5\nprint(len(dato),len(dato.encode("utf-8")))',output:'5 10'},
+{solution:'limite=5\nentrada="abcdef"\nprint("RECHAZADA" if len(entrada)>limite else "ACEPTADA")',output:'RECHAZADA'},
+{solution:'datos=bytes(range(9))\nlimite=4\nprint(max(len(datos[i:i+limite]) for i in range(0,len(datos),limite)))',output:'4'}]},
+];
+export const unit6=makeUnit(6,'forense-logs-y-codigo-seguro','Forense de logs, lógica y código seguro','Detección local de secretos ficticios, cronologías, invariantes y límites de recursos.',0,lessons,250,2);

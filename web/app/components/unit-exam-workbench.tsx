@@ -7,6 +7,11 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { getLanguage } from "@/lib/catalog";
 import { localizeBackendMessage, messages, type Locale } from "@/lib/i18n";
 import { CodeBlock, RichContent } from "./rich-content";
+import { BrowserPreview } from "./browser-preview";
+import { ExecutionArtifacts, normalizeExecutionArtifacts } from "./execution-artifacts";
+import { CtfToolkitPanel, type CtfHttpProbe } from "./ctf-toolkit-panel";
+
+type LessonLabFile = { path: string; content: string };
 
 function InlineExamText({ source }: { source: string }) {
   return source.split(/(`[^`]+`)/g).map((part, index) =>
@@ -30,6 +35,8 @@ export type UnitExamPracticalTask = {
   hint: string;
   initialCode: string;
   expectedOutput: string;
+  previewHtml?: string | null;
+  labFiles?: LessonLabFile[] | null;
 };
 
 export type UnitExam = {
@@ -116,9 +123,11 @@ export function UnitExamWorkbench({
   const [draftLoaded, setDraftLoaded] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [running, setRunning] = useState(false);
-  const [output, setOutput] = useState(t.outputPlaceholder);
+  const [output, setOutput] = useState<string>(t.outputPlaceholder);
   const [resultState, setResultState] = useState<"idle" | "success" | "incorrect" | "error">("idle");
   const [feedback, setFeedback] = useState("");
+  const [artifacts, setArtifacts] = useState<ReturnType<typeof normalizeExecutionArtifacts>>([]);
+  const [validatedFlagIds, setValidatedFlagIds] = useState<string[]>([]);
 
   const draftKey = activeTask ? `codenexus-exam-draft:${accountId}:${exam.id}:${activeTask.id}` : "";
 
@@ -187,7 +196,7 @@ export function UnitExamWorkbench({
       const response = await fetch("/api/exams/theory", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ examId: exam.id, answers: formattedAnswers }),
+        body: JSON.stringify({ examId: exam.id, answers: formattedAnswers, locale }),
       });
       const payload = await response.json();
 
@@ -234,6 +243,7 @@ export function UnitExamWorkbench({
     setOutput(t.outputPlaceholder);
     setResultState("idle");
     setFeedback("");
+    setArtifacts([]);
   }
 
   function resetTaskEditor() {
@@ -247,13 +257,15 @@ export function UnitExamWorkbench({
     setOutput(t.outputPlaceholder);
     setResultState("idle");
     setFeedback("");
+    setArtifacts([]);
   }
 
-  async function runPractical(source = code) {
+  async function runPractical(source = code, options?: { flagSubmission?: string; httpProbe?: CtfHttpProbe }) {
     if (!activeTask || running) return;
     setRunning(true);
     setResultState("idle");
     setFeedback("");
+    setArtifacts([]);
     setOutput(t.sending);
     try {
       const response = await fetch("/api/execute", {
@@ -264,9 +276,13 @@ export function UnitExamWorkbench({
           language,
           examId: exam.id,
           taskId: activeTask.id,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          ...(options?.flagSubmission ? { flagSubmission: options.flagSubmission } : {}),
+          ...(options?.httpProbe ? { httpProbe: options.httpProbe } : {}),
         }),
       });
       const result = await response.json();
+      setArtifacts(normalizeExecutionArtifacts(result.artifacts));
       if (response.status === 401) {
         setOutput(t.sessionExpired);
         setResultState("error");
@@ -289,6 +305,9 @@ export function UnitExamWorkbench({
       setFeedback(typeof result.feedback === "string" ? localizeBackendMessage(result.feedback, locale) : "");
 
       if (success) {
+        if (result.flagValidated === true) {
+          setValidatedFlagIds((previous) => previous.includes(activeTask.id) ? previous : [...previous, activeTask.id]);
+        }
         const serverPassed = Array.isArray(result.passedPracticals)
           ? result.passedPracticals.filter((id: unknown): id is string => typeof id === "string")
           : [];
@@ -578,6 +597,15 @@ export function UnitExamWorkbench({
                 )}
               </div>
 
+              {language === "ciberseguridad-ctf" && (
+                <CtfToolkitPanel
+                  locale={locale}
+                  labFiles={activeTask.labFiles}
+                  flagsFound={validatedFlagIds.length}
+                  onSubmitFlag={(flag) => void runPractical(code, { flagSubmission: flag })}
+                  onHttpProbe={(httpProbe) => void runPractical(code, { httpProbe })}
+                />
+              )}
               <section className="workbench" aria-label={`${t.editorName}: ${activeTask.title}`}>
                 <div className="expected-output">
                   <span>{t.expected}</span>
@@ -601,6 +629,9 @@ export function UnitExamWorkbench({
                   onChange={setCode}
                   onRun={runPractical}
                 />
+                {(language === "html" || language === "css") && (
+                  <BrowserPreview language={language} code={code} previewHtml={activeTask.previewHtml} locale={locale} />
+                )}
                 <p className="editor-hint" id="editor-hint">
                   {locale === "es"
                     ? "Tab sangra · Mayús + Tab reduce sangría · Esc y luego Tab sale del editor · Ctrl o ⌘ + Enter ejecuta."
@@ -624,6 +655,7 @@ export function UnitExamWorkbench({
                   <pre>{output}</pre>
                   {feedback && <p className="terminal-feedback">{feedback}</p>}
                 </div>
+                <ExecutionArtifacts artifacts={artifacts} locale={locale} />
                 <div className="run-row">
                   <button className="run-button" type="button" onClick={() => void runPractical()} disabled={running}>
                     <span aria-hidden="true">{running ? "◌" : "▶"}</span> {running ? t.running : t.run}

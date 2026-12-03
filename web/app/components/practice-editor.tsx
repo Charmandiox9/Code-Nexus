@@ -12,14 +12,23 @@ import { rust } from "@codemirror/lang-rust";
 import { cpp } from "@codemirror/lang-cpp";
 import { java } from "@codemirror/lang-java";
 import { sql, PostgreSQL } from "@codemirror/lang-sql";
+import { html } from "@codemirror/lang-html";
+import { css } from "@codemirror/lang-css";
+import { go } from "@codemirror/lang-go";
 import { oneDark } from "@codemirror/theme-one-dark";
 
 const grammars = {
   c: cpp,
   cpp,
+  css,
+  html,
+  go,
   java,
   javascript,
+  "express-node": javascript,
   python,
+  "ciberseguridad-ctf": python,
+  "python-cientifico": python,
   rust,
   sql: () => sql({ dialect: PostgreSQL }),
   typescript: () => javascript({ typescript: true }),
@@ -43,7 +52,7 @@ export function PracticeEditor({ language, label, value, readOnly = false, onCha
   useEffect(() => {
     if (!mount.current) return;
     const grammar = grammars[language as keyof typeof grammars];
-    const width = ["javascript", "typescript", "sql"].includes(language) ? 2 : 4;
+    const width = ["javascript", "express-node", "typescript", "sql"].includes(language) ? 2 : 4;
     const editor = new EditorView({
       parent: mount.current,
       state: EditorState.create({

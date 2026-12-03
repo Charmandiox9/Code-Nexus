@@ -7,6 +7,7 @@ import {
   LessonExerciseSeed,
   SeederFunction,
 } from './types';
+import { evaluateBrowserCode } from '../../src/modules/execution/browser-evaluator';
 
 const SUPPORTED_LANGUAGES = [
   'python',
@@ -17,6 +18,12 @@ const SUPPORTED_LANGUAGES = [
   'cpp',
   'rust',
   'sql',
+  'html',
+  'css',
+  'go',
+  'python-cientifico',
+  'express-node',
+  'ciberseguridad-ctf',
 ] as const;
 
 type LanguageSlug = (typeof SUPPORTED_LANGUAGES)[number];
@@ -35,6 +42,12 @@ const SEEDERS: Record<LanguageSlug, () => SeederFunction> = {
   cpp: () => require('./cpp').getCppSeed,
   rust: () => require('./rust').getRustSeed,
   sql: () => require('./sql').getSqlSeed,
+  html: () => async () => require('./html').getHtmlSeed(),
+  css: () => async () => require('./css').getCssSeed(),
+  go: () => async () => require('./go').getGoSeed(),
+  'python-cientifico': () => require('./python-cientifico').getPythonScientificSeed,
+  'express-node': () => async () => require('./express-node').expressNodeSeed,
+  'ciberseguridad-ctf': () => require('./ciberseguridad-ctf').getCiberseguridadCtfSeed,
 };
 
 type PracticeTaskSpec = LessonExerciseSeed | ExamPracticalTaskSeed;
@@ -55,6 +68,13 @@ interface RunnableCheck {
   language: LanguageSlug;
   code: string;
   expectedOutput: string;
+  previewHtml?: string;
+  hiddenValidation?: unknown;
+  mustContain?: string[];
+  mustNotContain?: string[];
+  requireArtifact?: boolean;
+  httpProbe?: { method: string; path: string; headers?: Array<{ name: string; value: string }>; body?: string };
+  expectedFlag?: string;
 }
 
 interface CheckResult {
@@ -222,6 +242,49 @@ function validateHiddenValidation(hv: unknown, label: string, errors: string[]):
     errors.push(`${label}: hiddenValidation must be an object`);
     return;
   }
+  if (hv.requireArtifact !== undefined && typeof hv.requireArtifact !== 'boolean') {
+    errors.push(`${label}: hiddenValidation.requireArtifact must be a boolean`);
+  }
+  if (hv.ctfMode !== undefined && !['flag', 'patch', 'dual', 'http-probe'].includes(String(hv.ctfMode))) {
+    errors.push(`${label}: hiddenValidation.ctfMode must be flag, patch, dual, or http-probe`);
+  }
+  const isCtf = ['flag', 'patch', 'dual', 'http-probe'].includes(String(hv.ctfMode));
+  if (hv.expectedFlag !== undefined && (typeof hv.expectedFlag !== 'string' || !/^FLAG\{[A-Za-z0-9_-]{1,64}\}$/.test(hv.expectedFlag))) {
+    errors.push(`${label}: hiddenValidation.expectedFlag must use FLAG{token} format`);
+  }
+  if ((hv.ctfMode === 'flag' || hv.ctfMode === 'dual') && hv.expectedFlag === undefined) {
+    errors.push(`${label}: ${hv.ctfMode} CTF mode requires hiddenValidation.expectedFlag`);
+  }
+  if (hv.labFiles !== undefined) {
+    if (!isRecord(hv.labFiles) || Object.keys(hv.labFiles).length > 15) {
+      errors.push(`${label}: hiddenValidation.labFiles must be an object with at most 15 files`);
+    } else {
+      for (const [path, content] of Object.entries(hv.labFiles)) {
+        if (!/^[A-Za-z0-9][A-Za-z0-9._/-]{0,119}$/.test(path) || path.split('/').some((part) => !part || part === '.' || part === '..' || part.startsWith('.')) || typeof content !== 'string' || content.length > 20_000) {
+          errors.push(`${label}: hiddenValidation.labFiles contains an unsafe path or file`);
+          break;
+        }
+      }
+    }
+  }
+  if (hv.probeRequest !== undefined) {
+    const request = hv.probeRequest;
+    if (!isRecord(request) || !['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(String(request.method)) || typeof request.path !== 'string' || !request.path.startsWith('/') || request.path.startsWith('//') || request.path.length > 512 || /[\\\u0000-\u001f\u007f#]/.test(request.path) || request.path.split(/[/?]/).some((part) => part === '.' || part === '..')) {
+      errors.push(`${label}: hiddenValidation.probeRequest must be a bounded relative request`);
+    }
+  }
+  if (hv.ctfMode === 'http-probe' && hv.probeRequest === undefined) errors.push(`${label}: http-probe mode requires a fixed hiddenValidation.probeRequest for deterministic validation`);
+  const hasBrowserChecks = Array.isArray(hv.domChecks) || Array.isArray(hv.cssChecks);
+  if (hasBrowserChecks) {
+    if (hv.domChecks !== undefined && (!Array.isArray(hv.domChecks) || hv.domChecks.some((rule) => !isRecord(rule) || !isNonEmptyString(rule.selector)))) errors.push(`${label}: hiddenValidation.domChecks must contain selector rules`);
+    if (hv.cssChecks !== undefined && (!Array.isArray(hv.cssChecks) || hv.cssChecks.some((rule) => !isRecord(rule) || !isNonEmptyString(rule.property)))) errors.push(`${label}: hiddenValidation.cssChecks must contain property rules`);
+    return;
+  }
+  if (hv.requireArtifact === true && hv.hiddenHarness === undefined && hv.hiddenExpectedOutput === undefined) return;
+  if (hv.ctfMode === 'flag' && isCtf) {
+    if (hv.hiddenHarness !== undefined || hv.sampleHarness !== undefined) errors.push(`${label}: flag-only CTF mode must not include execution harnesses`);
+    return;
+  }
   if (hv.prefixCode !== undefined && typeof hv.prefixCode !== 'string') {
     errors.push(`${label}: hiddenValidation.prefixCode must be a string`);
   }
@@ -275,8 +338,19 @@ function validatePracticeItem(
     if (item.referenceSolution.trim() === item.initialCode.trim()) {
       errors.push(`${itemLabel}: referenceSolution must differ from initialCode`);
     }
+    const validation = isRecord(item.hiddenValidation) ? item.hiddenValidation : {};
+    const hasBrowserChecks = Array.isArray(validation.domChecks) || Array.isArray(validation.cssChecks);
+    const genericBrowserCopy = /(?:Contenido semántico|Contenido accesible|Actividad validada|Ejercicio práctico completado|PLACEHOLDER)/i;
+    if (hasBrowserChecks && genericBrowserCopy.test(item.referenceSolution)) {
+      errors.push(`${itemLabel}: browser referenceSolution contains generic placeholder copy`);
+    }
+    const referenceWithoutComments = Array.isArray(validation.domChecks)
+      ? item.referenceSolution.replace(/<!--[\s\S]*?-->/g, '')
+      : Array.isArray(validation.cssChecks)
+        ? item.referenceSolution.replace(/\/\*[\s\S]*?\*\//g, '')
+        : item.referenceSolution;
     validateTokenConstraints(
-      item.referenceSolution,
+      referenceWithoutComments,
       item.mustContain,
       item.mustNotContain,
       itemLabel,
@@ -558,7 +632,21 @@ function pushPracticeChecks(
   task: PracticeTaskSpec,
 ): void {
   const hv = task.hiddenValidation;
-  const sampleCode = hv
+  const browserValidation = Boolean(hv && ('domChecks' in hv || 'cssChecks' in hv));
+  if (hv?.ctfMode === 'flag') {
+    checks.push({
+      index: checks.length,
+      itemKey,
+      kind,
+      label: `${baseLabel} (flag)`,
+      language,
+      code: '',
+      expectedOutput: task.expectedOutput,
+      expectedFlag: hv.expectedFlag,
+    });
+    return;
+  }
+  const sampleCode = hv && !browserValidation
     ? assembleHarness(hv.prefixCode, task.referenceSolution, hv.sampleHarness)
     : task.referenceSolution;
 
@@ -570,9 +658,16 @@ function pushPracticeChecks(
     language,
     code: sampleCode,
     expectedOutput: task.expectedOutput,
+    previewHtml: task.previewHtml,
+    hiddenValidation: hv,
+    mustContain: task.mustContain,
+    mustNotContain: task.mustNotContain,
+    requireArtifact: hv?.requireArtifact === true,
+    ...(hv?.ctfMode === 'http-probe' && hv.probeRequest && typeof hv.probeRequest === 'object' ? { httpProbe: hv.probeRequest as RunnableCheck['httpProbe'] } : {}),
+    ...(hv?.ctfMode === 'dual' ? { expectedFlag: hv.expectedFlag } : {}),
   });
 
-  if (hv) {
+  if (hv && !browserValidation) {
     checks.push({
       index: checks.length,
       itemKey,
@@ -580,7 +675,9 @@ function pushPracticeChecks(
       label: `${baseLabel} (hidden)`,
       language,
       code: assembleHarness(hv.prefixCode, task.referenceSolution, hv.hiddenHarness),
-      expectedOutput: hv.hiddenExpectedOutput,
+      expectedOutput: hv.hiddenExpectedOutput ?? (hv.ctfMode === 'http-probe' ? task.expectedOutput : ''),
+      ...(hv.ctfMode === 'http-probe' && hv.probeRequest && typeof hv.probeRequest === 'object' ? { httpProbe: hv.probeRequest as RunnableCheck['httpProbe'] } : {}),
+      ...(hv.ctfMode === 'dual' ? { expectedFlag: hv.expectedFlag } : {}),
     });
   }
 }
@@ -606,6 +703,7 @@ function collectRunnableChecks(seed: LanguageSeed, language: LanguageSlug): Runn
           language,
           code: example.code,
           expectedOutput: example.expectedOutput,
+          previewHtml: example.previewHtml ?? lesson.content?.previewHtml,
         });
       });
 
@@ -644,6 +742,8 @@ function buildPythonRunnerScript(checks: RunnableCheck[]): string {
     'import base64',
     'import csv',
     'import fcntl',
+    'import hashlib',
+    'import hmac',
     'import io',
     'import json',
     'import os',
@@ -663,11 +763,15 @@ function buildPythonRunnerScript(checks: RunnableCheck[]): string {
     'EXECUTORS = {',
     '    "python": worker.execute_code,',
     '    "javascript": worker.execute_javascript,',
+    '    "express-node": worker.execute_express_node,',
+    '    "ciberseguridad-ctf": worker.execute_ciberseguridad_ctf,',
     '    "typescript": worker.execute_typescript,',
     '    "java": worker.execute_java,',
     '    "c": worker.execute_c,',
     '    "cpp": worker.execute_cpp,',
     '    "rust": worker.execute_rust,',
+    '    "go": worker.execute_go,',
+    '    "python-cientifico": worker.execute_python_scientific,',
     '    "sql": worker.execute_sql,',
     '}',
     '',
@@ -747,15 +851,33 @@ function buildPythonRunnerScript(checks: RunnableCheck[]): string {
     '    if executor is None:',
     '        out = {"index": item["index"], "ok": False, "status": "ERROR", "expected": item["expectedOutput"], "actual": "", "stderr": f"Unknown language {lang}"}',
     '    else:',
-    '        key = (lang, item["code"])',
+    '        if item.get("expectedFlag") is not None and not item.get("code"): ',
+    '            expected_flag = item["expectedFlag"]',
+    '            valid_format = isinstance(expected_flag, str) and __import__("re").fullmatch(r"FLAG\\{[A-Za-z0-9_-]{1,64}\\}", expected_flag) is not None',
+    '            digest = lambda value: hashlib.sha256(value.encode("utf-8")).digest()',
+    '            flag_ok = valid_format and hmac.compare_digest(digest(expected_flag), digest(expected_flag)) and not hmac.compare_digest(digest(expected_flag), digest(expected_flag + "x"))',
+    '            out = {"index": item["index"], "ok": flag_ok, "status": "SUCCESS" if flag_ok else "ERROR"}',
+    '            print(RESULT_PREFIX + json.dumps(out, ensure_ascii=False), flush=True)',
+    '            continue',
+    '        key = (lang, item["code"], json.dumps(item.get("httpProbe"), sort_keys=True), item.get("expectedFlag"))',
     '        if key not in executed:',
-    '            executed[key] = executor(item["code"])',
+    '            if lang == "ciberseguridad-ctf" and item.get("httpProbe"):',
+    '                executed[key] = worker.execute_ctf_http_probe(item["code"], http_probe=item["httpProbe"])',
+    '            else:',
+    '                executed[key] = executor(item["code"])',
     '        res = executed[key]',
     '        status = res.get("status", "ERROR")',
     '        stdout = res.get("stdout", "")',
     '        stderr = res.get("stderr", "")',
     '        expected = item["expectedOutput"]',
     '        ok = status == "SUCCESS" and outputs_match(lang, stdout, expected)',
+    '        if item.get("expectedFlag") is not None:',
+    '            expected_flag = item["expectedFlag"]',
+    '            valid_format = isinstance(expected_flag, str) and __import__("re").fullmatch(r"FLAG\\{[A-Za-z0-9_-]{1,64}\\}", expected_flag) is not None',
+    '            digest = lambda value: hashlib.sha256(value.encode("utf-8")).digest()',
+    '            ok = ok and valid_format and hmac.compare_digest(digest(expected_flag), digest(expected_flag)) and not hmac.compare_digest(digest(expected_flag), digest(expected_flag + "x"))',
+    '        if item.get("requireArtifact"):',
+    '            ok = ok and bool(res.get("artifacts"))',
     '        if ok:',
     '            out = {"index": item["index"], "ok": True, "status": status}',
     '        else:',
@@ -857,7 +979,23 @@ async function validateLanguage(
 
   let results: CheckResult[];
   try {
-    results = executeChecksInSandbox(language, checks);
+    if (language === 'html' || language === 'css') {
+      results = await Promise.all(checks.map(async (check) => {
+        const validation = isRecord(check.hiddenValidation) ? check.hiddenValidation : {};
+        const evaluated = await evaluateBrowserCode({
+          language,
+          code: check.code,
+          previewHtml: check.previewHtml,
+          domChecks: Array.isArray(validation.domChecks) ? validation.domChecks as any : [],
+          cssChecks: Array.isArray(validation.cssChecks) ? validation.cssChecks as any : [],
+          mustContain: check.mustContain,
+          mustNotContain: check.mustNotContain,
+        });
+        return { index: check.index, ok: evaluated.status === 'SUCCESS' && evaluated.correct, status: evaluated.status, expected: check.expectedOutput, actual: evaluated.output, stderr: evaluated.error };
+      }));
+    } else {
+      results = executeChecksInSandbox(language, checks);
+    }
   } catch (err) {
     console.error(`[${language}] Sandbox execution error: ${err instanceof Error ? err.message : String(err)}`);
     return false;

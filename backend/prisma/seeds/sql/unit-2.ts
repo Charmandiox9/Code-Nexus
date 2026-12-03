@@ -156,7 +156,7 @@ const data = {
             "hint": "Usa `WHERE title LIKE 'AC%'`.",
             "initialCode": "SELECT film_id, title\nFROM film\nWHERE title ____\nORDER BY film_id ASC;",
             "expectedOutput": "film_id,title\n1,ACADEMY DINOSAUR\n2,ACE GOLDFINGER",
-            "referenceSolution": "SELECT film_id, title\nFROM film\nWHERE title WHERE title LIKE 'AC%'\nORDER BY film_id ASC;",
+            "referenceSolution": "SELECT film_id, title\nFROM film\nWHERE title LIKE 'AC%'\nORDER BY film_id ASC;",
             "mustContain": [
               "LIKE 'AC%'",
               "FROM film",
@@ -200,7 +200,7 @@ const data = {
             "hint": "Usa `WHERE title ILIKE '%love%' AND rating = 'PG'`.",
             "initialCode": "SELECT film_id, title, rating\nFROM film\nWHERE ____ AND ____\nORDER BY film_id ASC\nLIMIT 4;",
             "expectedOutput": "film_id,title,rating\n374,GRAFFITI LOVE,PG\n536,LOVELY JINGLE,PG",
-            "referenceSolution": "SELECT film_id, title, rating\nFROM film\nWHERE title ILIKE '%love%' AND rating = 'PG' AND '%love%'\nORDER BY film_id ASC\nLIMIT 4;",
+            "referenceSolution": "SELECT film_id, title, rating\nFROM film\nWHERE title ILIKE '%love%' AND rating = 'PG'\nORDER BY film_id ASC\nLIMIT 4;",
             "mustContain": [
               "ILIKE '%love%'",
               "rating = 'PG'",
@@ -481,7 +481,7 @@ const data = {
         "hint": "Usa `WHERE title ILIKE '%gold%' ORDER BY rental_rate DESC, film_id ASC LIMIT 3 OFFSET 1`.",
         "initialCode": "SELECT film_id, title, rental_rate\nFROM film\nWHERE ____\nORDER BY ____\nLIMIT ____ OFFSET ____;",
         "expectedOutput": "film_id,title,rental_rate\n95,BREAKFAST GOLDFINGER,4.99\n365,GOLD RIVER,4.99\n798,SILVERADO GOLDFINGER,4.99",
-        "referenceSolution": "SELECT film_id, title, rental_rate\nFROM film\nWHERE title ILIKE '%gold%' ORDER BY rental_rate DESC\nORDER BY film_id ASC LIMIT 3 OFFSET 1\nLIMIT 1 OFFSET 1;",
+        "referenceSolution": "SELECT film_id, title, rental_rate\nFROM film\nWHERE title ILIKE '%gold%'\nORDER BY rental_rate DESC, film_id ASC\nLIMIT 3 OFFSET 1;",
         "mustContain": [
           "ILIKE '%gold%'",
           "rental_rate DESC",

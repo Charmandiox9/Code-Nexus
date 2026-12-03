@@ -37,9 +37,8 @@ const alfaSlabOne = Alfa_Slab_One({
 export const metadata: Metadata = {
   metadataBase: publicSiteUrl(),
   title: { default: "CodeNexus — aprende programando", template: "%s | CodeNexus" },
-  description: "Lecciones breves y práctica de código para ocho lenguajes de programación.",
+  description: "Lecciones breves y práctica de código para diez lenguajes de programación.",
   applicationName: "CodeNexus",
-  icons: { icon: "/brand/codenexus-icon.png", apple: "/brand/codenexus-icon.png" },
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

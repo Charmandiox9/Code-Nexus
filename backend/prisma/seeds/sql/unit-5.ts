@@ -62,7 +62,7 @@ const data = {
             "hint": "Escribe `COUNT(*)` en ambos espacios.",
             "initialCode": "SELECT (SELECT ____ FROM film) AS total_peliculas,\n       (SELECT ____ FROM actor) AS total_actores;",
             "expectedOutput": "total_peliculas,total_actores\n1000,200",
-            "referenceSolution": "SELECT (SELECT COUNT(*) FROM film) AS total_peliculas,\n       (SELECT 1 FROM actor) AS total_actores;",
+            "referenceSolution": "SELECT (SELECT COUNT(*) FROM film) AS total_peliculas,\n       (SELECT COUNT(*) FROM actor) AS total_actores;",
             "mustContain": [
               "COUNT(*)",
               "FROM film",
@@ -142,7 +142,7 @@ const data = {
             "id": "sql-u5-l2-ejemplo-1",
             "title": "Cantidad y duración media por clasificación (`rating`)",
             "explanation": "Cantidad y duración media por clasificación (`rating`)",
-            "code": "SELECT rating,\n       COUNT(*) AS cantidad,\n       ROUND(AVG(length), 2) AS duracion_media\nFROM film\nGROUP BY rating\nORDER BY rating ASC;",
+            "code": "SELECT rating,\n       COUNT(*) AS cantidad,\n       ROUND(AVG(length), 2) AS duracion_media\nFROM film\nGROUP BY rating\nORDER BY rating::text ASC;",
             "expectedOutput": "rating,cantidad,duracion_media\nG,178,111.05\nNC-17,210,113.23\nPG,194,112.01\nPG-13,223,120.44\nR,195,118.66"
           },
           {
@@ -161,7 +161,7 @@ const data = {
             "hint": "Agrupa por `rating`.",
             "initialCode": "SELECT rating, COUNT(*) AS total\nFROM film\nGROUP BY ____\nORDER BY rating ASC;",
             "expectedOutput": "rating,total\nG,178\nNC-17,210\nPG,194\nPG-13,223\nR,195",
-            "referenceSolution": "SELECT rating, COUNT(*) AS total\nFROM film\nGROUP BY rating 1\nORDER BY rating ASC;",
+            "referenceSolution": "SELECT rating, COUNT(*) AS total\nFROM film\nGROUP BY rating\nORDER BY rating::text ASC;",
             "mustContain": [
               "GROUP BY rating",
               "COUNT(*) AS total"
@@ -237,7 +237,7 @@ const data = {
             "id": "sql-u5-l3-ejemplo-1",
             "title": "Clasificaciones con más de 200 películas (`HAVING`)",
             "explanation": "Clasificaciones con más de 200 películas (`HAVING`)",
-            "code": "SELECT rating, COUNT(*) AS cantidad\nFROM film\nGROUP BY rating\nHAVING COUNT(*) > 200\nORDER BY rating ASC;",
+            "code": "SELECT rating, COUNT(*) AS cantidad\nFROM film\nGROUP BY rating\nHAVING COUNT(*) > 200\nORDER BY rating::text ASC;",
             "expectedOutput": "rating,cantidad\nNC-17,210\nPG-13,223"
           },
           {
@@ -285,7 +285,7 @@ const data = {
             "hint": "Deja solo `WHERE rental_rate >= 2.99` arriba y mueve `HAVING COUNT(*) > 130` después de `GROUP BY rating`.",
             "initialCode": "-- Separa el filtro de filas (WHERE) del filtro de grupos (HAVING)\nSELECT rating, COUNT(*) AS total\nFROM film\nWHERE rental_rate >= 2.99 AND COUNT(*) > 130\nGROUP BY rating\nORDER BY rating ASC;",
             "expectedOutput": "rating,total\nNC-17,137\nPG,132\nPG-13,151",
-            "referenceSolution": "SELECT rating, COUNT(*) AS total\nFROM film\nWHERE rental_rate >= 2.99\nGROUP BY rating\nHAVING COUNT(*) > 130\nORDER BY rating ASC;",
+            "referenceSolution": "SELECT rating, COUNT(*) AS total\nFROM film\nWHERE rental_rate >= 2.99\nGROUP BY rating\nHAVING COUNT(*) > 130\nORDER BY rating::text ASC;",
             "mustContain": [
               "WHERE rental_rate >= 2.99",
               "GROUP BY rating",
@@ -375,7 +375,7 @@ const data = {
             "hint": "Reemplaza `COUNT(` por `SUM(` manteniendo `THEN 1 ELSE 0 END`.",
             "initialCode": "-- Corrige COUNT por SUM para evitar contar los ceros del ELSE\nSELECT rating,\n       COUNT(CASE WHEN length < 60 THEN 1 ELSE 0 END) AS cortas,\n       COUNT(CASE WHEN length >= 60 THEN 1 ELSE 0 END) AS no_cortas\nFROM film\nGROUP BY rating\nORDER BY rating ASC;",
             "expectedOutput": "rating,cortas,no_cortas\nG,21,157\nNC-17,21,189\nPG,22,172\nPG-13,21,202\nR,11,184",
-            "referenceSolution": "SELECT rating,\n       SUM(CASE WHEN length < 60 THEN 1 ELSE 0 END) AS cortas,\n       SUM(CASE WHEN length >= 60 THEN 1 ELSE 0 END) AS no_cortas\nFROM film\nGROUP BY rating\nORDER BY rating ASC;",
+            "referenceSolution": "SELECT rating,\n       SUM(CASE WHEN length < 60 THEN 1 ELSE 0 END) AS cortas,\n       SUM(CASE WHEN length >= 60 THEN 1 ELSE 0 END) AS no_cortas\nFROM film\nGROUP BY rating\nORDER BY rating::text ASC;",
             "mustContain": [
               "SUM(CASE WHEN length < 60 THEN 1 ELSE 0 END)",
               "SUM(CASE WHEN length >= 60 THEN 1 ELSE 0 END)"
@@ -465,7 +465,7 @@ const data = {
             "hint": "Completa el alias `es_subtotal_fecha` con `GROUPING((return_date AT TIME ZONE 'UTC')::date)`.",
             "initialCode": "SELECT staff_id,\n       (return_date AT TIME ZONE 'UTC')::date AS fecha_devolucion,\n       COUNT(*) AS alquileres,\n       ____ AS es_subtotal_fecha\nFROM rental\nWHERE rental_id IN (1, 2, 11496, 11541)\nGROUP BY ROLLUP(staff_id, (return_date AT TIME ZONE 'UTC')::date)\nORDER BY GROUPING(staff_id) ASC, staff_id ASC NULLS LAST,\n         GROUPING((return_date AT TIME ZONE 'UTC')::date) ASC,\n         fecha_devolucion ASC NULLS LAST;",
             "expectedOutput": "staff_id,fecha_devolucion,alquileres,es_subtotal_fecha\n1,2022-05-26,1,0\n1,2022-05-28,1,0\n1,,2,0\n1,,4,1\n,,4,1",
-            "referenceSolution": "SELECT staff_id,\n       (return_date AT TIME ZONE 'UTC')::date AS fecha_devolucion,\n       COUNT(*) AS alquileres,\n       1 AS es_subtotal_fecha\nFROM rental\nWHERE rental_id IN (1, 2, 11496, 11541)\nGROUP BY ROLLUP(staff_id, (return_date AT TIME ZONE 'UTC')::date)\nORDER BY GROUPING(staff_id) ASC, staff_id ASC NULLS LAST,\n         GROUPING((return_date AT TIME ZONE 'UTC')::date) ASC,\n         fecha_devolucion ASC NULLS LAST;",
+            "referenceSolution": "SELECT staff_id,\n       (return_date AT TIME ZONE 'UTC')::date AS fecha_devolucion,\n       COUNT(*) AS alquileres,\n       GROUPING((return_date AT TIME ZONE 'UTC')::date) AS es_subtotal_fecha\nFROM rental\nWHERE rental_id IN (1, 2, 11496, 11541)\nGROUP BY ROLLUP(staff_id, (return_date AT TIME ZONE 'UTC')::date)\nORDER BY GROUPING(staff_id) ASC, staff_id ASC NULLS LAST,\n         GROUPING((return_date AT TIME ZONE 'UTC')::date) ASC,\n         fecha_devolucion ASC NULLS LAST;",
             "mustContain": [
               "GROUPING((return_date AT TIME ZONE 'UTC')::date)",
               "AS es_subtotal_fecha",
@@ -480,7 +480,7 @@ const data = {
             "hint": "Escribe `GROUPING SETS ((rating), (rental_rate), ())` después de `GROUP BY`.",
             "initialCode": "SELECT rating, rental_rate,\n       COUNT(*) AS peliculas,\n       GROUPING(rating) AS grp_rating,\n       GROUPING(rental_rate) AS grp_tarifa\nFROM film\nGROUP BY ____\nORDER BY grp_rating ASC, rating ASC NULLS LAST,\n         grp_tarifa ASC, rental_rate ASC NULLS LAST;",
             "expectedOutput": "rating,rental_rate,peliculas,grp_rating,grp_tarifa\nG,,178,0,1\nNC-17,,210,0,1\nPG,,194,0,1\nPG-13,,223,0,1\nR,,195,0,1\n,0.99,341,1,0\n,2.99,323,1,0\n,4.99,336,1,0\n,,1000,1,1",
-            "referenceSolution": "SELECT rating, rental_rate,\n       COUNT(*) AS peliculas,\n       GROUPING(rating) AS grp_rating,\n       GROUPING(rental_rate) AS grp_tarifa\nFROM film\nGROUP BY GROUPING SETS ((rating), (rental_rate), ())\nORDER BY grp_rating ASC, rating ASC NULLS LAST,\n         grp_tarifa ASC, rental_rate ASC NULLS LAST;",
+            "referenceSolution": "SELECT rating, rental_rate,\n       COUNT(*) AS peliculas,\n       GROUPING(rating) AS grp_rating,\n       GROUPING(rental_rate) AS grp_tarifa\nFROM film\nGROUP BY GROUPING SETS ((rating), (rental_rate), ())\nORDER BY grp_rating ASC, rating::text ASC NULLS LAST,\n         grp_tarifa ASC, rental_rate ASC NULLS LAST;",
             "mustContain": [
               "GROUPING SETS",
               "((rating), (rental_rate), ())",
@@ -580,7 +580,7 @@ const data = {
         "hint": "Usa `COUNT(*) FILTER (WHERE length >= 150)` en el `SELECT`, `rental_rate >= 2.99` en `WHERE` y `COUNT(*) >= 130` en `HAVING`.",
         "initialCode": "SELECT rating,\n       COUNT(*) AS peliculas,\n       ____ AS largas\nFROM film\nWHERE ____\nGROUP BY rating\nHAVING ____\nORDER BY rating ASC;",
         "expectedOutput": "rating,peliculas,largas\nNC-17,137,31\nPG,132,33\nPG-13,151,49",
-        "referenceSolution": "SELECT rating,\n       COUNT(*) AS peliculas,\n       COUNT(*) FILTER (WHERE length >= 150) AS largas\nFROM film\nWHERE rental_rate >= 2.99\nGROUP BY rating\nHAVING COUNT(*) >= 130\nORDER BY rating ASC;",
+        "referenceSolution": "SELECT rating,\n       COUNT(*) AS peliculas,\n       COUNT(*) FILTER (WHERE length >= 150) AS largas\nFROM film\nWHERE rental_rate >= 2.99\nGROUP BY rating\nHAVING COUNT(*) >= 130\nORDER BY rating::text ASC;",
         "mustContain": [
           "WHERE rental_rate >= 2.99",
           "GROUP BY rating",

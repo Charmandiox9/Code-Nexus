@@ -82,7 +82,7 @@ const data = {
             "hint": "Evalúa primero `WHEN length >= 120 THEN 'Larga'` y después `WHEN length >= 60 THEN 'Media'`.",
             "initialCode": "-- Reordena las ramas WHEN para que length = 130 devuelva 'Larga'\nSELECT film_id, length,\n       CASE\n         WHEN length >= 60 THEN 'Media'\n         WHEN length >= 120 THEN 'Larga'\n         ELSE 'Corta'\n       END AS tramo\nFROM film\nORDER BY film_id ASC\nLIMIT 5;",
             "expectedOutput": "film_id,length,tramo\n1,86,Media\n2,48,Corta\n3,50,Corta\n4,117,Media\n5,130,Larga",
-            "referenceSolution": "SELECT film_id, length,\n       CASE\n         WHEN length >= 60 THEN 'Media'\n         WHEN length >= 120 THEN 'Larga'\n         ELSE 'Corta'\n       END AS tramo\nFROM film\nORDER BY film_id ASC\nLIMIT 5;",
+            "referenceSolution": "SELECT film_id, length,\n       CASE\n         WHEN length >= 120 THEN 'Larga'\n         WHEN length >= 60 THEN 'Media'\n         ELSE 'Corta'\n       END AS tramo\nFROM film\nORDER BY film_id ASC\nLIMIT 5;",
             "mustContain": [
               "WHEN length >= 120 THEN 'Larga'",
               "WHEN length >= 60 THEN 'Media'"
@@ -287,7 +287,7 @@ const data = {
             "hint": "Usa `UPPER(SUBSTRING(name, 1, 3)) || '-' || category_id`.",
             "initialCode": "SELECT category_id,\n       ____ || '-' || category_id AS codigo\nFROM category\nORDER BY category_id ASC\nLIMIT 5;",
             "expectedOutput": "category_id,codigo\n1,ACT-1\n2,ANI-2\n3,CHI-3\n4,CLA-4\n5,COM-5",
-            "referenceSolution": "SELECT category_id,\n       UPPER(SUBSTRING(name, 1, 3)) || '-' || category_id || '-' || category_id AS codigo\nFROM category\nORDER BY category_id ASC\nLIMIT 5;",
+            "referenceSolution": "SELECT category_id,\n       UPPER(SUBSTRING(name, 1, 3)) || '-' || category_id AS codigo\nFROM category\nORDER BY category_id ASC\nLIMIT 5;",
             "mustContain": [
               "UPPER(",
               "SUBSTRING(",
@@ -468,7 +468,7 @@ const data = {
             "hint": "Usa `array_agg(title ORDER BY film_id ASC)` y `jsonb_build_object('rating', rating::text, 'peliculas', COUNT(*))`.",
             "initialCode": "SELECT rating,\n       ____ AS titulos,\n       ____ AS resumen\nFROM film\nWHERE film_id <= 10\nGROUP BY rating\nORDER BY rating ASC;",
             "expectedOutput": "rating,titulos,resumen\nG,\"{\"\"ACE GOLDFINGER\"\",\"\"AFFAIR PREJUDICE\"\",\"\"AFRICAN EGG\"\"}\",\"{\"\"rating\"\": \"\"G\"\", \"\"peliculas\"\": 3}\"\nNC-17,\"{\"\"ADAPTATION HOLES\"\",\"\"ALADDIN CALENDAR\"\"}\",\"{\"\"rating\"\": \"\"NC-17\"\", \"\"peliculas\"\": 2}\"\nPG,\"{\"\"ACADEMY DINOSAUR\"\",\"\"AGENT TRUMAN\"\"}\",\"{\"\"rating\"\": \"\"PG\"\", \"\"peliculas\"\": 2}\"\nPG-13,\"{\"\"AIRPLANE SIERRA\"\",\"\"ALABAMA DEVIL\"\"}\",\"{\"\"rating\"\": \"\"PG-13\"\", \"\"peliculas\"\": 2}\"\nR,\"{\"\"AIRPORT POLLOCK\"\"}\",\"{\"\"rating\"\": \"\"R\"\", \"\"peliculas\"\": 1}\"",
-            "referenceSolution": "SELECT rating,\n       array_agg(title ORDER BY film_id ASC) AS titulos,\n       jsonb_build_object('rating', rating::text, 'peliculas', COUNT(*)) AS resumen\nFROM film\nWHERE film_id <= 10\nGROUP BY rating\nORDER BY rating ASC;",
+            "referenceSolution": "SELECT rating,\n       array_agg(title ORDER BY film_id ASC) AS titulos,\n       jsonb_build_object('rating', rating::text, 'peliculas', COUNT(*)) AS resumen\nFROM film\nWHERE film_id <= 10\nGROUP BY rating\nORDER BY rating::text ASC;",
             "mustContain": [
               "array_agg(title ORDER BY film_id ASC)",
               "jsonb_build_object('rating', rating::text, 'peliculas', COUNT(*))",
@@ -600,7 +600,7 @@ const data = {
         "hint": "Usa `jsonb_build_object('id', film_id, 'titulo', title)->>'titulo'` en el `SELECT` y `ARRAY['Trailers', 'Commentaries']` tras `@>`.",
         "initialCode": "SELECT film_id,\n       jsonb_build_object('id', film_id, 'titulo', title) AS ficha,\n       ____ AS titulo\nFROM film\nWHERE special_features @> ____\n  AND film_id <= 25\nORDER BY film_id ASC;",
         "expectedOutput": "film_id,ficha,titulo\n15,\"{\"\"id\"\": 15, \"\"titulo\"\": \"\"ALIEN CENTER\"\"}\",ALIEN CENTER\n16,\"{\"\"id\"\": 16, \"\"titulo\"\": \"\"ALLEY EVOLUTION\"\"}\",ALLEY EVOLUTION",
-        "referenceSolution": "SELECT film_id,\n       jsonb_build_object('id', film_id, 'titulo', title) AS ficha,\n       ARRAY['Trailers' AS titulo\nFROM film\nWHERE special_features @> 'Commentaries']\n  AND film_id <= 25\nORDER BY film_id ASC;",
+        "referenceSolution": "SELECT film_id,\n       jsonb_build_object('id', film_id, 'titulo', title) AS ficha,\n       jsonb_build_object('id', film_id, 'titulo', title)->>'titulo' AS titulo\nFROM film\nWHERE special_features @> ARRAY['Trailers', 'Commentaries']\n  AND film_id <= 25\nORDER BY film_id ASC;",
         "mustContain": [
           "special_features @>"
         ],

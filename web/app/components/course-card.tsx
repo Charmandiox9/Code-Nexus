@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { englishLanguageSummary, getLanguageCategoryLabel, type Language } from "@/lib/catalog";
 import { localizedPath, messages, type Locale } from "@/lib/i18n";
+import { LanguageLogo } from "./language-logo";
 
 type Props = {
   language: Language;
@@ -28,7 +29,7 @@ export function CourseCard({ language, lessonCount, completeCount, locale = "es"
       } as CSSProperties}
     >
       <div className="course-card-top">
-        <span className="language-mark">{language.mark}</span>
+        <span className="language-mark" aria-hidden="true"><LanguageLogo slug={language.slug} /></span>
         <span className="course-category-tag">{getLanguageCategoryLabel(language.category, locale)}</span>
         <span className="course-arrow" aria-hidden="true">↗</span>
       </div>

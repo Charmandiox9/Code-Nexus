@@ -3,10 +3,16 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import type { KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getLanguage } from "@/lib/catalog";
 import { localizedPath, localizeBackendMessage, messages, type Locale } from "@/lib/i18n";
 import { RichContent } from "./rich-content";
+import { BrowserPreview } from "./browser-preview";
+import { ExecutionArtifacts, normalizeExecutionArtifacts } from "./execution-artifacts";
+import { CtfToolkitPanel, type CtfHttpProbe } from "./ctf-toolkit-panel";
+
+type LessonLabFile = { path: string; content: string };
 
 const PracticeEditor = dynamic(() => import("./practice-editor").then((module) => module.PracticeEditor), { ssr: false });
 
@@ -17,6 +23,8 @@ export type LessonExercise = {
   hint: string;
   initialCode: string;
   expectedOutput: string;
+  previewHtml?: string | null;
+  labFiles?: LessonLabFile[] | null;
 };
 
 type Props = {
@@ -27,6 +35,8 @@ type Props = {
   accountId?: string;
   initialCode: string;
   expectedOutput: string | null;
+  previewHtml?: string | null;
+  labFiles?: LessonLabFile[] | null;
   fallbackPrompt?: string | null;
   exercises?: LessonExercise[] | null;
   initialPassedExercises?: string[];
@@ -47,6 +57,8 @@ export function LessonWorkbench({
   accountId,
   initialCode,
   expectedOutput,
+  previewHtml,
+  labFiles,
   fallbackPrompt,
   exercises,
   initialPassedExercises,
@@ -71,9 +83,11 @@ export function LessonWorkbench({
         hint: "",
         initialCode,
         expectedOutput: expectedOutput ?? "",
+        previewHtml,
+        labFiles,
       },
     ];
-  }, [exercises, title, fallbackPrompt, initialCode, expectedOutput]);
+  }, [exercises, title, fallbackPrompt, initialCode, expectedOutput, previewHtml, labFiles]);
 
   const [passedIds, setPassedIds] = useState<string[]>(() => Array.from(new Set(initialPassedExercises ?? [])));
   const [activeIndex, setActiveIndex] = useState<number>(() => {
@@ -81,6 +95,7 @@ export function LessonWorkbench({
     const firstUnpassed = normalizedExercises.findIndex((item) => !initialSet.has(item.id));
     return firstUnpassed >= 0 ? firstUnpassed : 0;
   });
+  const exerciseTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const safeIndex = Math.min(Math.max(activeIndex, 0), normalizedExercises.length - 1);
   const activeExercise = normalizedExercises[safeIndex];
@@ -89,10 +104,12 @@ export function LessonWorkbench({
   const [code, setCode] = useState(activeExercise.initialCode);
   const [hasSession, setHasSession] = useState(signedIn);
   const [draftLoaded, setDraftLoaded] = useState(false);
-  const [output, setOutput] = useState(t.outputPlaceholder);
+  const [output, setOutput] = useState<string>(t.outputPlaceholder);
   const [running, setRunning] = useState(false);
   const [resultState, setResultState] = useState<"idle" | "success" | "incorrect" | "error">("idle");
   const [feedback, setFeedback] = useState("");
+  const [artifacts, setArtifacts] = useState<ReturnType<typeof normalizeExecutionArtifacts>>([]);
+  const [validatedFlagIds, setValidatedFlagIds] = useState<string[]>([]);
 
   const draftKey = `codenexus-code-draft:${accountId ?? "guest"}:${language}:${lessonId}:${activeExercise.id}:${starterRevision}`;
 
@@ -141,6 +158,7 @@ export function LessonWorkbench({
     setOutput(t.outputPlaceholder);
     setResultState("idle");
     setFeedback("");
+    setArtifacts([]);
   }
 
   function resetExercise() {
@@ -153,15 +171,17 @@ export function LessonWorkbench({
     setOutput(t.outputPlaceholder);
     setResultState("idle");
     setFeedback("");
+    setArtifacts([]);
   }
 
   const passedSet = useMemo(() => new Set(passedIds), [passedIds]);
 
-  async function runCode(source = code) {
+  async function runCode(source = code, options?: { flagSubmission?: string; httpProbe?: CtfHttpProbe }) {
     if (running) return;
     setRunning(true);
     setResultState("idle");
     setFeedback("");
+    setArtifacts([]);
     setOutput(t.sending);
     try {
       const response = await fetch("/api/execute", {
@@ -173,9 +193,12 @@ export function LessonWorkbench({
           lessonId,
           exerciseId: activeExercise.id,
           timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          ...(options?.flagSubmission ? { flagSubmission: options.flagSubmission } : {}),
+          ...(options?.httpProbe ? { httpProbe: options.httpProbe } : {}),
         }),
       });
       const result = await response.json();
+      setArtifacts(normalizeExecutionArtifacts(result.artifacts));
       if (response.status === 401) {
         setHasSession(false);
         router.refresh();
@@ -195,6 +218,9 @@ export function LessonWorkbench({
       setFeedback(typeof result.feedback === "string" ? localizeBackendMessage(result.feedback, locale) : "");
 
       if (success) {
+        if (result.flagValidated === true) {
+          setValidatedFlagIds((previous) => previous.includes(activeExercise.id) ? previous : [...previous, activeExercise.id]);
+        }
         const serverPassed = Array.isArray(result.passedExercises)
           ? result.passedExercises.filter((id: unknown): id is string => typeof id === "string")
           : [];
@@ -230,6 +256,29 @@ export function LessonWorkbench({
   const activeTabId = `lesson-exercise-tab-${lessonId}-${activeExercise.id}`;
   const activePanelId = `lesson-exercise-panel-${lessonId}-${activeExercise.id}`;
 
+  function handleExerciseTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let nextIndex: number;
+    switch (event.key) {
+      case "ArrowRight":
+        nextIndex = (index + 1) % normalizedExercises.length;
+        break;
+      case "ArrowLeft":
+        nextIndex = (index - 1 + normalizedExercises.length) % normalizedExercises.length;
+        break;
+      case "Home":
+        nextIndex = 0;
+        break;
+      case "End":
+        nextIndex = normalizedExercises.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    selectExercise(nextIndex);
+    exerciseTabRefs.current[nextIndex]?.focus();
+  }
+
   return (
     <div className="lesson-workbench-stack">
       <div className="exercise-progress-header">
@@ -256,13 +305,16 @@ export function LessonWorkbench({
           return (
             <button
               key={exercise.id}
+              ref={(element) => { exerciseTabRefs.current[index] = element; }}
               id={tabId}
               type="button"
               role="tab"
               aria-selected={isActive}
+              tabIndex={isActive ? 0 : -1}
               aria-controls={activePanelId}
               className={`exercise-tab${isActive ? " is-active" : ""}${isPassed ? " is-passed" : ""}`}
               onClick={() => selectExercise(index)}
+              onKeyDown={(event) => handleExerciseTabKeyDown(event, index)}
             >
               <span className="exercise-tab-num">{String(index + 1).padStart(2, "0")}</span>
               {isPassed && (
@@ -308,6 +360,17 @@ export function LessonWorkbench({
         )}
       </div>
 
+      {language === "ciberseguridad-ctf" && (
+        <CtfToolkitPanel
+          locale={locale}
+          exerciseTitle={activeExercise.title}
+          exercisePrompt={activeExercise.prompt}
+          labFiles={activeExercise.labFiles ?? labFiles}
+          flagsFound={validatedFlagIds.length}
+          onSubmitFlag={(flag) => void runCode(code, { flagSubmission: flag })}
+          onHttpProbe={(httpProbe) => void runCode(code, { httpProbe })}
+        />
+      )}
       <section className="workbench" aria-label={`${t.editorName}: ${activeExercise.title}`}>
         {showExpectedOutput && (
           <div className="expected-output">
@@ -333,6 +396,9 @@ export function LessonWorkbench({
           onChange={setCode}
           onRun={runCode}
         />
+        {(language === "html" || language === "css") && (
+          <BrowserPreview language={language} code={code} previewHtml={activeExercise.previewHtml} locale={locale} />
+        )}
         <p className="editor-hint" id="editor-hint">
           {locale === "es"
             ? "Tab sangra · Mayús + Tab reduce sangría · Esc y luego Tab sale del editor · Ctrl o ⌘ + Enter ejecuta."
@@ -356,6 +422,7 @@ export function LessonWorkbench({
           <pre>{output}</pre>
           {feedback && <p className="terminal-feedback">{feedback}</p>}
         </div>
+        <ExecutionArtifacts artifacts={artifacts} locale={locale} />
         <div className="run-row">
           <button className="run-button" type="button" onClick={() => void runCode()} disabled={running}>
             <span aria-hidden="true">{running ? "◌" : "▶"}</span> {running ? t.running : t.run}

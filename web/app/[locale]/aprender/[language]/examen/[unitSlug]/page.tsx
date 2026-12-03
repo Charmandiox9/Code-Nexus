@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CourseShell } from "@/app/components/course-shell";
 import { LockedGate } from "@/app/components/locked-gate";
+import { LanguageLogo } from "@/app/components/language-logo";
 import { UnitExamWorkbench } from "@/app/components/unit-exam-workbench";
 import {
   getCurriculum,
@@ -46,7 +47,7 @@ export default async function UnitExamPage({ params }: Props) {
 
   let concepts: Awaited<ReturnType<typeof getCurriculum>>;
   try {
-    concepts = await getCurriculum(slug);
+    concepts = await getCurriculum(slug, locale);
   } catch {
     notFound();
   }
@@ -64,8 +65,8 @@ export default async function UnitExamPage({ params }: Props) {
     .filter((unit) => unit.lessons.length > 0);
 
   const units = sourceUnits.map((unit) => ({
-    ...localizeFirstConcept(locale, slug, unit),
-    lessons: unit.lessons.map((lesson) => localizeLesson(locale, slug, lesson)),
+    ...localizeFirstConcept(locale, slug, unit, true),
+    lessons: unit.lessons.map((lesson) => localizeLesson(locale, slug, lesson, true)),
   }));
 
   const unitIndex = units.findIndex(
@@ -158,7 +159,7 @@ export default async function UnitExamPage({ params }: Props) {
         <div className="learning-main">
           <header className="reading-header" style={{ paddingBottom: "0.75rem" }}>
             <div className="lesson-kicker">
-              <span className="language-mark">{language.mark}</span>
+              <span className="language-mark" aria-hidden="true"><LanguageLogo slug={language.slug} /></span>
               <span>{t.unit} {String(unitIndex + 1).padStart(2, "0")}</span>
               <span>·</span>
               <span>{t.unitExamLabel}</span>
